@@ -16,8 +16,8 @@
 **Not included:** older versions `index (70/71/73).html` and `dailyme-landing (2)–(8).html` – all superseded by the files above.
 
 ## Key facts
-- Stack: single `index.html`, vanilla JS, Firebase Auth + Firestore (project `daily-me-18aee`), Chart.js 4.4, jsPDF + autotable, SheetJS. Firebase JS SDK 10.12 via gstatic.
-- AI: Claude Haiku (`claude-haiku-4-5-20251001`) via `/api/ai-proxy` (Netlify redirects this to its function; Vercel serves it natively). Limits: 5 lifetime (anonymous), 15/month (logged in), unlimited if `users/{uid}.isPremium`. Optional own API key in Profile bypasses the proxy.
+- Stack: single `index.html`, vanilla JS, **Supabase** (Auth + Postgres with row-level security; moved from Firebase on 2026-12-03, see `SUPABASE.md`), Chart.js 4.4, jsPDF + autotable, SheetJS. supabase-js 2.49 via jsDelivr. Schema: `supabase/migrations/`. One-off Firebase import: `scripts/migrate-firebase-to-supabase.mjs`.
+- AI: Claude Haiku (`claude-haiku-4-5-20251001`) via `/api/ai-proxy` (Netlify redirects this to its function; Vercel serves it natively). Limits: 5 lifetime (anonymous), 15/month (logged in), unlimited if `profiles.is_premium`. Optional own API key in Profile bypasses the proxy.
 - Env vars needed (Netlify or Vercel): `ANTHROPIC_API_KEY`, `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`.
 - 5 languages (EN, DE, ES, FR, VI) – every new UI string goes into the `I18N` table.
 - Planned new product name: "Sanolyze" ("Daily Me" name conflict).

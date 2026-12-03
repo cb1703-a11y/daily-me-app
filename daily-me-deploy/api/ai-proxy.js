@@ -1,100 +1,69 @@
 // api/ai-proxy.js  (Vercel Serverless Function, served at /api/ai-proxy)
 //
-// Vercel port of netlify/functions/ai-proxy.js. Same logic and limits; only
-// the request/response wrapper differs. vercel.json also rewrites the old
-// /.netlify/functions/ai-proxy path here so cached clients keep working.
-//
 // Server-side proxy for Anthropic API calls. Keeps the API key secret and
 // enforces free-tier usage limits for both anonymous landing-page visitors
 // and logged-in Daily Me / Sanolyze users who aren't Premium yet.
 //
-// This version uses ONLY Node's built-in modules (crypto + fetch) and talks
-// to Firestore directly over its REST API — no npm install / node_modules
-// required, so it needs no package.json or build step on Vercel.
+// Storage is Supabase (moved from Firestore on 2026-12-03). Uses ONLY Node
+// built-ins (fetch) and Supabase's REST API — no npm install, no package.json.
 //
-// Required Vercel environment variables (Project -> Settings -> Environment
-// Variables):
-//   ANTHROPIC_API_KEY        - your Anthropic API key
-//   FIREBASE_PROJECT_ID      - e.g. daily-me-18aee
-//   FIREBASE_CLIENT_EMAIL    - from your Firebase service account JSON
-//   FIREBASE_PRIVATE_KEY     - from the same JSON file (paste as-is, \n kept)
-
-const crypto = require('crypto');
+// Who is calling:
+//   - Logged-in users send `Authorization: Bearer <Supabase access token>`.
+//     The token is verified with Supabase Auth, so a caller can no longer claim
+//     someone else's uid (the old version trusted a `uid` field in the body).
+//   - Everyone else is anonymous and identified by `sessionId` in the body.
+//
+// Required Vercel environment variables (Project -> Settings -> Environment Variables):
+//   ANTHROPIC_API_KEY          - your Anthropic API key
+//   SUPABASE_URL               - https://<project-ref>.supabase.co
+//   SUPABASE_SERVICE_ROLE_KEY  - Project Settings -> API Keys -> service_role / secret key.
+//                                SERVER ONLY: never put this in index.html.
+//   SUPABASE_ANON_KEY          - the public anon / publishable key (used to verify user tokens)
 
 // ---- Free tier limits (adjust as needed) ----
 const ANON_FREE_MESSAGES = 5;          // lifetime, per landing-page session id
-const FREE_USER_MONTHLY_MESSAGES = 15; // per calendar month, per logged-in uid
+const FREE_USER_MONTHLY_MESSAGES = 15; // per calendar month, per logged-in user
 
 function monthKey() {
   const d = new Date();
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
 }
 
-function base64url(buf) {
-  return Buffer.from(buf).toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+function sbUrl(path) {
+  return (process.env.SUPABASE_URL || '').replace(/\/+$/, '') + path;
 }
 
-// ---- Get a Google OAuth2 access token from the service account, using only
-//      Node's built-in crypto module to sign the JWT (no libraries needed) ----
-async function getAccessToken() {
-  const header = { alg: 'RS256', typ: 'JWT' };
-  const now = Math.floor(Date.now() / 1000);
-  const claimSet = {
-    iss: process.env.FIREBASE_CLIENT_EMAIL,
-    scope: 'https://www.googleapis.com/auth/datastore',
-    aud: 'https://oauth2.googleapis.com/token',
-    exp: now + 3600,
-    iat: now,
-  };
-  const unsigned = base64url(JSON.stringify(header)) + '.' + base64url(JSON.stringify(claimSet));
-  const privateKey = (process.env.FIREBASE_PRIVATE_KEY || '').replace(/\\n/g, '\n');
-  const signature = crypto.createSign('RSA-SHA256').update(unsigned).sign(privateKey);
-  const jwt = unsigned + '.' + base64url(signature);
+function serviceHeaders(extra) {
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  return Object.assign({ apikey: key, Authorization: 'Bearer ' + key }, extra || {});
+}
 
-  const resp = await fetch('https://oauth2.googleapis.com/token', {
+// Returns the Supabase user id for a valid access token, or null.
+async function verifyUser(accessToken) {
+  const resp = await fetch(sbUrl('/auth/v1/user'), {
+    headers: { apikey: process.env.SUPABASE_ANON_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY, Authorization: 'Bearer ' + accessToken },
+  });
+  if (!resp.ok) return null;
+  const user = await resp.json();
+  return user && user.id ? user.id : null;
+}
+
+async function selectOne(table, filter, columns) {
+  const resp = await fetch(sbUrl('/rest/v1/' + table + '?select=' + columns + '&' + filter + '&limit=1'), {
+    headers: serviceHeaders(),
+  });
+  if (!resp.ok) throw new Error('Supabase select ' + table + ' failed: ' + resp.status);
+  const rows = await resp.json();
+  return rows[0] || null;
+}
+
+async function incrementUsage(key, resetMonthly) {
+  const resp = await fetch(sbUrl('/rest/v1/rpc/increment_ai_usage'), {
     method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: 'grant_type=' + encodeURIComponent('urn:ietf:params:oauth:grant-type:jwt-bearer') + '&assertion=' + encodeURIComponent(jwt),
+    headers: serviceHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ p_key: key, p_month: monthKey(), p_reset_monthly: resetMonthly }),
   });
-  const data = await resp.json();
-  if (!data.access_token) throw new Error('Google auth failed: ' + JSON.stringify(data));
-  return data.access_token;
-}
-
-function firestoreBase() {
-  return 'https://firestore.googleapis.com/v1/projects/' + process.env.FIREBASE_PROJECT_ID + '/databases/(default)/documents';
-}
-
-async function getDoc(token, path) {
-  const resp = await fetch(firestoreBase() + '/' + path, { headers: { Authorization: 'Bearer ' + token } });
-  if (resp.status === 404) return null;
-  if (!resp.ok) throw new Error('Firestore get failed: ' + resp.status);
-  const doc = await resp.json();
-  const out = {};
-  Object.keys(doc.fields || {}).forEach(function (k) {
-    const v = doc.fields[k];
-    if (v.integerValue !== undefined) out[k] = parseInt(v.integerValue, 10);
-    else if (v.stringValue !== undefined) out[k] = v.stringValue;
-    else if (v.booleanValue !== undefined) out[k] = v.booleanValue;
-  });
-  return out;
-}
-
-async function patchDoc(token, path, fields) {
-  const fsFields = {};
-  Object.keys(fields).forEach(function (k) {
-    const v = fields[k];
-    if (typeof v === 'number') fsFields[k] = { integerValue: String(v) };
-    else if (typeof v === 'boolean') fsFields[k] = { booleanValue: v };
-    else fsFields[k] = { stringValue: String(v) };
-  });
-  const mask = Object.keys(fields).map(function (f) { return 'updateMask.fieldPaths=' + encodeURIComponent(f); }).join('&');
-  const resp = await fetch(firestoreBase() + '/' + path + '?' + mask, {
-    method: 'PATCH',
-    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ fields: fsFields }),
-  });
-  if (!resp.ok) throw new Error('Firestore patch failed: ' + resp.status);
+  if (!resp.ok) throw new Error('Supabase increment_ai_usage failed: ' + resp.status);
 }
 
 module.exports = async function handler(req, res) {
@@ -117,26 +86,31 @@ module.exports = async function handler(req, res) {
   }
   if (!body || typeof body !== 'object') return send(400, 'Invalid JSON');
 
-  const { sessionId, uid, messages, system, max_tokens, model } = body;
-  if (!messages || (!sessionId && !uid)) return send(400, 'Missing sessionId/uid or messages');
+  const { sessionId, messages, system, max_tokens, model } = body;
+  const authHeader = (req.headers && (req.headers.authorization || req.headers.Authorization)) || '';
+  const accessToken = /^Bearer\s+(.+)$/i.test(authHeader) ? authHeader.replace(/^Bearer\s+/i, '').trim() : '';
+  if (!messages || (!sessionId && !accessToken)) return send(400, 'Missing sessionId or messages');
 
   try {
-    const token = await getAccessToken();
-
-    let isPremium = false;
-    let usagePath;
-    if (uid) {
-      const userDoc = await getDoc(token, 'users/' + uid);
-      isPremium = !!(userDoc && userDoc.isPremium);
-      usagePath = 'aiUsage/user_' + uid;
-    } else {
-      usagePath = 'aiUsage/anon_' + sessionId;
+    let uid = null;
+    if (accessToken) {
+      uid = await verifyUser(accessToken);
+      if (!uid && !sessionId) return send(401, { error: 'invalid_token', message: 'Please sign in again.' });
     }
 
-    let usage = (await getDoc(token, usagePath)) || { count: 0, month: monthKey() };
-    if (uid && usage.month !== monthKey()) usage = { count: 0, month: monthKey() };
+    let isPremium = false;
+    let usageKey;
+    if (uid) {
+      const profile = await selectOne('profiles', 'id=eq.' + encodeURIComponent(uid), 'is_premium');
+      isPremium = !!(profile && profile.is_premium);
+      usageKey = 'user_' + uid;
+    } else {
+      usageKey = 'anon_' + String(sessionId).slice(0, 100);
+    }
 
     if (!isPremium) {
+      let usage = (await selectOne('ai_usage', 'key=eq.' + encodeURIComponent(usageKey), 'count,month')) || { count: 0, month: monthKey() };
+      if (uid && usage.month !== monthKey()) usage = { count: 0, month: monthKey() };
       const limit = uid ? FREE_USER_MONTHLY_MESSAGES : ANON_FREE_MESSAGES;
       if (usage.count >= limit) {
         return send(402, {
@@ -155,12 +129,12 @@ module.exports = async function handler(req, res) {
     const data = await resp.json();
 
     if (resp.ok && !isPremium) {
-      await patchDoc(token, usagePath, { count: (usage.count || 0) + 1, month: monthKey() });
+      await incrementUsage(usageKey, !!uid);
     }
 
     return send(resp.status, data);
   } catch (err) {
     console.error('ai-proxy error:', err);
-    return send(500, { error: 'server_error', message: String(err) });
+    return send(500, { error: 'server_error', message: 'Something went wrong. Please try again.' });
   }
 };

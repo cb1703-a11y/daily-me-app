@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Daily Me v2.10 build: 2026-12-03a -->
+<!-- Daily Me v2.10 build: 2026-12-03b -->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -12,58 +12,49 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 
 <script type="module">
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
-import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithPopup, signInWithRedirect, getRedirectResult, GoogleAuthProvider, signOut, onAuthStateChanged, fetchSignInMethodsForEmail, sendPasswordResetEmail } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js';
-import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, setDoc, updateDoc, onSnapshot, serverTimestamp, query, where } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+// Supabase (replaced Firebase on 2026-12-03). The URL and anon/publishable key are public by design:
+// row-level security policies in supabase/migrations decide what each signed-in user can read or write.
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm';
 
-const app = initializeApp({
-  apiKey:"AIzaSyBFJYoRjv6UW6Dn-2e3tIqv_NSQUHqQyuQ",
-  authDomain:"daily-me-18aee.firebaseapp.com",
-  projectId:"daily-me-18aee",
-  storageBucket:"daily-me-18aee.firebasestorage.app",
-  messagingSenderId:"1025884192349",
-  appId:"1:1025884192349:web:7bea85230e4611cefd57b4"
+const SUPABASE_URL = 'https://YOUR-PROJECT-REF.supabase.co';   // Project Settings -> API -> Project URL
+const SUPABASE_ANON_KEY = 'YOUR-ANON-OR-PUBLISHABLE-KEY';         // Project Settings -> API Keys -> anon / publishable
+
+window.sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
 });
 
-window.fbAuth = getAuth(app);
-window.fbDb   = getFirestore(app);
-window.fbGP   = new GoogleAuthProvider();
-window.fbFns  = { createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged, fetchSignInMethodsForEmail, sendPasswordResetEmail };
+// The rest of the app expects a Firebase-style user object: { uid, email, displayName }.
+function toAppUser(u){
+  var m = u.user_metadata || {};
+  return { uid: u.id, email: u.email || '', displayName: m.full_name || m.name || null };
+}
 
-// Handle Google redirect result (fires after redirect back from Google)
-getRedirectResult(window.fbAuth).then(function(result){
-  if(result&&result.user)console.log('Redirect sign-in OK:',result.user.email);
-}).catch(function(e){
-  if(e.code&&e.code!=='auth/no-current-user'){
-    console.log('Redirect error:',e.code,e.message);
-    if(typeof handleGoogleAuthErr==='function')handleGoogleAuthErr(e);
+var bootedUid = null;
+window.sb.auth.onAuthStateChange(function(event, session){
+  if(event === 'PASSWORD_RECOVERY'){
+    // User came back from a "reset password" email link.
+    setTimeout(function(){ if(typeof promptNewPassword === 'function') promptNewPassword(); }, 300);
   }
-});
-window.fbAdd  = addDoc;
-window.fbGet  = getDocs;
-window.fbDel  = deleteDoc;
-window.fbDoc  = doc;
-window.fbCol  = collection;
-window.fbSet  = setDoc;
-window.fbUpdate = updateDoc;
-window.fbSnap = onSnapshot;
-window.fbTs   = serverTimestamp;
-window.fbQuery = query;
-window.fbWhere = where;
-
-onAuthStateChanged(window.fbAuth, function(user){
-  if(user){
-    window.currentUser = user;
+  var u = session && session.user;
+  if(u){
+    window.currentUser = toAppUser(u);
+    if(bootedUid === u.id) return;            // token refresh etc. — already booted
+    bootedUid = u.id;
     document.getElementById('auth-screen').style.display = 'none';
     document.getElementById('main-app').style.display    = 'flex';
     // wait for main script then boot
     var t = setInterval(function(){
-      if(typeof bootApp === 'function'){ clearInterval(t); bootApp(user); }
+      if(typeof bootApp === 'function'){ clearInterval(t); bootApp(window.currentUser); }
     }, 30);
   } else {
+    bootedUid = null;
     window.currentUser = null;
     document.getElementById('auth-screen').style.display = 'flex';
     document.getElementById('main-app').style.display    = 'none';
+  }
+  // OAuth / recovery tokens arrive in the URL hash; tidy the address bar once they're read.
+  if(location.hash && /access_token|error_description/.test(location.hash)){
+    history.replaceState({}, '', location.pathname + location.search);
   }
 });
 </script>
@@ -1359,6 +1350,7 @@ Object.assign(I18N.en,{
   auth_err_popup_blocked:'The Google sign-in window was blocked. Allow pop-ups for this site and try again.',
   auth_err_other_provider:'This email is already registered with email & password. Please sign in with your password.',
   auth_err_storage:'Your browser is blocking storage (private mode?). Turn off private browsing and try again.',
+  auth_err_not_confirmed:'Please confirm your email first — check your inbox for the link.',auth_confirm_email:'Almost done! Check your inbox and tap the link to confirm your email.',auth_new_password_prompt:'Choose a new password (at least 6 characters):',auth_password_updated:'Password updated.',
   auth_err_generic:'Sign-in failed. Please try again.',
   ai_err_timeout:'The AI took too long to answer. Please try again.',
   ai_err_generic:'AI service error',
@@ -1380,6 +1372,7 @@ Object.assign(I18N.de,{
   auth_err_popup_blocked:'Das Google-Anmeldefenster wurde blockiert. Erlaube Pop-ups für diese Seite und versuche es erneut.',
   auth_err_other_provider:'Diese E-Mail ist bereits mit E-Mail & Passwort registriert. Bitte melde dich mit deinem Passwort an.',
   auth_err_storage:'Dein Browser blockiert den Speicher (privater Modus?). Deaktiviere das private Surfen und versuche es erneut.',
+  auth_err_not_confirmed:'Bitte bestätige zuerst deine E-Mail – der Link ist in deinem Posteingang.',auth_confirm_email:'Fast geschafft! Öffne den Link in deinem Posteingang, um deine E-Mail zu bestätigen.',auth_new_password_prompt:'Wähle ein neues Passwort (mindestens 6 Zeichen):',auth_password_updated:'Passwort geändert.',
   auth_err_generic:'Anmeldung fehlgeschlagen. Bitte versuche es erneut.',
   ai_err_timeout:'Die KI hat zu lange gebraucht. Bitte versuche es erneut.',
   ai_err_generic:'Fehler beim KI-Dienst',
@@ -1401,6 +1394,7 @@ Object.assign(I18N.es,{
   auth_err_popup_blocked:'Se bloqueó la ventana de Google. Permite las ventanas emergentes para este sitio e inténtalo de nuevo.',
   auth_err_other_provider:'Este correo ya está registrado con correo y contraseña. Inicia sesión con tu contraseña.',
   auth_err_storage:'Tu navegador bloquea el almacenamiento (¿modo privado?). Desactiva la navegación privada e inténtalo de nuevo.',
+  auth_err_not_confirmed:'Primero confirma tu correo: revisa tu bandeja de entrada.',auth_confirm_email:'¡Casi listo! Revisa tu bandeja de entrada y pulsa el enlace para confirmar tu correo.',auth_new_password_prompt:'Elige una nueva contraseña (mínimo 6 caracteres):',auth_password_updated:'Contraseña actualizada.',
   auth_err_generic:'No se pudo iniciar sesión. Inténtalo de nuevo.',
   ai_err_timeout:'La IA tardó demasiado en responder. Inténtalo de nuevo.',
   ai_err_generic:'Error del servicio de IA',
@@ -1422,6 +1416,7 @@ Object.assign(I18N.fr,{
   auth_err_popup_blocked:'La fenêtre de connexion Google a été bloquée. Autorisez les pop-ups pour ce site et réessayez.',
   auth_err_other_provider:'Cet e-mail est déjà enregistré avec e-mail et mot de passe. Connectez-vous avec votre mot de passe.',
   auth_err_storage:'Votre navigateur bloque le stockage (navigation privée ?). Désactivez-la et réessayez.',
+  auth_err_not_confirmed:'Confirmez d’abord votre e-mail : le lien est dans votre boîte de réception.',auth_confirm_email:'Presque fini ! Ouvrez le lien reçu par e-mail pour confirmer votre adresse.',auth_new_password_prompt:'Choisissez un nouveau mot de passe (6 caractères minimum) :',auth_password_updated:'Mot de passe mis à jour.',
   auth_err_generic:'La connexion a échoué. Veuillez réessayer.',
   ai_err_timeout:'L’IA a mis trop de temps à répondre. Veuillez réessayer.',
   ai_err_generic:'Erreur du service IA',
@@ -1443,6 +1438,7 @@ Object.assign(I18N.vi,{
   auth_err_popup_blocked:'Cửa sổ đăng nhập Google bị chặn. Hãy cho phép cửa sổ bật lên cho trang này và thử lại.',
   auth_err_other_provider:'Email này đã được đăng ký bằng email & mật khẩu. Vui lòng đăng nhập bằng mật khẩu.',
   auth_err_storage:'Trình duyệt đang chặn bộ nhớ (chế độ riêng tư?). Tắt duyệt riêng tư và thử lại.',
+  auth_err_not_confirmed:'Vui lòng xác nhận email trước — kiểm tra hộp thư của bạn.',auth_confirm_email:'Sắp xong! Kiểm tra hộp thư và nhấn vào liên kết để xác nhận email.',auth_new_password_prompt:'Chọn mật khẩu mới (ít nhất 6 ký tự):',auth_password_updated:'Đã cập nhật mật khẩu.',
   auth_err_generic:'Đăng nhập thất bại. Vui lòng thử lại.',
   ai_err_timeout:'AI phản hồi quá lâu. Vui lòng thử lại.',
   ai_err_generic:'Lỗi dịch vụ AI',
@@ -1595,10 +1591,18 @@ function switchTab(t){
   document.querySelectorAll('.auth-tab').forEach(function(b,i){b.classList.toggle('active',i===(t==='login'?0:1));});
 }
 function authErr(m){var el=document.getElementById('auth-error');el.textContent=m;el.style.display='block';}
-// Maps Firebase auth error codes to clear, translated messages (raw Firebase text was confusing).
+// Maps Supabase auth error codes to clear, translated messages (raw error text was confusing).
 function authErrMsg(err){
   var c=(err&&err.code)||'';
+  if(!c&&err&&err.message&&/fetch|network/i.test(err.message))c='network';
   var map={
+    'invalid_credentials':'auth_err_invalid_credential','user_not_found':'auth_err_user_not_found',
+    'email_address_invalid':'auth_err_invalid_email','validation_failed':'auth_err_invalid_email',
+    'over_request_rate_limit':'auth_err_too_many','over_email_send_rate_limit':'auth_err_too_many',
+    'network':'auth_err_network','user_banned':'auth_err_disabled',
+    'user_already_exists':'auth_err_email_in_use','email_exists':'auth_err_email_in_use',
+    'weak_password':'auth_err_weak_password','email_not_confirmed':'auth_err_not_confirmed',
+    // old Firebase codes below are no longer produced; kept only as harmless fallbacks
     'auth/invalid-credential':'auth_err_invalid_credential','auth/invalid-login-credentials':'auth_err_invalid_credential',
     'auth/wrong-password':'auth_err_invalid_credential','auth/user-not-found':'auth_err_user_not_found',
     'auth/invalid-email':'auth_err_invalid_email','auth/missing-password':'auth_err_missing','auth/missing-email':'auth_err_missing',
@@ -1609,13 +1613,14 @@ function authErrMsg(err){
   };
   if(map[c])return t(map[c]);
   console.warn('Auth error:',c,err&&err.message);
-  return t('auth_err_generic')+(c?' ('+c.replace('auth/','')+')':'');
+  return t('auth_err_generic')+(c?' ('+c+')':'');
 }
 function emailLogin(){
   var e=document.getElementById('login-email').value.trim().toLowerCase(),p=document.getElementById('login-pass').value;
   if(!e||!p){authErr(t('auth_err_missing'));return;}
   var btn=document.getElementById('auth-signin-btn');if(btn)btn.disabled=true; // prevents double-tap sign-in races
-  window.fbFns.signInWithEmailAndPassword(window.fbAuth,e,p)
+  window.sb.auth.signInWithPassword({email:e,password:p})
+    .then(function(r){if(r.error)authErr(authErrMsg(r.error));})
     .catch(function(err){authErr(authErrMsg(err));})
     .finally(function(){if(btn)btn.disabled=false;});
 }
@@ -1624,21 +1629,18 @@ async function emailSignup(){
   if(!e||!p){authErr(t('auth_err_missing'));return;}
   if(p.length<6){authErr(t('auth_err_weak_password'));return;}
   try{
-    // Check the email database BEFORE creating a new user, so we never end up
-    // with two separate accounts (e.g. one Google, one password) on the same email.
-    var methods = await window.fbFns.fetchSignInMethodsForEmail(window.fbAuth, e);
-    if(methods && methods.length>0){
-      var via = methods.indexOf('google.com')!==-1 ? 'Google sign-in' : 'email & password';
-      authErr('An account with this email already exists (via '+via+'). Please sign in instead.');
-      switchTab('login');
-      document.getElementById('login-email').value = e;
-      return;
+    // Supabase keeps one account per email: signing up again with an existing email
+    // (password or Google) fails with user_already_exists, and Google sign-in links to
+    // an existing account with the same verified email automatically.
+    var r = await window.sb.auth.signUp({email:e,password:p,options:{emailRedirectTo:location.origin+'/'}});
+    if(r.error)throw r.error;
+    // With "Confirm email" on, there's no session yet and an empty identities list means the email is taken.
+    if(r.data&&r.data.user&&!r.data.session){
+      if(r.data.user.identities&&r.data.user.identities.length===0){throw {code:'user_already_exists'};}
+      authErr(t('auth_confirm_email'));
     }
-    await window.fbFns.createUserWithEmailAndPassword(window.fbAuth,e,p);
   }catch(err){
-    // With Firebase email-enumeration protection on, the check above returns [] even for
-    // existing accounts — so an existing email surfaces here as auth/email-already-in-use.
-    if(err.code==='auth/email-already-in-use'){switchTab('login');document.getElementById('login-email').value=e;}
+    if(err.code==='user_already_exists'||err.code==='email_exists'){switchTab('login');document.getElementById('login-email').value=e;}
     authErr(authErrMsg(err));
   }
 }
@@ -1664,12 +1666,13 @@ async function sendPasswordReset(){
   if(!e){if(fs){fs.style.color='var(--danger)';fs.textContent=t('auth_reset_enter_email');fs.style.display='block';}return;}
   if(btn)btn.disabled=true;
   try{
-    await window.fbFns.sendPasswordResetEmail(window.fbAuth,e);
+    var rr=await window.sb.auth.resetPasswordForEmail(e,{redirectTo:location.origin+'/'});
+    if(rr.error)throw rr.error;
     if(fs){fs.style.color='var(--a1)';fs.textContent=t('auth_reset_success');fs.style.display='block';}
   }catch(err){
     if(fs){
       fs.style.color='var(--danger)';
-      fs.textContent=(err.code==='auth/user-not-found')?t('auth_reset_notfound'):(err.code==='auth/invalid-email'?t('auth_reset_invalid_email'):err.message);
+      fs.textContent=(err.code==='email_address_invalid'||err.code==='validation_failed')?t('auth_reset_invalid_email'):authErrMsg(err);
       fs.style.display='block';
     }
   }finally{
@@ -1677,29 +1680,39 @@ async function sendPasswordReset(){
   }
 }
 function googleLogin(){
-  // Popup first on every platform — it's opened directly from the tap, so Safari/iOS allow it.
-  // The old Safari/iOS redirect flow bounced through daily-me-18aee.firebaseapp.com/__/auth/handler,
-  // which 404s and is broken by Safari's storage partitioning: users came back logged out ("sometimes" errors).
-  // Redirect is kept only as a fallback if the popup is actually blocked.
+  // Supabase uses a full-page redirect to Google and back (no popup), which also works in
+  // iOS home-screen apps and Safari. The session is picked up from the URL on return.
   var ae=document.getElementById('auth-error');if(ae){ae.style.display='none';}
-  window.fbFns.signInWithPopup(window.fbAuth,window.fbGP).catch(function(e){
-    if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'){
-      return window.fbFns.signInWithRedirect(window.fbAuth,window.fbGP).catch(handleGoogleAuthErr);
-    }
-    handleGoogleAuthErr(e);
-  });
+  window.sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/'}})
+    .then(function(r){if(r.error)handleGoogleAuthErr(r.error);})
+    .catch(handleGoogleAuthErr);
 }
 function handleGoogleAuthErr(e){
-  var c=e&&e.code;
-  if(c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'||c==='auth/user-cancelled')return; // user just closed the window
-  if(c==='auth/account-exists-with-different-credential')switchTab('login');
   authErr(authErrMsg(e));
 }
-function doSignOut(){window.fbFns.signOut(window.fbAuth).then(function(){toast('Signed out');});}
+function doSignOut(){window.sb.auth.signOut().then(function(){toast('Signed out');});}
+// Shown after the user opens a "reset password" email link.
+async function promptNewPassword(){
+  var p=window.prompt(t('auth_new_password_prompt'));
+  if(!p)return;
+  if(p.length<6){toast('⚠ '+t('auth_err_weak_password'));return promptNewPassword();}
+  var r=await window.sb.auth.updateUser({password:p});
+  toast(r.error?'⚠ '+authErrMsg(r.error):'✅ '+t('auth_password_updated'));
+}
 
-/* ── FIRESTORE ── */
+/* ── DATABASE (Supabase) ── */
+// Entries are stored as { id, user_id, type, dt, ts, data } — `data` holds the whole entry object.
+function entryRow(entry){
+  var clean={};Object.keys(entry).forEach(function(k){if(k!=='id'&&k!=='uid'&&entry[k]!==undefined&&entry[k]!==null)clean[k]=entry[k];});
+  return {type:entry.type||'other',dt:entry.dt||null,ts:entry.ts||null,data:clean};
+}
+function rowToEntry(r){return Object.assign({},r.data||{},{id:r.id,uid:r.user_id});}
+function dbSaveEntry(entry){
+  return window.sb.from('entries').update(entryRow(entry)).eq('id',String(entry.id))
+    .then(function(r){if(r.error)throw r.error;});
+}
 async function loadEntries(){
-  if(!window.currentUser||!window.fbDb)return;
+  if(!window.currentUser||!window.sb)return;
   // Show cached data immediately
   try{
     var cached=JSON.parse(localStorage.getItem('dm_v2')||'[]');
@@ -1709,9 +1722,15 @@ async function loadEntries(){
   try{
     // Privacy (2026-09-30): only fetch the signed-in user's own entries.
     // Previously the whole 'entries' collection (all users) was downloaded and filtered in the browser.
-    var uid=window.currentUser.uid, mine=[];
-    var snap=await window.fbGet(window.fbQuery(window.fbCol(window.fbDb,'entries'),window.fbWhere('uid','==',uid)));
-    snap.forEach(function(d){mine.push(Object.assign({id:d.id},d.data()));});
+    // Row-level security also enforces this on the server.
+    var uid=window.currentUser.uid, mine=[], from=0, PAGE=1000;
+    while(true){
+      var res=await window.sb.from('entries').select('id,user_id,data').eq('user_id',uid).order('dt',{ascending:false}).range(from,from+PAGE-1);
+      if(res.error)throw res.error;
+      res.data.forEach(function(r){mine.push(rowToEntry(r));});
+      if(res.data.length<PAGE)break;
+      from+=PAGE;
+    }
     if(mine.length){
       allEntries=mine.sort(function(a,b){return (b.dt||'').localeCompare(a.dt||'');});
       localStorage.setItem('dm_v2',JSON.stringify(allEntries));
@@ -1730,10 +1749,9 @@ async function addEntry(entry){
   entry.id='local_'+Date.now()+'_'+Math.floor(Math.random()*99999);
   allEntries.unshift(entry);
   localStorage.setItem('dm_v2',JSON.stringify(allEntries));
-  if(window.currentUser&&window.fbDb){
-    var clean={};Object.keys(entry).forEach(function(k){if(k!=='id'&&entry[k]!==undefined&&entry[k]!==null)clean[k]=entry[k];});
-    window.fbAdd(window.fbCol(window.fbDb,'entries'),clean)
-      .then(function(ref){entry.id=ref.id;localStorage.setItem('dm_v2',JSON.stringify(allEntries));})
+  if(window.currentUser&&window.sb){
+    window.sb.from('entries').insert(entryRow(entry)).select('id').single()
+      .then(function(r){if(r.error)throw r.error;entry.id=r.data.id;localStorage.setItem('dm_v2',JSON.stringify(allEntries));})
       .catch(function(e){console.log('addEntry:',e);});
   }
 }
@@ -1742,8 +1760,8 @@ async function delEntry(id){
   allEntries=allEntries.filter(function(e){return e.id!=id;});
   localStorage.setItem('dm_v2',JSON.stringify(allEntries));
   renderToday();
-  if(window.currentUser&&window.fbDb&&String(id).indexOf('local_')!==0){
-    window.fbDel(window.fbDoc(window.fbDb,'entries',String(id))).catch(function(){});
+  if(window.currentUser&&window.sb&&String(id).indexOf('local_')!==0){
+    window.sb.from('entries').delete().eq('id',String(id)).then(function(r){if(r.error)console.log('delEntry:',r.error);});
   }
 }
 
@@ -2103,7 +2121,7 @@ function renderToday(){
   var sd=document.getElementById('streak-display');
   if(sd)sd.innerHTML=streak>=1?'<div style="background:rgba(251,146,60,.1);border:1px solid rgba(251,146,60,.25);border-radius:50px;padding:4px 12px;font-size:11px;font-weight:600;color:var(--a4);">'+(streak>=30?'🏆':streak>=7?'🔥':streak>=3?'⚡':'📅')+' '+streak+' day streak</div>':'';
   // Post streak milestones to community feed
-  if(streak>0&&window.currentUser&&window.fbDb){
+  if(streak>0&&window.currentUser&&window.sb){
     var MILESTONES=[3,7,14,21,30,50,100];
     if(MILESTONES.indexOf(streak)>=0){
       var lastM=parseInt(localStorage.getItem('dm_last_milestone')||'0');
@@ -3075,10 +3093,9 @@ function saveEditEntry(id){
   else if(entry.type==='feeling'){if(g('edit-mood'))entry.mood=g('edit-mood').trim();if(g('edit-weight'))entry.weight=parseFloat(g('edit-weight'));if(g('edit-sleep'))entry.sleep=parseFloat(g('edit-sleep'));if(g('edit-text2')!==null)entry.text=g('edit-text2').trim();}
   else if(entry.type==='meds'){if(g('edit-mednotes')!==null)entry.notes=g('edit-mednotes').trim();}
   localStorage.setItem('dm_v2',JSON.stringify(allEntries));
-  // Sync to Firestore: delete + re-add (updateDoc not imported in module)
-  if(window.currentUser&&window.fbDb&&String(id).indexOf('local_')!==0){
-    var clean={};Object.keys(entry).forEach(function(k){if(k!=='id'&&entry[k]!==undefined)clean[k]=entry[k];});
-    window.fbDel(window.fbDoc(window.fbDb,'entries',String(id))).then(function(){return window.fbAdd(window.fbCol(window.fbDb,'entries'),clean);}).then(function(ref){entry.id=ref.id;localStorage.setItem('dm_v2',JSON.stringify(allEntries));}).catch(function(){});
+  // Sync to the database (a real update now — the id stays the same)
+  if(window.currentUser&&window.sb&&String(id).indexOf('local_')!==0){
+    dbSaveEntry(entry).catch(function(e){console.log('saveEdit:',e);});
   }
   var m=document.getElementById('edit-modal-overlay');if(m)m.remove();
   toast('✓ Updated!');renderToday();
@@ -3188,8 +3205,13 @@ function apiFetch(body){
   }
   // Everyone else goes through our server-side proxy, which holds the shared
   // key and enforces free-tier limits (anonymous session or logged-in uid).
-  var payload=Object.assign({},body,{sessionId:getSessionId(),uid:window.currentUser?window.currentUser.uid:undefined});
-  return fetch('/api/ai-proxy',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+  var payload=Object.assign({},body,{sessionId:getSessionId()});
+  var sessP=(window.currentUser&&window.sb)?window.sb.auth.getSession().then(function(r){return r.data&&r.data.session;}).catch(function(){return null;}):Promise.resolve(null);
+  return sessP.then(function(sess){
+    var headers={'Content-Type':'application/json'};
+    if(sess&&sess.access_token)headers.Authorization='Bearer '+sess.access_token;
+    return fetch('/api/ai-proxy',{method:'POST',headers:headers,body:JSON.stringify(payload)});
+  })
     .then(function(r){
       if(r.status===402){
         return r.json().catch(function(){return {};}).then(function(err){
@@ -3316,7 +3338,7 @@ function renderFood(data){
 }
 
 async function backfillMacros(){
-  if(!window.currentUser||!window.fbDb){toast('⚠ Sign in first');return;}
+  if(!window.currentUser||!window.sb){toast('⚠ Sign in first');return;}
   var targets=allEntries.filter(function(e){
     return e.type==='meal'&&e.text&&String(e.id).indexOf('local_')!==0
       &&e.protein===undefined&&e.fat===undefined&&e.carbs===undefined;
@@ -3341,7 +3363,7 @@ async function backfillMacros(){
       var parsed=parseAIJson(data);
       var protein=Math.round(parsed.protein||0),fat=Math.round(parsed.fat||0),carbs=Math.round(parsed.carbs||0);
       e.protein=protein;e.fat=fat;e.carbs=carbs;
-      await window.fbUpdate(window.fbDoc(window.fbDb,'entries',String(e.id)),{protein:protein,fat:fat,carbs:carbs});
+      await dbSaveEntry(e);
       done++;
     }catch(err){
       console.log('backfillMacros error for entry',e.id,err);
@@ -3401,19 +3423,14 @@ var friendsListener=null;
 var feedListener=null;
 
 function initCommunity(){
-  if(!window.currentUser||!window.fbDb)return;
+  if(!window.currentUser||!window.sb)return;
   var uid=window.currentUser.uid;
   var streak=calcStreak();
   var name=window.currentUser.displayName||window.currentUser.email||'Anon';
 
-  // Update own profile in Firestore circles collection
-  window.fbSet(window.fbDoc(window.fbDb,'circles',uid),{
-    uid:uid,
-    name:name,
-    streak:streak,
-    lastSeen:Date.now(),
-    updatedAt:Date.now()
-  },{merge:true}).catch(function(){});
+  // Update own row in the circles table (upsert keeps the existing `circles` membership)
+  window.sb.from('circles').upsert({user_id:uid,name:name,streak:streak,last_seen:Date.now(),updated_at:Date.now()},{onConflict:'user_id'})
+    .then(function(r){if(r.error)console.log('circles upsert:',r.error);});
 
   // Update my card UI
   var cn=document.getElementById('comm-name');if(cn)cn.textContent=name;
@@ -3426,23 +3443,34 @@ function initCommunity(){
   var cb=document.getElementById('challenge-bar');if(cb)cb.style.width=pct+'%';
   var ct=document.getElementById('challenge-text');if(ct)ct.textContent=Math.min(streak,7)+' / 7 days';
 
-  // Load friends (people who added me or I added)
-  loadFriends();
-  loadFeed();
+  // Load friends (people who added me or I added). The circle id is read back from the DB,
+  // because ids cached in localStorage before the move to Supabase are old Firebase uids.
+  syncCircleId().then(function(){loadFriends();loadFeed();});
   loadChallenges();
   communityLoaded=true;
 }
 
+function syncCircleId(){
+  var uid=window.currentUser.uid;
+  return window.sb.from('circles').select('circles').eq('user_id',uid).maybeSingle().then(function(r){
+    var c=r.data&&r.data.circles&&r.data.circles[0];
+    localStorage.setItem('dm_circle_id',c||uid);
+  }).catch(function(){});
+}
+function myCircleId(){
+  var uid=window.currentUser.uid, c=localStorage.getItem('dm_circle_id');
+  return (c&&/^[0-9a-f-]{36}$/i.test(c))?c:uid;
+}
 function loadFriends(){
   var uid=window.currentUser.uid;
-  // Get all circles docs — show people who share a circle with current user
-  var myCircleId=localStorage.getItem('dm_circle_id')||uid;
-  window.fbGet(window.fbCol(window.fbDb,'circles')).then(function(snap){
+  // Show people who share a circle with the current user. RLS only returns circle mates.
+  var cid=myCircleId();
+  window.sb.from('circles').select('user_id,name,streak,circles,last_seen').neq('user_id',uid).then(function(r){
+    if(r.error)throw r.error;
     var friends=[];
-    snap.forEach(function(d){
-      var data=d.data();
-      if(d.id!==uid&&data.circles&&data.circles.indexOf(myCircleId)>=0){
-        friends.push(data);
+    r.data.forEach(function(d){
+      if(d.user_id===cid||(d.circles&&d.circles.indexOf(cid)>=0)){
+        friends.push({uid:d.user_id,name:d.name,streak:d.streak,lastSeen:d.last_seen,circles:d.circles});
       }
     });
     renderFriends(friends);
@@ -3487,12 +3515,10 @@ function renderFriends(friends){
 
 function loadPendingInvites(){
   var uid=window.currentUser.uid;
-  window.fbGet(window.fbCol(window.fbDb,'invites')).then(function(snap){
-    var pending=[];
-    snap.forEach(function(d){
-      var data=d.data();
-      if(data.toUid===uid&&data.status==='pending')pending.push(Object.assign({id:d.id},data));
-    });
+  // RLS returns invites sent to my user id or to my email address.
+  window.sb.from('invites').select('id,from_uid,from_name,to_uid,status').eq('status','pending').neq('from_uid',uid).then(function(r){
+    if(r.error)throw r.error;
+    var pending=r.data.map(function(d){return {id:d.id,fromUid:d.from_uid,fromName:d.from_name,toUid:d.to_uid,status:d.status};});
     if(pending.length){
       var fl=document.getElementById('friends-list');
       var nd=document.getElementById('notif-dot');if(nd)nd.style.display='block';
@@ -3515,9 +3541,9 @@ function acceptInvite(inviteId,fromUid){
   var circleId=fromUid; // Use inviter's uid as circle ID
   localStorage.setItem('dm_circle_id',circleId);
   // Add myself to the circle
-  window.fbSet(window.fbDoc(window.fbDb,'circles',uid),{circles:[circleId]},{merge:true});
-  // Mark invite accepted
-  window.fbSet(window.fbDoc(window.fbDb,'invites',inviteId),{status:'accepted'},{merge:true});
+  window.sb.from('circles').upsert({user_id:uid,circles:[circleId]},{onConflict:'user_id'}).then(function(r){if(r.error)console.log('join circle:',r.error);});
+  // Mark invite accepted (and claim an email invite for this account)
+  window.sb.from('invites').update({status:'accepted',to_uid:uid}).eq('id',inviteId).then(function(r){if(r.error)console.log('accept invite:',r.error);});
   // Post to feed
   postToFeed('joined','joined the Circle! 🌿');
   var nd=document.getElementById('notif-dot');if(nd)nd.style.display='none';
@@ -3526,7 +3552,7 @@ function acceptInvite(inviteId,fromUid){
 }
 
 function declineInvite(inviteId){
-  window.fbSet(window.fbDoc(window.fbDb,'invites',inviteId),{status:'declined'},{merge:true});
+  window.sb.from('invites').update({status:'declined'}).eq('id',inviteId).then(function(r){if(r.error)console.log('decline invite:',r.error);});
   toast('Invite declined');
   loadFriends();
 }
@@ -3534,26 +3560,21 @@ function declineInvite(inviteId){
 function sendReaction(toUid,emoji){
   var uid=window.currentUser.uid;
   var name=window.currentUser.displayName||window.currentUser.email||'Someone';
-  window.fbAdd(window.fbCol(window.fbDb,'feed'),{
-    type:'reaction',fromUid:uid,fromName:name,toUid:toUid,emoji:emoji,ts:Date.now()
-  }).then(function(){toast(emoji+' Sent!');}).catch(function(){});
+  window.sb.from('feed').insert({type:'reaction',from_uid:uid,from_name:name,to_uid:toUid,emoji:emoji,ts:Date.now()})
+    .then(function(r){if(!r.error)toast(emoji+' Sent!');});
   // Also post to feed
   postToFeed('reaction','sent '+emoji);
 }
 
 function loadFeed(){
   var uid=window.currentUser.uid;
-  var myCircleId=localStorage.getItem('dm_circle_id')||uid;
-  window.fbGet(window.fbCol(window.fbDb,'feed')).then(function(snap){
-    var items=[];
-    snap.forEach(function(d){
-      var data=d.data();
-      // Show items from my circle
-      if(data.circleId===myCircleId||data.fromUid===uid)items.push(Object.assign({id:d.id},data));
-    });
-    items.sort(function(a,b){return (b.ts||0)-(a.ts||0);});
-    renderFeed(items.slice(0,30));
-  }).catch(function(){});
+  var cid=myCircleId();
+  // Show items from my circle and my own posts (newest 30)
+  window.sb.from('feed').select('id,type,from_uid,from_name,to_uid,circle_id,text,emoji,ts')
+    .or('circle_id.eq.'+cid+',from_uid.eq.'+uid).order('ts',{ascending:false}).limit(30).then(function(r){
+    if(r.error)throw r.error;
+    renderFeed(r.data.map(function(d){return {id:d.id,type:d.type,fromUid:d.from_uid,fromName:d.from_name,toUid:d.to_uid,circleId:d.circle_id,text:d.text,emoji:d.emoji,ts:d.ts};}));
+  }).catch(function(e){console.log('feed error:',e);});
 }
 
 function renderFeed(items){
@@ -3586,10 +3607,9 @@ function renderFeed(items){
 function postToFeed(type,text){
   var uid=window.currentUser.uid;
   var name=window.currentUser.displayName||window.currentUser.email||'Someone';
-  var circleId=localStorage.getItem('dm_circle_id')||uid;
-  window.fbAdd(window.fbCol(window.fbDb,'feed'),{
-    type:type,fromUid:uid,fromName:name,text:text,circleId:circleId,ts:Date.now()
-  }).catch(function(){});
+  var circleId=myCircleId();
+  window.sb.from('feed').insert({type:type,from_uid:uid,from_name:name,text:text,circle_id:circleId,ts:Date.now()})
+    .then(function(r){if(r.error)console.log('postToFeed:',r.error);});
 }
 
 function loadChallenges(){
@@ -3680,10 +3700,9 @@ function sendEmailInvite(){
   if(!email){toast('⚠ Enter an email');return;}
   var uid=window.currentUser.uid;
   var name=window.currentUser.displayName||window.currentUser.email||'Someone';
-  // Store invite in Firestore — recipient will see it on login
-  window.fbAdd(window.fbCol(window.fbDb,'invites'),{
-    fromUid:uid,fromName:name,toEmail:email,toUid:'',status:'pending',ts:Date.now()
-  }).then(function(){
+  // Store invite in the database — recipient sees it when they sign in with that email
+  window.sb.from('invites').insert({from_uid:uid,from_name:name,to_email:email.toLowerCase(),status:'pending',ts:Date.now()}).then(function(r){
+    if(r.error)throw r.error;
     toast('📧 Invite sent to '+email+'!');
     document.getElementById('invite-email').value='';
     document.getElementById('invite-modal').style.display='none';
@@ -3696,20 +3715,23 @@ function checkInviteParam(){
   var inviterUid=params.get('invite');
   if(inviterUid&&window.currentUser){
     var uid=window.currentUser.uid;
-    if(inviterUid===uid){return;} // Don't invite yourself
-    var name=window.currentUser.displayName||window.currentUser.email||'Someone';
-    // Store pending invite for inviter
-    window.fbAdd(window.fbCol(window.fbDb,'invites'),{
-      fromUid:inviterUid,fromName:'Your friend',toUid:uid,toEmail:'',status:'pending',ts:Date.now()
-    }).then(function(){
-      // Also add myself to their circle
-      localStorage.setItem('dm_circle_id',inviterUid);
-      window.fbSet(window.fbDoc(window.fbDb,'circles',uid),{circles:[inviterUid]},{merge:true});
-      toast('🌿 You joined a Health Circle!');
-      showScreen('community');
-      // Clean URL
-      window.history.replaceState({},'',window.location.pathname);
-    }).catch(function(){});
+    // Invite links shared before the move to Supabase carry an old Firebase uid — look up the new id.
+    var resolve=/^[0-9a-f-]{36}$/i.test(inviterUid)?Promise.resolve(inviterUid)
+      :window.sb.rpc('resolve_legacy_uid',{firebase_uid:inviterUid}).then(function(r){return r.data||null;});
+    resolve.then(function(inviter){
+      if(!inviter||inviter===uid){window.history.replaceState({},'',window.location.pathname);return;} // unknown, or yourself
+      // Record the invite (recipient = me) and add myself to their circle
+      return window.sb.from('invites').insert({from_uid:inviter,from_name:'Your friend',to_uid:uid,status:'accepted',ts:Date.now()}).then(function(r){
+        if(r.error)throw r.error;
+        localStorage.setItem('dm_circle_id',inviter);
+        return window.sb.from('circles').upsert({user_id:uid,circles:[inviter]},{onConflict:'user_id'});
+      }).then(function(){
+        toast('🌿 You joined a Health Circle!');
+        showScreen('community');
+        // Clean URL
+        window.history.replaceState({},'',window.location.pathname);
+      });
+    }).catch(function(e){console.log('invite link:',e);});
   }
 }
 
