@@ -1,0 +1,92 @@
+name: Copy data from Firebase to Supabase
+
+# Manual button only (Actions tab -> this workflow -> Run workflow).
+# Reads Firebase, writes to Supabase. Firebase is never changed. Safe to run more than once.
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: What to copy
+        type: choice
+        required: true
+        default: "Test only (count, change nothing)"
+        options:
+          - "Test only (count, change nothing)"
+          - "Only my account"
+          - "Everyone"
+      email:
+        description: Your login email (only needed for "Only my account")
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: migrate-data
+  cancel-in-progress: false
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Check the secrets are set
+        env:
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          FIREBASE_HASH_SIGNER_KEY: ${{ secrets.FIREBASE_HASH_SIGNER_KEY }}
+        run: |
+          missing=""
+          [ -n "$FIREBASE_SERVICE_ACCOUNT_JSON" ] || missing="$missing FIREBASE_SERVICE_ACCOUNT_JSON"
+          if [ "${{ inputs.mode }}" != "Test only (count, change nothing)" ]; then
+            [ -n "$SUPABASE_URL" ] || missing="$missing SUPABASE_URL"
+            [ -n "$SUPABASE_SERVICE_ROLE_KEY" ] || missing="$missing SUPABASE_SERVICE_ROLE_KEY"
+          fi
+          if [ -n "$missing" ]; then
+            echo "::error::These repository secrets are missing:$missing (Settings -> Secrets and variables -> Actions)"
+            exit 1
+          fi
+          if [ -z "$FIREBASE_HASH_SIGNER_KEY" ]; then
+            echo "::warning::Password hash secrets are not set, so password users will need 'Forgot password?' once."
+          fi
+          if [ "${{ inputs.mode }}" = "Only my account" ] && [ -z "${{ inputs.email }}" ]; then
+            echo "::error::Fill in the email box when choosing 'Only my account'."
+            exit 1
+          fi
+
+      - name: Copy
+        env:
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          FIREBASE_HASH_SIGNER_KEY: ${{ secrets.FIREBASE_HASH_SIGNER_KEY }}
+          FIREBASE_HASH_SALT_SEPARATOR: ${{ secrets.FIREBASE_HASH_SALT_SEPARATOR }}
+          FIREBASE_HASH_ROUNDS: ${{ secrets.FIREBASE_HASH_ROUNDS }}
+          FIREBASE_HASH_MEM_COST: ${{ secrets.FIREBASE_HASH_MEM_COST }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          MODE: ${{ inputs.mode }}
+          EMAIL: ${{ inputs.email }}
+        run: |
+          umask 077
+          export FIREBASE_SERVICE_ACCOUNT="$RUNNER_TEMP/firebase-service.json"
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT_JSON" > "$FIREBASE_SERVICE_ACCOUNT"
+          case "$MODE" in
+            "Test only (count, change nothing)") node scripts/migrate-firebase-to-supabase.mjs --dry-run ;;
+            "Only my account") node scripts/migrate-firebase-to-supabase.mjs "--only-email=$EMAIL" ;;
+            "Everyone") node scripts/migrate-firebase-to-supabase.mjs ;;
+          esac
+          echo "## Result" >> "$GITHUB_STEP_SUMMARY"
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"
+          cat migration-report.json >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove the key file
+        if: always()
+        run: rm -f "$RUNNER_TEMP/firebase-service.json"
