@@ -1,0 +1,35 @@
+# Daily Me – project export (from the Claude.ai "Daily me" project, 3 Dec 2026)
+
+## Current files (start here)
+- `daily-me-deploy/` – **latest app, ready to deploy** (v2.10, build 2026-09-30a). Drag this folder onto Netlify site `daily-me` (daily-me.netlify.app).
+  - `index.html` – the whole PWA (single file)
+  - `netlify/functions/ai-proxy.js` – server-side Anthropic proxy with free-tier limits (Node built-ins only, no npm)
+  - `netlify.toml`
+- `dailyme-landing (9).html` – **latest landing page** (build 2026-09-28a), deployed on Netlify site `dailyme-info` (dailyme-info.netlify.app). Rename to `index.html` when deploying.
+- `files/` – the two review PDFs (App UX challenge, Landing page challenge, 31 Aug 2026)
+
+## Older app versions (history only)
+`index (67/68/69).html` v2.9 · `index (74).html` v2.11 build 09-04c · `index (75).html` v2.10 build 09-04c · `index (76).html` and `claude/index (77)…` v2.10 build 09-25a.
+`ai-proxy.js` and `netlify.toml` in the root are identical copies of the ones in `daily-me-deploy/`.
+
+**Not included:** older versions `index (70/71/73).html` and `dailyme-landing (2)–(8).html` – all superseded by the files above.
+
+## Key facts
+- Stack: single `index.html`, vanilla JS, Firebase Auth + Firestore (project `daily-me-18aee`), Chart.js 4.4, jsPDF + autotable, SheetJS. Firebase JS SDK 10.12 via gstatic.
+- AI: Claude Haiku (`claude-haiku-4-5-20251001`) via `/.netlify/functions/ai-proxy`. Limits: 5 lifetime (anonymous), 15/month (logged in), unlimited if `users/{uid}.isPremium`. Optional own API key in Profile bypasses the proxy.
+- Netlify env vars needed: `ANTHROPIC_API_KEY`, `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`.
+- 5 languages (EN, DE, ES, FR, VI) – every new UI string goes into the `I18N` table.
+- Planned new product name: "Sanolyze" ("Daily Me" name conflict).
+
+## Working rules (carried over)
+- Bump the `<!-- Daily Me vX.Y build: YYYY-MM-DDx -->` stamp on every change (Netlify cache check).
+- After each change: div-balance check + `node --check` on the inline scripts.
+- Mockup/pilot first for bigger UI changes; extend existing tabs instead of adding new nav items.
+- Keep `ai-proxy.js` dependency-free (drag-and-drop deploy).
+- Prefer Firestore over localStorage for anything that must survive a device change.
+- Landing page demo uses synthetic data only – never real user data.
+
+## Open items
+- Firestore security rule for the `userSettings` collection still to verify.
+- Landing page "Try the AI" calls `/.netlify/functions/ai-proxy` relatively – it only works if the function is also deployed on the `dailyme-info` site.
+- Next feature idea: community recipes as a 5th sub-view in the Report tab.
