@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Daily Me v2.10 build: 2026-09-30a -->
+<!-- Daily Me v2.10 build: 2026-12-03a -->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -3189,7 +3189,7 @@ function apiFetch(body){
   // Everyone else goes through our server-side proxy, which holds the shared
   // key and enforces free-tier limits (anonymous session or logged-in uid).
   var payload=Object.assign({},body,{sessionId:getSessionId(),uid:window.currentUser?window.currentUser.uid:undefined});
-  return fetch('/.netlify/functions/ai-proxy',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+  return fetch('/api/ai-proxy',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
     .then(function(r){
       if(r.status===402){
         return r.json().catch(function(){return {};}).then(function(err){
@@ -3654,7 +3654,7 @@ function switchCommTab(tab){
 /* ── INVITE ── */
 function showInviteModal(){
   var uid=window.currentUser?window.currentUser.uid:'';
-  var link='https://daily-me.netlify.app?invite='+uid;
+  var link=location.origin+'/?invite='+uid;
   var el=document.getElementById('invite-link-text');if(el)el.textContent=link;
   document.getElementById('invite-modal').style.display='flex';
 }
@@ -3666,7 +3666,7 @@ function copyInviteLink(){
 
 function shareInviteLink(){
   var uid=window.currentUser?window.currentUser.uid:'';
-  var link='https://daily-me.netlify.app?invite='+uid;
+  var link=location.origin+'/?invite='+uid;
   var name=window.currentUser?window.currentUser.displayName||'Someone':'Someone';
   if(navigator.share){
     navigator.share({title:'Join my Health Circle on Daily Me',text:name+' invited you to track health together on Daily Me 🌿',url:link});

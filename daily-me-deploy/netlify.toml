@@ -1,3 +1,9 @@
 [build]
   functions = "netlify/functions"
   publish = "."
+
+# Lets the new index.html (which calls /api/ai-proxy for Vercel) keep working on Netlify too
+[[redirects]]
+  from = "/api/ai-proxy"
+  to = "/.netlify/functions/ai-proxy"
+  status = 200

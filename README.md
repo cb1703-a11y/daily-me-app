@@ -5,6 +5,7 @@
   - `index.html` – the whole PWA (single file)
   - `netlify/functions/ai-proxy.js` – server-side Anthropic proxy with free-tier limits (Node built-ins only, no npm)
   - `netlify.toml`
+  - `api/ai-proxy.js` + `vercel.json` + `.vercelignore` – Vercel version of the same proxy (served at `/api/ai-proxy`; the old `/.netlify/functions/ai-proxy` path is rewritten to it). Vercel project Root Directory = `daily-me-deploy`. See `VERCEL.md`.
 - `dailyme-landing (9).html` – **latest landing page** (build 2026-09-28a), deployed on Netlify site `dailyme-info` (dailyme-info.netlify.app). Rename to `index.html` when deploying.
 - `files/` – the two review PDFs (App UX challenge, Landing page challenge, 31 Aug 2026)
 
@@ -16,8 +17,8 @@
 
 ## Key facts
 - Stack: single `index.html`, vanilla JS, Firebase Auth + Firestore (project `daily-me-18aee`), Chart.js 4.4, jsPDF + autotable, SheetJS. Firebase JS SDK 10.12 via gstatic.
-- AI: Claude Haiku (`claude-haiku-4-5-20251001`) via `/.netlify/functions/ai-proxy`. Limits: 5 lifetime (anonymous), 15/month (logged in), unlimited if `users/{uid}.isPremium`. Optional own API key in Profile bypasses the proxy.
-- Netlify env vars needed: `ANTHROPIC_API_KEY`, `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`.
+- AI: Claude Haiku (`claude-haiku-4-5-20251001`) via `/api/ai-proxy` (Netlify redirects this to its function; Vercel serves it natively). Limits: 5 lifetime (anonymous), 15/month (logged in), unlimited if `users/{uid}.isPremium`. Optional own API key in Profile bypasses the proxy.
+- Env vars needed (Netlify or Vercel): `ANTHROPIC_API_KEY`, `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`.
 - 5 languages (EN, DE, ES, FR, VI) – every new UI string goes into the `I18N` table.
 - Planned new product name: "Sanolyze" ("Daily Me" name conflict).
 
