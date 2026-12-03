@@ -18,7 +18,7 @@
 ## Key facts
 - Stack: single `index.html`, vanilla JS, **Supabase** (Auth + Postgres with row-level security; moved from Firebase on 2026-12-03, see `SUPABASE.md`), Chart.js 4.4, jsPDF + autotable, SheetJS. supabase-js 2.49 via jsDelivr. Schema: `supabase/migrations/`. One-off Firebase import: `scripts/migrate-firebase-to-supabase.mjs`.
 - AI: Claude Haiku (`claude-haiku-4-5-20251001`) via `/api/ai-proxy` (Netlify redirects this to its function; Vercel serves it natively). Limits: 5 lifetime (anonymous), 15/month (logged in), unlimited if `profiles.is_premium`. Optional own API key in Profile bypasses the proxy.
-- Env vars needed (Netlify or Vercel): `ANTHROPIC_API_KEY`, `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`.
+- Env vars needed (Vercel): `ANTHROPIC_API_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`. (The old Netlify function still uses `FIREBASE_*` until Netlify is retired.)
 - 5 languages (EN, DE, ES, FR, VI) – every new UI string goes into the `I18N` table.
 - Planned new product name: "Sanolyze" ("Daily Me" name conflict).
 
@@ -27,10 +27,9 @@
 - After each change: div-balance check + `node --check` on the inline scripts.
 - Mockup/pilot first for bigger UI changes; extend existing tabs instead of adding new nav items.
 - Keep `ai-proxy.js` dependency-free (drag-and-drop deploy).
-- Prefer Firestore over localStorage for anything that must survive a device change.
+- Prefer the Supabase database over localStorage for anything that must survive a device change.
 - Landing page demo uses synthetic data only – never real user data.
 
 ## Open items
-- Firestore security rule for the `userSettings` collection still to verify.
 - Landing page "Try the AI" calls `/.netlify/functions/ai-proxy` relatively – it only works if the function is also deployed on the `dailyme-info` site.
 - Next feature idea: community recipes as a 5th sub-view in the Report tab.
