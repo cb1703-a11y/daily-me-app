@@ -17,7 +17,7 @@
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm';
 
 const SUPABASE_URL = 'https://ruujoznzpstmizdygdsg.supabase.co';   // Project Settings -> API -> Project URL
-const SUPABASE_ANON_KEY = 'YOUR-ANON-OR-PUBLISHABLE-KEY';         // Project Settings -> API Keys -> anon / publishable
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ1dWpvem56cHN0bWl6ZHlnZHNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzNTI0NzEsImV4cCI6MjExMTkyODQ3MX0.DA6EVaGdQszwbaJDX6MtIJfFeSyQzVwlZi08v4pLEyc';         // Project Settings -> API Keys -> anon / publishable
 
 window.sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
