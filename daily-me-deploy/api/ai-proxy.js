@@ -35,7 +35,9 @@ function sbUrl(path) {
 
 function serviceHeaders(extra) {
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  return Object.assign({ apikey: key, Authorization: 'Bearer ' + key }, extra || {});
+  // Legacy service_role keys are JWTs and go in both headers; new sb_secret_... keys go in apikey only.
+  const h = key && key.startsWith('sb_') ? { apikey: key } : { apikey: key, Authorization: 'Bearer ' + key };
+  return Object.assign(h, extra || {});
 }
 
 // Returns the Supabase user id for a valid access token, or null.
