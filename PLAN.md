@@ -1,93 +1,103 @@
 # Family App: Build Plan
 
-_Drafted 3 December 2026. Goal from Chris: "an app for family daily life". The repo was empty, so this plan describes a family organiser for everyday routines. Answer the open questions below and the plan will be adjusted._
+_Updated 5 December 2026 with Chris's answers. Goal: "an app for family daily life", starting with our own household._
 
-## Open questions for Chris
+> **Note on this repo:** the Daily Me app (single-file PWA, see `README.md`) was also added here on 4 December. The family app is a separate product, so it gets its own folder, `family/`, and its own Vercel project. Nothing in Daily Me's files changes.
 
-1. **Who is it for?** Just your household, or something other families could sign up for too? (This decides how much we invest in onboarding, privacy and billing.)
-2. **Which features matter most?** The draft MVP is a shared calendar, shopping/to-do lists and chores. Are there must-haves missing (meal planning, budget, photos, location sharing, school info)?
-3. **Which devices?** iPhone, Android, web, or a mix? Do kids have their own phones?
-4. **Kids' accounts:** should children log in themselves (with limited permissions), or are they just profiles the parents manage?
-5. **Existing tools:** do you want to sync with Google Calendar (or Apple/Outlook), or keep the app's calendar standalone?
-6. **App stores:** happy to start as a web app you add to your home screen, and publish to the App Store / Play Store later?
-7. **Budget and hosting:** fine to start on free tiers (Supabase, Netlify/Vercel, Expo), moving to paid plans only if usage grows?
-8. **Name and look:** any name, colours or style in mind?
+## Decisions (Chris, 5 Dec 2026)
 
-## Vision
+| Question | Answer | What it means for the build |
+|---|---|---|
+| Who is it for? | Our household now, sharing with other families possible later | Build for one family, but keep every row tied to a `family_id` so more families can be added later without a rewrite. No billing or public sign-up yet. |
+| Features | Core organiser; meal planning as an extra | Meal planning moves to Phase 2 as an optional module that can be switched on. |
+| Devices | iPhone | Design mobile-first for iPhone Safari; test at iPhone sizes. |
+| Kids | Yes, a 15-year-old with their own login | A `teen` role: full use of calendar, lists, chores and meals; no access to parent-only settings or the info vault. |
+| Calendar | Stand-alone | No Google/Apple sync. Optional one-way `.ics` export later. |
+| App store | Web app is enough for now | Progressive web app (PWA), installed via Safari "Add to Home Screen". |
+| Hosting | Free tiers: Supabase + Vercel | One Supabase project and one Vercel project on free plans. |
+| Name and look | Be creative | Proposal below. |
 
-One shared place where a family organises everyday life: who is doing what and when, what needs buying, and whose turn it is to empty the dishwasher. It should be fast to open, simple enough for kids and grandparents, and update instantly for everyone.
+## Name and look (proposal)
 
-## Proposed tech stack
+- **Name: "Nestly"**, the family nest. Alternatives if you don't like it: "Huddle", "Homeroom", "Our Table".
+- **Feel:** warm and calm, like a kitchen noticeboard, not a work tool.
+- **Colours:** terracotta `#D9734E` (primary), sage `#8FA98B`, cream `#FBF6EF` background, charcoal `#2E2A27` text, with a matching dark mode. Each family member picks their own colour, used on calendar events and chores.
+- **Type:** rounded sans serif (Nunito or similar), large tap targets, emoji-friendly.
+- **App icon:** a simple house-shaped nest on terracotta.
+
+## Tech stack
 
 | Layer | Choice | Why |
 |---|---|---|
-| App | **Expo (React Native) + TypeScript**, with Expo Router | One codebase for iOS, Android and web. |
-| UI | Tamagui or NativeWind (Tailwind for React Native) | Consistent styling across platforms, dark mode. |
-| Backend | **Supabase** (Postgres, Auth, Realtime, Storage, Edge Functions) | Hosted, generous free tier, row-level security keeps each family's data private, realtime sync built in. |
-| State / data | TanStack Query + Supabase client | Caching, offline-friendly reads, optimistic updates. |
-| Notifications | Expo Push Notifications | Reminders for events, chores, list changes. |
-| Web hosting | Netlify (connector already available) or Vercel | Hosts the web build. |
-| Mobile builds | EAS Build / EAS Update | Store builds and over-the-air updates. |
-| Testing | Jest + React Native Testing Library; Playwright for web | Unit and end-to-end coverage. |
-| CI | GitHub Actions | Lint, type check and tests on every push. |
+| App | **Next.js (App Router) + TypeScript** | Runs on Vercel with zero config; fast on iPhone Safari. |
+| Styling | Tailwind CSS + shadcn/ui | Quick, consistent, mobile-first, dark mode. |
+| PWA | Web app manifest + service worker (Serwist) | "Add to Home Screen", full-screen app feel, offline shell. |
+| Backend | **Supabase**: Postgres, Auth, Realtime, Storage | Row-level security keeps family data private; realtime sync for lists. |
+| Data | supabase-js + TanStack Query | Caching and optimistic updates (ticks feel instant). |
+| Notifications | Web Push (works on iPhone for home-screen web apps, iOS 16.4+) via a Supabase Edge Function or Vercel cron | Event and chore reminders without an App Store app. |
+| Tests | Vitest + Testing Library; Playwright with an iPhone profile | Unit and end-to-end. |
+| CI | GitHub Actions: lint, type check, tests | On every push to main. |
+| Hosting | Vercel project with Root Directory = `family/` | Separate from Daily Me's Vercel setup. |
 
-**Simpler alternative:** if mobile stores are not a goal, a Next.js PWA on the same Supabase backend is quicker to ship. The data model below works for both.
+**Supabase project:** the free plan allows two active projects. Use a **new, separate project** for the family app so its data never mixes with Daily Me users.
 
-## Core data model
+## Data model
 
-- **families**: id, name, created_by, invite_code
-- **members**: id, family_id, user_id (nullable for kids without logins), display_name, role (`parent` | `child` | `other`), colour, avatar_url
-- **events**: id, family_id, title, start, end, all_day, location, recurrence_rule, assignee_ids, created_by
-- **lists**: id, family_id, name, type (`shopping` | `todo` | `custom`)
-- **list_items**: id, list_id, text, quantity, done, done_by, position
-- **chores**: id, family_id, title, recurrence_rule, assignee_rotation, points
-- **chore_completions**: id, chore_id, member_id, completed_at, approved_by
-- **notes / messages** (phase 3): id, family_id, author_id, body, pinned
+- **families**: id, name, invite_code, modules (e.g. `{"meals": true}`)
+- **members**: id, family_id, user_id, display_name, role (`parent` | `teen`), colour, avatar_url
+- **events**: id, family_id, title, starts_at, ends_at, all_day, location, notes, recurrence (RRULE), member_ids, created_by
+- **lists**: id, family_id, name, kind (`shopping` | `todo` | `custom`)
+- **list_items**: id, list_id, text, quantity, done, done_by, position, added_by
+- **chores**: id, family_id, title, recurrence, rotation (ordered member_ids), points
+- **chore_done**: id, chore_id, member_id, done_at
+- **meals** (Phase 2): id, family_id, date, slot (`breakfast` | `lunch` | `dinner`), recipe_id, note
+- **recipes** (Phase 2): id, family_id, title, ingredients (json), url, notes
+- **push_subscriptions**: id, member_id, endpoint, keys
 
-Row-level security: a user can read and write only rows whose `family_id` belongs to a family they are a member of. Children get read access plus limited writes (tick items, complete chores).
+Row-level security: a signed-in user sees only rows of families they belong to. Parent-only tables (family settings, info vault) check `role = 'parent'`.
 
 ## Phases
 
 ### Phase 0: Foundations (about 1 week)
-- Initialise the Expo + TypeScript project, linting, formatting, folder structure.
-- Create the Supabase project, schema migrations and row-level security policies.
-- GitHub Actions CI (lint, type check, tests).
-- Deploy an empty web build so there is a live URL from day one.
+- Scaffold `family/` with Next.js, TypeScript, Tailwind, ESLint, Prettier.
+- Supabase project, first migration with the tables above and RLS policies.
+- PWA manifest, icon, splash screen, service worker.
+- GitHub Actions CI; Vercel project live from day one.
 
-### Phase 1: MVP (about 3 to 4 weeks)
-- **Accounts and families:** sign up / log in (email magic link, Google, Apple), create a family, invite others by link or code, add child profiles.
-- **Shared calendar:** day, week and month views, colour-coded by member, recurring events, filter by person.
-- **Lists:** shopping and to-do lists with realtime sync, tick off, reorder, "who added this".
-- **Chores:** assign or rotate chores, mark done, simple weekly view.
-- **Home screen:** today at a glance (events, due chores, list counts).
-- **Push notifications:** event reminders and chore due alerts.
+### Phase 1: MVP for our household (about 3 weeks)
+1. **Accounts and family:** sign in with email magic link or Google; first user creates the family; invite link for the partner and the teen; choose colours.
+2. **Lists (first, quickest win):** shopping and to-do lists, realtime sync, tick off, reorder, "who added this".
+3. **Calendar:** day/week/agenda views sized for iPhone, colour per member, recurring events, filter by person.
+4. **Chores:** recurring chores, rotation between members, tick done, weekly overview.
+5. **Today screen:** today's events, chores due, shopping list count.
+6. **Reminders:** web push for events and chores.
 
-### Phase 2: Making it sticky (about 3 weeks)
-- Chore points and rewards for kids, with parent approval.
-- Meal planner that adds ingredients to the shopping list.
-- Google / Apple calendar import and sync.
-- Offline support for lists (queue changes, sync when back online).
-- Home-screen widgets (today's events, shopping list).
+### Phase 2: Meal planning and polish (about 2 to 3 weeks)
+- **Meal planner** (optional module): week grid, family recipe box, "add ingredients to shopping list" with duplicates merged.
+- Chore points and a simple leaderboard for the teen (parents can award or approve).
+- Offline lists: changes queue up in the shop and sync when back online.
+- `.ics` export of the family calendar (read-only), if wanted.
 
 ### Phase 3: Nice to have
-- Family message board / pinned notes.
-- Shared photo album.
-- Important info vault (school contacts, medical info, Wi-Fi password), access restricted to parents.
-- Optional location check-ins ("arrived at school").
-- Budget / pocket money tracker.
+- Family noticeboard / pinned notes.
+- Info vault (school contacts, medical info, Wi-Fi), parents only.
+- Shared photo album (Supabase Storage).
+- Pocket money / budget tracker.
 
-### Phase 4: Launch (if opening to other families)
-- App Store and Play Store listings, privacy policy, terms, GDPR/children's data review (COPPA / UK Age Appropriate Design Code).
-- Analytics and crash reporting (PostHog, Sentry).
-- Pricing (free plan plus paid family plan) if wanted.
+### Phase 4: Opening to other families (only if you decide to)
+- Public sign-up and onboarding, privacy policy and terms, GDPR and children's data review.
+- Analytics and error tracking (PostHog, Sentry free tiers).
+- Native iPhone app via the App Store if the web app isn't enough.
 
 ## Non-functional goals
-- Opens to the home screen in under 2 seconds; list changes appear on other devices within 1 second.
-- Accessible: large tap targets, screen-reader labels, readable for kids and older relatives.
-- Private by default: no ads, no data sharing, family data isolated by row-level security.
+- Opens in under 2 seconds on iPhone; list changes appear on other phones within about a second.
+- Readable and easy for everyone: large tap targets, VoiceOver labels.
+- Private by default: no ads, no tracking, data isolated per family.
 
-## Next steps
-1. Chris answers the open questions above.
-2. Adjust the feature list and stack based on those answers.
-3. Start Phase 0: scaffold the Expo project and Supabase schema in this repo.
-4. Build Phase 1 feature by feature, starting with accounts and families, then lists (quickest win), then calendar, then chores.
+## What Chris needs to do (when Phase 0 starts)
+1. Create a new Supabase project (free) and share the project URL and anon key (the anon key is safe to share; the service role key goes into Vercel only).
+2. Create a Vercel project from this repo with Root Directory `family/`.
+3. Confirm or change the name "Nestly".
+
+## Next step
+Start Phase 0: scaffold `family/` and the Supabase schema in this repo.
