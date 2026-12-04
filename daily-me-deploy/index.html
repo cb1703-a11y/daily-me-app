@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Daily Me v2.10 build: 2026-12-03b -->
+<!-- Daily Me v2.10 build: 2026-12-04a -->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -20,7 +20,9 @@ const SUPABASE_URL = 'https://ruujoznzpstmizdygdsg.supabase.co';   // Project Se
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJ1dWpvem56cHN0bWl6ZHlnZHNnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzNTI0NzEsImV4cCI6MjExMTkyODQ3MX0.DA6EVaGdQszwbaJDX6MtIJfFeSyQzVwlZi08v4pLEyc';         // Project Settings -> API Keys -> anon / publishable
 
 window.sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  // PKCE: the login redirect only carries a one-time ?code= that is useless without a secret kept in
+  // this browser, so a misconfigured redirect can never hand a working session to another site.
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' }
 });
 
 // The rest of the app expects a Firebase-style user object: { uid, email, displayName }.
@@ -52,9 +54,12 @@ window.sb.auth.onAuthStateChange(function(event, session){
     document.getElementById('auth-screen').style.display = 'flex';
     document.getElementById('main-app').style.display    = 'none';
   }
-  // OAuth / recovery tokens arrive in the URL hash; tidy the address bar once they're read.
-  if(location.hash && /access_token|error_description/.test(location.hash)){
-    history.replaceState({}, '', location.pathname + location.search);
+  // Login codes arrive as ?code=…; tidy the address bar once they're used (keep e.g. ?invite=).
+  var q = new URLSearchParams(location.search);
+  if(q.has('code') || q.has('error') || q.has('error_description') || /access_token|error_description/.test(location.hash)){
+    ['code','error','error_code','error_description'].forEach(function(k){ q.delete(k); });
+    var qs = q.toString();
+    history.replaceState({}, '', location.pathname + (qs ? '?' + qs : ''));
   }
 });
 </script>
@@ -1615,6 +1620,11 @@ function authErrMsg(err){
   console.warn('Auth error:',c,err&&err.message);
   return t('auth_err_generic')+(c?' ('+c+')':'');
 }
+// Where Supabase sends people back after Google / email links: this exact page, keeping ?invite=.
+function authRedirectUrl(){
+  var inv=new URLSearchParams(location.search).get('invite');
+  return location.origin+'/'+(inv?'?invite='+encodeURIComponent(inv):'');
+}
 function emailLogin(){
   var e=document.getElementById('login-email').value.trim().toLowerCase(),p=document.getElementById('login-pass').value;
   if(!e||!p){authErr(t('auth_err_missing'));return;}
@@ -1632,7 +1642,7 @@ async function emailSignup(){
     // Supabase keeps one account per email: signing up again with an existing email
     // (password or Google) fails with user_already_exists, and Google sign-in links to
     // an existing account with the same verified email automatically.
-    var r = await window.sb.auth.signUp({email:e,password:p,options:{emailRedirectTo:location.origin+'/'}});
+    var r = await window.sb.auth.signUp({email:e,password:p,options:{emailRedirectTo:authRedirectUrl()}});
     if(r.error)throw r.error;
     // With "Confirm email" on, there's no session yet and an empty identities list means the email is taken.
     if(r.data&&r.data.user&&!r.data.session){
@@ -1666,7 +1676,7 @@ async function sendPasswordReset(){
   if(!e){if(fs){fs.style.color='var(--danger)';fs.textContent=t('auth_reset_enter_email');fs.style.display='block';}return;}
   if(btn)btn.disabled=true;
   try{
-    var rr=await window.sb.auth.resetPasswordForEmail(e,{redirectTo:location.origin+'/'});
+    var rr=await window.sb.auth.resetPasswordForEmail(e,{redirectTo:authRedirectUrl()});
     if(rr.error)throw rr.error;
     if(fs){fs.style.color='var(--a1)';fs.textContent=t('auth_reset_success');fs.style.display='block';}
   }catch(err){
@@ -1683,7 +1693,7 @@ function googleLogin(){
   // Supabase uses a full-page redirect to Google and back (no popup), which also works in
   // iOS home-screen apps and Safari. The session is picked up from the URL on return.
   var ae=document.getElementById('auth-error');if(ae){ae.style.display='none';}
-  window.sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+'/'}})
+  window.sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:authRedirectUrl()}})
     .then(function(r){if(r.error)handleGoogleAuthErr(r.error);})
     .catch(handleGoogleAuthErr);
 }

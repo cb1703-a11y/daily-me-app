@@ -30,9 +30,11 @@ Privacy fixes that come with it:
 2. **Create the tables.** Open **SQL Editor**, paste the whole of
    `supabase/migrations/20261203000000_init.sql`, and click **Run**. It should say "Success. No rows returned".
 3. **Login settings.** Go to **Authentication → URL Configuration**:
-   - **Site URL**: your Vercel address, e.g. `https://daily-me.vercel.app`
-   - **Redirect URLs**: add your Vercel address with `/**` on the end, plus
-     `https://*-<your-vercel-team>.vercel.app/**` so preview deployments work too.
+   - **Site URL**: your own Vercel production address, exactly as Vercel shows it
+     (for this project `https://daily-me-app-rose.vercel.app`). Never use an address you don't own:
+     Supabase sends people there whenever a redirect isn't on the list below.
+   - **Redirect URLs**: add your production address with `/**` on the end
+     (`https://daily-me-app-rose.vercel.app/**`), plus `https://*-boos-family.vercel.app/**` for preview deployments.
 4. **Email sending (important).** Supabase's built-in email only sends to your own team's
    addresses, so password-reset and confirmation emails won't reach real users. Under
    **Authentication → Emails → SMTP Settings**, connect an email service (for example Resend,
