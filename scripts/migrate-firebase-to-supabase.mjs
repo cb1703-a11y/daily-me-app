@@ -114,7 +114,8 @@ async function listCollection(tok, name) {
 }
 
 // ───────────── Supabase writers ─────────────
-const sbHeaders = (extra) => ({ apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json', ...(extra || {}) });
+// Legacy service_role keys are JWTs and go in both headers; new sb_secret_... keys go in apikey only.
+const sbHeaders = (extra) => ({ apikey: SB_KEY, ...(String(SB_KEY).startsWith('sb_') ? {} : { Authorization: 'Bearer ' + SB_KEY }), 'Content-Type': 'application/json', ...(extra || {}) });
 
 async function listSupabaseUsers() {
   const byEmail = new Map();
