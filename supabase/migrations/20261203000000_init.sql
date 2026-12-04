@@ -204,3 +204,15 @@ begin
 end $$;
 revoke execute on function public.increment_ai_usage(text, text, boolean) from public, anon, authenticated;
 grant execute on function public.increment_ai_usage(text, text, boolean) to service_role;
+
+-- ───────────────────────── explicit table privileges ─────────────────────────
+-- Don't rely on Supabase's "Grant API access to new tables automatically" setting
+-- (off by default for new projects). RLS policies above still decide which rows.
+revoke all on public.profiles, public.entries, public.circles, public.invites, public.feed, public.ai_usage from anon;
+grant select on public.profiles to authenticated;            -- update is limited to display_name above
+grant select, insert, update, delete on public.entries to authenticated;
+grant select, insert, update on public.circles to authenticated;
+grant select, insert, update on public.invites to authenticated;
+grant select, insert on public.feed to authenticated;
+revoke all on public.ai_usage from authenticated;            -- server only
+grant all on public.profiles, public.entries, public.circles, public.invites, public.feed, public.ai_usage to service_role;
