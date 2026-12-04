@@ -112,3 +112,13 @@ How each kind of user ends up:
   Users can't change it themselves.
 - The Netlify function (`netlify/functions/ai-proxy.js`) still talks to Firestore. It only
   serves the old Netlify copy of the app until that site redirects to Vercel.
+
+## Follow-up before early 2027: new API key format
+
+Supabase is retiring the legacy `anon` / `service_role` keys in early 2027. Before then:
+1. In Supabase → Project Settings → API Keys, create a **publishable** key and a **secret** key.
+2. Put the publishable key in `index.html` (`SUPABASE_ANON_KEY`), and while doing so update the
+   supabase-js version in the import line to the current 2.x release.
+3. In Vercel, set `SUPABASE_ANON_KEY` to the publishable key and `SUPABASE_SERVICE_ROLE_KEY` to the secret key.
+   The AI proxy already sends `sb_secret_…` keys the way Supabase asks (in the `apikey` header only).
+4. Test sign-in and the AI on a preview, then disable the legacy keys in Supabase.
