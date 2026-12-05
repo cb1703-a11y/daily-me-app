@@ -7,7 +7,8 @@ Our family's calendar, lists and chores in one place. An iPhone web app (PWA) bu
 ## Status
 
 **Phase 0 done:** sign in (email link or Google), create a family, invite a parent or teen with a code, Today screen, tab bar, app icon, "Add to Home Screen" support, database with row-level security, CI.
-**Next, Phase 1:** lists, calendar, chores, reminders.
+**Phase 1 (5 Dec 2026):** shared lists, chores with turn rotation, calendar (week strip, colour per person, green "Whole family" colour, daily/weekly repeats, filter by person), Today screen. Everything syncs live between phones.
+**Still to do in Phase 1:** push reminders for events and chores.
 
 ## One-time setup (about 15 minutes)
 
@@ -40,7 +41,7 @@ cd family
 cp .env.example .env.local   # fill in the two values
 npm install
 npm run dev                  # http://localhost:3000
-npm run lint && npm run typecheck && npm run build
+npm run lint && npm run typecheck && npm test && npm run build
 ```
 
 Database changes go in a new file in `supabase/migrations/` (never edit one that has already been run). CI runs every migration against Postgres plus the security smoke test in `supabase/tests/`.

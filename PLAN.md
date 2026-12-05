@@ -64,7 +64,7 @@ Row-level security: a signed-in user sees only rows of families they belong to. 
 - PWA manifest, icon, splash screen, service worker.
 - GitHub Actions CI; Vercel project live from day one.
 
-### Phase 1: MVP for our household (about 3 weeks)
+### Phase 1: MVP for our household (lists, chores, calendar, Today done 5 Dec 2026; reminders next)
 1. **Accounts and family:** sign in with email magic link or Google; first user creates the family; invite link for the partner and the teen; choose colours.
 2. **Lists (first, quickest win):** shopping and to-do lists, realtime sync, tick off, reorder, "who added this".
 3. **Calendar:** day/week/agenda views sized for iPhone, colour per member, recurring events, filter by person.
