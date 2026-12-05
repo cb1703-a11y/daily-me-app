@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+/* Nestly palette: terracotta, sage, cream, charcoal */
+:root {
+  --bg: #FBF6EF;
+  --surface: #FFFFFF;
+  --text: #2E2A27;
+  --muted: #6F665F;
+  --line: #E8DFD3;
+  --primary: #C4623F;      /* terracotta, darkened slightly for text contrast */
+  --on-primary: #FFFFFF;
+  --secondary: #8FA98B;    /* sage */
+  --danger: #B3261E;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1F1B18;
+    --surface: #2A2521;
+    --text: #F3ECE4;
+    --muted: #B3A79C;
+    --line: #3D3631;
+    --primary: #E8896A;
+    --on-primary: #1F1B18;
+    --secondary: #A9C1A5;
+    --danger: #F2B8B5;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-secondary: var(--secondary);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-nunito), ui-rounded, system-ui, sans-serif;
+}
+
+html { background: var(--bg); }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+@layer components {
+  .card { @apply rounded-3xl border border-line bg-surface p-5 shadow-sm; }
+  .input {
+    @apply min-h-12 rounded-2xl border border-line bg-surface px-4 text-base text-text outline-none;
+    @apply focus:border-primary focus:ring-2 focus:ring-primary/30;
+  }
+  .btn-primary {
+    @apply min-h-12 rounded-full bg-primary px-5 font-bold text-on-primary active:scale-[0.98] disabled:opacity-60;
+  }
+  .btn-secondary {
+    @apply min-h-12 rounded-full border border-line bg-surface px-5 font-bold text-text active:scale-[0.98];
+  }
+  .btn-ghost { @apply min-h-11 rounded-full px-4 font-semibold text-muted; }
+}

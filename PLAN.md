@@ -58,7 +58,7 @@ Row-level security: a signed-in user sees only rows of families they belong to. 
 
 ## Phases
 
-### Phase 0: Foundations (about 1 week)
+### Phase 0: Foundations ✅ done 5 Dec 2026 (see `family/README.md`)
 - Scaffold `family/` with Next.js, TypeScript, Tailwind, ESLint, Prettier.
 - Supabase project, first migration with the tables above and RLS policies.
 - PWA manifest, icon, splash screen, service worker.
