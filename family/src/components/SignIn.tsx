@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { supabase } from "@/lib/supabase";
 import { useT } from "@/lib/i18n";
 import { LanguagePicker } from "./LanguagePicker";
+import { SETPW_FLAG } from "./SetPassword";
 
 /**
  * Email + password sign-in. Everything happens inside the app, which matters on iPhone:
@@ -42,7 +43,7 @@ export function SignIn() {
     const { error } = await supabase().auth.signInWithOtp({
       email: addr, options: { shouldCreateUser: false, emailRedirectTo: window.location.origin },
     });
-    if (error) setError(error.message); else setInfo(t("resetSent", { email: addr }));
+    if (error) setError(error.message); else { try { localStorage.setItem(SETPW_FLAG, "1"); } catch {} setInfo(t("resetSent", { email: addr })); }
     setBusy(false);
   }
 

@@ -1,16 +1,23 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useFamily } from "@/lib/family";
 import { useT } from "@/lib/i18n";
 import { SignIn } from "./SignIn";
 import { Onboarding } from "./Onboarding";
 import { TabBar } from "./TabBar";
+import { SetPassword, SETPW_FLAG } from "./SetPassword";
 
 /** Shows sign-in or family setup until the person is in a family, then the app. */
 export function Gate({ children }: { children: ReactNode }) {
   const { status } = useFamily();
   const { t } = useT();
+  const [setPw, setSetPw] = useState(() => {
+    if (typeof window === "undefined") return false;
+    // "?passwort" in the address also opens it, for people already signed in on Safari.
+    if (/[?&](passwort|password|setpw)\b/i.test(window.location.search)) return true;
+    try { return !!localStorage.getItem(SETPW_FLAG); } catch { return false; }
+  });
 
   if (status === "loading") {
     return (
@@ -28,6 +35,7 @@ export function Gate({ children }: { children: ReactNode }) {
     );
   }
   if (status === "signed-out") return <SignIn />;
+  if (setPw) return <SetPassword onDone={() => setSetPw(false)} />;
   if (status === "no-family") return <Onboarding />;
 
   return (
