@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Daily Me v2.10 build: 2026-12-06c -->
+<!-- Daily Me v2.10 build: 2026-12-06d -->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -1643,6 +1643,425 @@ Object.assign(I18N.vi,{
   ai_no_food:'Không phát hiện món ăn'
 });
 function t(key){var lang=getLang();return (I18N[lang]&&I18N[lang][key])||I18N.en[key]||key;}
+/* ── i18n phrase table (2026-12-06): fixed English texts → [de, es, fr, vi].
+   tx('English {0}', a) translates a phrase with placeholders; txl(s) translates a label that may carry
+   leading/trailing emoji or symbols ("✅ Well hydrated."). The auto-translator below applies the same table
+   to every text node, placeholder and title in the app, so plain English left in the HTML or in toasts
+   is shown in the chosen language. New UI text: prefer an I18N key, otherwise add the phrase to TX. ── */
+var TX_IDX={de:0,es:1,fr:2,vi:3};
+function txRaw(s){var i=TX_IDX[getLang()];if(i==null)return null;var r=TX[s];return r?r[i]:null;}
+function tx(s){var r=txRaw(s);if(r==null)r=s;for(var i=1;i<arguments.length;i++)r=r.split('{'+(i-1)+'}').join(arguments[i]);return r;}
+var TX_EDGE=/^([^\p{L}\p{N}]*)([\s\S]*?)([^\p{L}\p{N}]*)$/u;
+function txl(s){
+  if(s==null||s==='')return s;s=String(s);
+  var tr=s.trim();if(!tr)return s;
+  var r=txRaw(tr);if(r!=null)return s.replace(tr,r);
+  var m=tr.match(TX_EDGE);if(!m||!m[2])return s;
+  r=txRaw(m[2]);if(r!=null)return s.replace(tr,m[1]+r+m[3]);
+  // core plus its trailing punctuation, e.g. "Privacy first:" or "Mildly dehydrated."
+  var m2=tr.match(/^([^\p{L}\p{N}]*)([\s\S]*?[.:!?…]?)(\s*[^\p{L}\p{N}.:!?…]*)$/u);
+  if(m2&&m2[2]){r=txRaw(m2[2]);if(r!=null)return s.replace(tr,m2[1]+r+m2[3]);}
+  return s;
+}
+// Feed texts are stored in English by whoever posted them; show them in the reader's language.
+function txFeed(s){
+  var m=String(s||'').match(/^reached a (\d+)-day streak! 🔥$/);if(m)return tx('reached a {0}-day streak! 🔥',m[1]);
+  m=String(s||'').match(/^sent (.+)$/);if(m)return tx('sent {0}',m[1]);
+  return txl(s);
+}
+var TX_ATTRS=['placeholder','title','aria-label'];
+function txSkip(el){return !el||/^(SCRIPT|STYLE|TEXTAREA|CODE|NOSCRIPT)$/.test(el.tagName)||(el.closest&&el.closest('[data-notx]'));}
+function txText(n){
+  if(!n.parentElement||txSkip(n.parentElement))return;
+  var cur=n.nodeValue,src=(n._txOut!==undefined&&cur===n._txOut)?n._txSrc:cur;
+  if(n._txSrc===undefined&&getLang()==='en')return;
+  var out=getLang()==='en'?src:txl(src);
+  n._txSrc=src;n._txOut=out;
+  if(out!==cur)n.nodeValue=out;
+}
+function txAttr(el,a){
+  if(!el.hasAttribute(a))return;
+  var st=el._txA||(el._txA={}),cur=el.getAttribute(a),o=st[a];
+  var src=(o&&cur===o.out)?o.src:cur;
+  if(!o&&getLang()==='en')return;
+  var out=getLang()==='en'?src:txl(src);
+  st[a]={src:src,out:out};
+  if(out!==cur)el.setAttribute(a,out);
+}
+function txTree(root){
+  if(!root)return;
+  if(root.nodeType===3){txText(root);return;}
+  if(root.nodeType!==1)return;
+  if(txSkip(root)){if(root.tagName==='TEXTAREA')TX_ATTRS.forEach(function(a){txAttr(root,a);});return;}
+  TX_ATTRS.forEach(function(a){txAttr(root,a);});
+  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT,{acceptNode:function(n){if(n.nodeType===1&&txSkip(n)){if(n.tagName==='TEXTAREA')TX_ATTRS.forEach(function(a){txAttr(n,a);});return NodeFilter.FILTER_REJECT;}return NodeFilter.FILTER_ACCEPT;}}),n;
+  while((n=w.nextNode())){if(n.nodeType===3)txText(n);else TX_ATTRS.forEach(function(a){txAttr(n,a);});}
+}
+var _txObs=null;
+function txStart(){
+  txTree(document.body);
+  if(_txObs||typeof MutationObserver==='undefined')return;
+  _txObs=new MutationObserver(function(muts){
+    muts.forEach(function(m){
+      if(m.type==='childList')m.addedNodes.forEach(txTree);
+      else if(m.type==='characterData')txText(m.target);
+      else if(m.type==='attributes'&&!/^(SCRIPT|STYLE)$/.test(m.target.tagName))txAttr(m.target,m.attributeName);
+    });
+  });
+  _txObs.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:TX_ATTRS});
+}
+var TX={
+  "min 6 characters":["mind. 6 Zeichen","mín. 6 caracteres","6 caractères min.","tối thiểu 6 ký tự"],
+  "Now":["Jetzt","Ahora","Maintenant","Bây giờ"],
+  "Edit":["Ändern","Editar","Modifier","Sửa"],
+  "Reset to Now":["Auf jetzt zurücksetzen","Restablecer a ahora","Revenir à maintenant","Đặt lại về bây giờ"],
+  "Stool":["Stuhlgang","Heces","Selles","Phân"],
+  "Urine":["Urin","Orina","Urine","Nước tiểu"],
+  "Meal":["Mahlzeit","Comida","Repas","Bữa ăn"],
+  "Drink":["Getränk","Bebida","Boisson","Đồ uống"],
+  "Sport":["Sport","Deporte","Sport","Thể thao"],
+  "Wellbeing":["Wohlbefinden","Bienestar","Bien-être","Sức khỏe tinh thần"],
+  "Meds":["Medikamente","Medicamentos","Médicaments","Thuốc"],
+  "Bristol Stool Scale":["Bristol-Stuhlskala","Escala de heces de Bristol","Échelle de Bristol","Thang phân Bristol"],
+  "Separate hard lumps":["Einzelne harte Klumpen","Bolitas duras separadas","Petites boules dures séparées","Cục cứng rời rạc"],
+  "Hard to pass — Constipated":["Schwer auszuscheiden — Verstopfung","Difícil de evacuar — Estreñimiento","Difficile à évacuer — Constipation","Khó đi — Táo bón"],
+  "Lumpy sausage":["Klumpige Wurst","Salchicha grumosa","Saucisse grumeleuse","Khúc có cục"],
+  "Sausage-shaped but lumpy":["Wurstförmig, aber klumpig","Forma de salchicha pero grumosa","En forme de saucisse mais grumeleuse","Hình khúc nhưng lổn nhổn"],
+  "Cracked sausage":["Rissige Wurst","Salchicha agrietada","Saucisse craquelée","Khúc nứt"],
+  "Sausage with cracked surface":["Wurst mit rissiger Oberfläche","Salchicha con superficie agrietada","Saucisse à surface craquelée","Khúc có bề mặt nứt"],
+  "Smooth sausage":["Glatte Wurst","Salchicha lisa","Saucisse lisse","Khúc trơn"],
+  "Smooth & soft — Ideal":["Glatt & weich — ideal","Lisa y blanda — ideal","Lisse et molle — idéal","Trơn & mềm — lý tưởng"],
+  "Soft blobs":["Weiche Klümpchen","Trozos blandos","Morceaux mous","Mẩu mềm"],
+  "Soft pieces, easily passed":["Weiche Stücke, leicht auszuscheiden","Trozos blandos, fáciles de evacuar","Morceaux mous, faciles à évacuer","Mẩu mềm, dễ đi"],
+  "Mushy stool":["Breiiger Stuhl","Heces pastosas","Selles pâteuses","Phân nhão"],
+  "Mushy":["Breiig","Pastosas","Pâteuses","Nhão"],
+  "Fluffy, ragged edges — mild diarrhea":["Flockig, ausgefranste Ränder — leichter Durchfall","Esponjosas, bordes irregulares — diarrea leve","Floconneuses, bords irréguliers — diarrhée légère","Bông xốp, mép nham nhở — tiêu chảy nhẹ"],
+  "Watery / Liquid":["Wässrig / flüssig","Acuosas / líquidas","Aqueuses / liquides","Toàn nước / lỏng"],
+  "Liquid":["Flüssig","Líquidas","Liquides","Lỏng"],
+  "Hard lumps":["Harte Klumpen","Bolitas duras","Boules dures","Cục cứng"],
+  "No solid pieces — Diarrhea":["Keine festen Stücke — Durchfall","Sin trozos sólidos — Diarrea","Aucun morceau solide — Diarrhée","Không có phần rắn — Tiêu chảy"],
+  "Notes":["Notizen","Notas","Notes","Ghi chú"],
+  "(optional)":["(optional)","(opcional)","(facultatif)","(không bắt buộc)"],
+  "Any observations…":["Beobachtungen…","Observaciones…","Observations…","Ghi nhận khác…"],
+  "Color Assessment":["Farbbewertung","Evaluación del color","Évaluation de la couleur","Đánh giá màu"],
+  "Pale straw":["Hell strohfarben","Pajizo claro","Paille pâle","Vàng rơm nhạt"],
+  "Well hydrated":["Gut hydriert","Bien hidratado","Bien hydraté","Đủ nước tốt"],
+  "Pale yellow":["Hellgelb","Amarillo claro","Jaune pâle","Vàng nhạt"],
+  "Yellow":["Gelb","Amarillo","Jaune","Vàng"],
+  "Normal hydration":["Normale Hydration","Hidratación normal","Hydratation normale","Đủ nước bình thường"],
+  "Dark yellow":["Dunkelgelb","Amarillo oscuro","Jaune foncé","Vàng đậm"],
+  "Drink more water":["Mehr Wasser trinken","Bebe más agua","Buvez plus d'eau","Uống thêm nước"],
+  "Amber":["Bernstein","Ámbar","Ambre","Hổ phách"],
+  "Mildly dehydrated":["Leicht dehydriert","Levemente deshidratado","Légèrement déshydraté","Hơi thiếu nước"],
+  "Honey":["Honigfarben","Miel","Miel","Màu mật ong"],
+  "Dehydrated — drink now":["Dehydriert — jetzt trinken","Deshidratado — bebe ahora","Déshydraté — buvez maintenant","Thiếu nước — uống ngay"],
+  "Brown":["Braun","Marrón","Brun","Nâu"],
+  "Severely dehydrated":["Stark dehydriert","Muy deshidratado","Fortement déshydraté","Thiếu nước nghiêm trọng"],
+  "Dark brown":["Dunkelbraun","Marrón oscuro","Brun foncé","Nâu sẫm"],
+  "Seek medical advice":["Ärztlichen Rat einholen","Consulta a un médico","Consultez un médecin","Hãy hỏi ý kiến bác sĩ"],
+  "Excellent hydration":["Ausgezeichnete Hydration","Hidratación excelente","Excellente hydratation","Đủ nước rất tốt"],
+  "Drink more water soon":["Bald mehr Wasser trinken","Bebe más agua pronto","Buvez plus d'eau bientôt","Sớm uống thêm nước"],
+  "Meal Type":["Art der Mahlzeit","Tipo de comida","Type de repas","Loại bữa ăn"],
+  "Breakfast":["Frühstück","Desayuno","Petit-déjeuner","Bữa sáng"],
+  "Lunch":["Mittagessen","Almuerzo","Déjeuner","Bữa trưa"],
+  "Dinner":["Abendessen","Cena","Dîner","Bữa tối"],
+  "Snack":["Snack","Merienda","Collation","Bữa phụ"],
+  "Take / Upload Photo":["Foto aufnehmen / hochladen","Tomar / subir foto","Prendre / importer une photo","Chụp / tải ảnh lên"],
+  "AI detects foods & estimates calories":["KI erkennt Lebensmittel & schätzt Kalorien","La IA detecta alimentos y estima calorías","L'IA détecte les aliments et estime les calories","AI nhận diện món ăn & ước tính calo"],
+  "Analysing":["Analysiere","Analizando","Analyse en cours","Đang phân tích"],
+  "Total estimated":["Geschätzt gesamt","Total estimado","Total estimé","Tổng ước tính"],
+  "Description":["Beschreibung","Descripción","Description","Mô tả"],
+  "e.g. Oatmeal with berries…":["z. B. Haferbrei mit Beeren…","p. ej. avena con frutos rojos…","ex. flocons d'avoine aux baies…","vd. Yến mạch với quả mọng…"],
+  "AI Estimate Calories":["KI-Kalorienschätzung","Estimar calorías con IA","Estimer les calories (IA)","AI ước tính calo"],
+  "Calories (kcal)":["Kalorien (kcal)","Calorías (kcal)","Calories (kcal)","Calo (kcal)"],
+  "Protein (g)":["Eiweiß (g)","Proteína (g)","Protéines (g)","Đạm (g)"],
+  "Fat (g)":["Fett (g)","Grasa (g)","Lipides (g)","Chất béo (g)"],
+  "Carbs (g)":["Kohlenhydrate (g)","Carbohidratos (g)","Glucides (g)","Tinh bột (g)"],
+  "What?":["Was?","¿Qué?","Quoi ?","Loại gì?"],
+  "Water":["Wasser","Agua","Eau","Nước"],
+  "Juice":["Saft","Zumo","Jus","Nước ép"],
+  "Coffee":["Kaffee","Café","Café","Cà phê"],
+  "Tea":["Tee","Té","Thé","Trà"],
+  "Beer":["Bier","Cerveza","Bière","Bia"],
+  "Wine":["Wein","Vino","Vin","Rượu vang"],
+  "Soda":["Limo","Refresco","Soda","Nước ngọt"],
+  "Milk":["Milch","Leche","Lait","Sữa"],
+  "Other":["Sonstiges","Otro","Autre","Khác"],
+  "Describe your drink":["Beschreibe dein Getränk","Describe tu bebida","Décrivez votre boisson","Mô tả đồ uống của bạn"],
+  "e.g. Matcha latte, Kombucha…":["z. B. Matcha Latte, Kombucha…","p. ej. matcha latte, kombucha…","ex. matcha latte, kombucha…","vd. Matcha latte, Kombucha…"],
+  "Amount (ml)":["Menge (ml)","Cantidad (ml)","Quantité (ml)","Lượng (ml)"],
+  "Activity":["Aktivität","Actividad","Activité","Hoạt động"],
+  "Run":["Laufen","Correr","Course","Chạy"],
+  "Walk":["Gehen","Caminar","Marche","Đi bộ"],
+  "Cycle":["Radfahren","Bici","Vélo","Đạp xe"],
+  "Swim":["Schwimmen","Nadar","Natation","Bơi"],
+  "Gym":["Fitness","Gimnasio","Salle de sport","Phòng gym"],
+  "Hike":["Wandern","Senderismo","Randonnée","Leo núi"],
+  "Football":["Fußball","Fútbol","Football","Bóng đá"],
+  "Duration (minutes)":["Dauer (Minuten)","Duración (minutos)","Durée (minutes)","Thời lượng (phút)"],
+  "Duration (min)":["Dauer (Min.)","Duración (min)","Durée (min)","Thời lượng (phút)"],
+  "Notes / Description":["Notizen / Beschreibung","Notas / descripción","Notes / description","Ghi chú / mô tả"],
+  "e.g. Morning run, felt great. 5km in the park…":["z. B. Morgenlauf, fühlte mich super. 5 km im Park…","p. ej. carrera matutina, me sentí genial. 5 km en el parque…","ex. course matinale, super forme. 5 km au parc…","vd. Chạy buổi sáng, thấy rất khỏe. 5km trong công viên…"],
+  "Voice to text":["Spracheingabe","Voz a texto","Dictée vocale","Chuyển giọng nói thành chữ"],
+  "Mood":["Stimmung","Estado de ánimo","Humeur","Tâm trạng"],
+  "Great":["Super","Genial","Super","Tuyệt"],
+  "Low":["Niedergeschlagen","Bajo","Déprimé","Buồn"],
+  "Anxious":["Ängstlich","Ansioso","Anxieux","Lo âu"],
+  "Sick":["Krank","Enfermo","Malade","Ốm"],
+  "Tired":["Müde","Cansado","Fatigué","Mệt"],
+  "How are you feeling today?":["Wie fühlst du dich heute?","¿Cómo te sientes hoy?","Comment vous sentez-vous aujourd'hui ?","Hôm nay bạn cảm thấy thế nào?"],
+  "Symptoms":["Symptome","Síntomas","Symptômes","Triệu chứng"],
+  "Select symptoms…":["Symptome auswählen…","Seleccionar síntomas…","Choisir des symptômes…","Chọn triệu chứng…"],
+  "Select symptoms":["Symptome auswählen","Seleccionar síntomas","Choisir des symptômes","Chọn triệu chứng"],
+  "{0} selected":["{0} ausgewählt","{0} seleccionados","{0} sélectionné(s)","Đã chọn {0}"],
+  "Gut & Digestive":["Darm & Verdauung","Intestino y digestión","Intestin et digestion","Ruột & tiêu hóa"],
+  "Bloating":["Blähbauch","Hinchazón","Ballonnements","Đầy hơi"],
+  "Abdominal pain":["Bauchschmerzen","Dolor abdominal","Douleurs abdominales","Đau bụng"],
+  "Cramps":["Krämpfe","Calambres","Crampes","Chuột rút"],
+  "Constipation":["Verstopfung","Estreñimiento","Constipation","Táo bón"],
+  "Diarrhea":["Durchfall","Diarrea","Diarrhée","Tiêu chảy"],
+  "Nausea":["Übelkeit","Náuseas","Nausées","Buồn nôn"],
+  "Acid reflux":["Sodbrennen","Reflujo ácido","Reflux acide","Trào ngược axit"],
+  "Flatulence":["Blähungen","Flatulencia","Flatulences","Xì hơi"],
+  "General":["Allgemein","General","Général","Chung"],
+  "Fatigue":["Erschöpfung","Fatiga","Fatigue","Mệt mỏi"],
+  "Headache":["Kopfschmerzen","Dolor de cabeza","Maux de tête","Đau đầu"],
+  "Dizziness":["Schwindel","Mareo","Vertiges","Chóng mặt"],
+  "Fever":["Fieber","Fiebre","Fièvre","Sốt"],
+  "Brain fog":["Benommenheit","Niebla mental","Brouillard mental","Đầu óc mơ hồ"],
+  "Insomnia":["Schlaflosigkeit","Insomnio","Insomnie","Mất ngủ"],
+  "Musculoskeletal":["Muskeln & Gelenke","Musculoesquelético","Muscles et articulations","Cơ xương khớp"],
+  "Joint pain":["Gelenkschmerzen","Dolor articular","Douleurs articulaires","Đau khớp"],
+  "Muscle aches":["Muskelschmerzen","Dolores musculares","Courbatures","Đau cơ"],
+  "Back pain":["Rückenschmerzen","Dolor de espalda","Mal de dos","Đau lưng"],
+  "Skin & Allergy":["Haut & Allergie","Piel y alergia","Peau et allergie","Da & dị ứng"],
+  "Skin rash":["Hautausschlag","Erupción cutánea","Éruption cutanée","Phát ban"],
+  "Itching":["Juckreiz","Picor","Démangeaisons","Ngứa"],
+  "Runny nose":["Laufende Nase","Moqueo","Nez qui coule","Sổ mũi"],
+  "Shortness of breath":["Atemnot","Falta de aire","Essoufflement","Khó thở"],
+  "Weight":["Gewicht","Peso","Poids","Cân nặng"],
+  "Sleep":["Schlaf","Sueño","Sommeil","Giấc ngủ"],
+  "Sleep (hrs)":["Schlaf (Std.)","Sueño (h)","Sommeil (h)","Giấc ngủ (giờ)"],
+  "hours":["Stunden","horas","heures","giờ"],
+  "Today's Medications":["Heutige Medikamente","Medicamentos de hoy","Médicaments du jour","Thuốc hôm nay"],
+  "No medications. Tap + to add.":["Keine Medikamente. Tippe auf +, um eines hinzuzufügen.","Sin medicamentos. Toca + para añadir.","Aucun médicament. Touchez + pour en ajouter.","Chưa có thuốc. Chạm + để thêm."],
+  "Add Medication":["Medikament hinzufügen","Añadir medicamento","Ajouter un médicament","Thêm thuốc"],
+  "Medication name:":["Name des Medikaments:","Nombre del medicamento:","Nom du médicament :","Tên thuốc:"],
+  "Any side effects or observations…":["Nebenwirkungen oder Beobachtungen…","Efectos secundarios u observaciones…","Effets secondaires ou observations…","Tác dụng phụ hoặc ghi nhận…"],
+  "Calories & Macros":["Kalorien & Makros","Calorías y macros","Calories et macros","Calo & dưỡng chất"],
+  "No macros logged yet — use AI Estimate on a meal to fill them in.":["Noch keine Makros eingetragen — nutze die KI-Schätzung bei einer Mahlzeit, um sie zu füllen.","Aún no hay macros — usa la estimación con IA en una comida para rellenarlos.","Aucune macro enregistrée — utilisez l'estimation IA sur un repas pour les remplir.","Chưa có dưỡng chất — dùng AI ước tính cho một bữa ăn để điền vào."],
+  "Trends":["Trends","Tendencias","Tendances","Xu hướng"],
+  "From":["Von","Desde","Du","Từ"],
+  "To":["Bis","Hasta","Au","Đến"],
+  "Pick a specific metric:":["Wähle einen Wert:","Elige una métrica:","Choisissez une mesure :","Chọn một chỉ số:"],
+  "Grams":["Gramm","Gramos","Grammes","Gam"],
+  "% Split":["% Anteil","% Reparto","% Répartition","% Tỷ lệ"],
+  "Split":["Anteil","Reparto","Répartition","Tỷ lệ"],
+  "What would you like to understand":["Was möchtest du verstehen","¿Qué te gustaría entender","Que voulez-vous comprendre","Bạn muốn tìm hiểu điều gì"],
+  "How does sleep relate to my gut":["Wie hängt Schlaf mit meiner Verdauung zusammen","¿Cómo se relaciona el sueño con mi intestino","Quel lien entre mon sommeil et ma digestion","Giấc ngủ liên quan thế nào đến đường ruột"],
+  "What happens before my symptoms":["Was passiert vor meinen Symptomen","¿Qué pasa antes de mis síntomas","Que se passe-t-il avant mes symptômes","Điều gì xảy ra trước khi có triệu chứng"],
+  "Which days are my best/worst":["Welche Tage sind meine besten/schlechtesten","¿Cuáles son mis mejores/peores días","Quels sont mes meilleurs/pires jours","Ngày nào tốt nhất/tệ nhất của tôi"],
+  "What changed":["Was hat sich verändert","¿Qué ha cambiado","Qu'est-ce qui a changé","Điều gì đã thay đổi"],
+  "What foods appear on symptom days":["Welche Lebensmittel tauchen an Symptomtagen auf","¿Qué alimentos aparecen los días con síntomas","Quels aliments apparaissent les jours de symptômes","Món nào xuất hiện vào ngày có triệu chứng"],
+  "What should I pay attention to":["Worauf sollte ich achten","¿A qué debo prestar atención","À quoi dois-je faire attention","Tôi nên chú ý điều gì"],
+  "Download AI Report PDF":["KI-Bericht als PDF herunterladen","Descargar informe IA en PDF","Télécharger le rapport IA (PDF)","Tải báo cáo AI (PDF)"],
+  "Hey":["Hallo","Hola","Salut","Xin chào"],
+  "Loading":["Lädt","Cargando","Chargement","Đang tải"],
+  "AI features included":["KI-Funktionen inklusive","Funciones de IA incluidas","Fonctions IA incluses","Đã có tính năng AI"],
+  "A limited number of free AI messages are included automatically — no setup needed. Upgrade to Premium for unlimited access.":["Eine begrenzte Anzahl kostenloser KI-Anfragen ist automatisch enthalten — keine Einrichtung nötig. Mit Premium unbegrenzt nutzen.","Se incluyen automáticamente algunos mensajes de IA gratuitos, sin configuración. Pásate a Premium para acceso ilimitado.","Un nombre limité de messages IA gratuits est inclus automatiquement, sans configuration. Passez à Premium pour un accès illimité.","Một số tin nhắn AI miễn phí đã được bao gồm sẵn — không cần cài đặt. Nâng cấp Premium để dùng không giới hạn."],
+  "Backfill Macros":["Makros nachtragen","Completar macros","Compléter les macros","Bổ sung dưỡng chất"],
+  "Estimates protein, fat & carbs for past meal entries that don't have them yet, using AI, and saves them to the database so the Macros trend fills in.":["Schätzt mit KI Eiweiß, Fett & Kohlenhydrate für frühere Mahlzeiten, bei denen sie fehlen, und speichert sie, damit der Makro-Trend vollständig wird.","Estima con IA proteínas, grasas y carbohidratos de comidas anteriores que no los tienen y los guarda para completar la tendencia de macros.","Estime avec l'IA protéines, lipides et glucides des repas passés qui n'en ont pas, et les enregistre pour compléter la tendance des macros.","Dùng AI ước tính đạm, béo & tinh bột cho các bữa ăn cũ chưa có, rồi lưu lại để biểu đồ dưỡng chất đầy đủ."],
+  "Backfill Past Meals":["Frühere Mahlzeiten ergänzen","Completar comidas anteriores","Compléter les repas passés","Bổ sung bữa ăn cũ"],
+  "Backfilling {0}/{1}…":["Ergänze {0}/{1}…","Completando {0}/{1}…","Complétion {0}/{1}…","Đang bổ sung {0}/{1}…"],
+  "{0} updated":["{0} aktualisiert","{0} actualizadas","{0} mis à jour","Đã cập nhật {0}"],
+  "{0} failed":["{0} fehlgeschlagen","{0} fallidas","{0} en échec","{0} lỗi"],
+  "Backfilled {0} meal":["{0} Mahlzeit ergänzt","{0} comida completada","{0} repas complété","Đã bổ sung {0} bữa ăn"],
+  "Backfilled {0} meals":["{0} Mahlzeiten ergänzt","{0} comidas completadas","{0} repas complétés","Đã bổ sung {0} bữa ăn"],
+  "Reload Data":["Daten neu laden","Recargar datos","Recharger les données","Tải lại dữ liệu"],
+  "Re-fetches your entries from the cloud — useful if something looks out of sync.":["Lädt deine Einträge neu aus der Cloud — hilfreich, wenn etwas nicht aktuell wirkt.","Vuelve a cargar tus entradas desde la nube, útil si algo no está sincronizado.","Recharge vos entrées depuis le cloud — utile si quelque chose semble désynchronisé.","Tải lại các mục từ đám mây — hữu ích khi dữ liệu có vẻ chưa đồng bộ."],
+  "Name":["Name","Nombre","Nom","Tên"],
+  "e.g. 34":["z. B. 34","p. ej. 34","ex. 34","vd. 34"],
+  "e.g. IBS, Diabetes…":["z. B. Reizdarm, Diabetes…","p. ej. SII, diabetes…","ex. SII, diabète…","vd. IBS, tiểu đường…"],
+  "e.g. Histamine…":["z. B. Histamin…","p. ej. histamina…","ex. histamine…","vd. Histamine…"],
+  "Lactose":["Laktose","Lactosa","Lactose","Lactose"],
+  "Gluten":["Gluten","Gluten","Gluten","Gluten"],
+  "Nuts":["Nüsse","Frutos secos","Fruits à coque","Các loại hạt"],
+  "Eggs":["Eier","Huevos","Œufs","Trứng"],
+  "You":["Ich","Tú","Moi","Bạn"],
+  "Log something":["Etwas eintragen","Registrar algo","Enregistrer quelque chose","Ghi lại"],
+  "Circle":["Circle","Círculo","Cercle","Nhóm"],
+  "Your Circle profile":["Dein Circle-Profil","Tu perfil del Círculo","Votre profil du Cercle","Hồ sơ nhóm của bạn"],
+  "Group Challenge":["Gruppen-Challenge","Reto de grupo","Défi de groupe","Thử thách nhóm"],
+  "Log 7 days straight":["7 Tage am Stück eintragen","Registra 7 días seguidos","Enregistrez 7 jours d'affilée","Ghi 7 ngày liên tiếp"],
+  "0 / 7 days":["0 / 7 Tage","0 / 7 días","0 / 7 jours","0 / 7 ngày"],
+  "{0} / 7 days":["{0} / 7 Tage","{0} / 7 días","{0} / 7 jours","{0} / 7 ngày"],
+  "Friends":["Freunde","Amigos","Amis","Bạn bè"],
+  "Feed":["Neuigkeiten","Novedades","Fil d'actu","Bảng tin"],
+  "Challenges":["Challenges","Retos","Défis","Thử thách"],
+  "Invite a friend to your Circle":["Freund in deinen Circle einladen","Invita a un amigo a tu Círculo","Invitez un ami dans votre Cercle","Mời bạn vào nhóm của bạn"],
+  "Invite to your Circle":["In deinen Circle einladen","Invitar a tu Círculo","Inviter dans votre Cercle","Mời vào nhóm của bạn"],
+  "Share your personal invite link. Friends who join can see your streak — not your health data.":["Teile deinen persönlichen Einladungslink. Freunde, die beitreten, sehen deine Serie — nicht deine Gesundheitsdaten.","Comparte tu enlace de invitación. Los amigos que se unan verán tu racha, no tus datos de salud.","Partagez votre lien d'invitation. Les amis qui vous rejoignent voient votre série, pas vos données de santé.","Chia sẻ liên kết mời của bạn. Bạn bè tham gia thấy chuỗi ngày của bạn — không thấy dữ liệu sức khỏe."],
+  "Copy":["Kopieren","Copiar","Copier","Sao chép"],
+  "Share Invite Link":["Einladungslink teilen","Compartir enlace","Partager le lien","Chia sẻ liên kết mời"],
+  "Or invite by email":["Oder per E-Mail einladen","O invita por correo","Ou invitez par e-mail","Hoặc mời qua email"],
+  "friend@email.com":["freund@email.de","amigo@email.com","ami@email.com","ban@email.com"],
+  "Send":["Senden","Enviar","Envoyer","Gửi"],
+  "Privacy first:":["Datenschutz zuerst:","Privacidad primero:","Confidentialité d'abord :","Quyền riêng tư trên hết:"],
+  "Friends only see your name, streak count and challenge participation. Your health entries are always private.":["Freunde sehen nur deinen Namen, deine Serie und deine Challenge-Teilnahme. Deine Gesundheitseinträge bleiben immer privat.","Tus amigos solo ven tu nombre, tu racha y tu participación en retos. Tus datos de salud siempre son privados.","Vos amis ne voient que votre nom, votre série et votre participation aux défis. Vos données de santé restent privées.","Bạn bè chỉ thấy tên, chuỗi ngày và việc tham gia thử thách. Dữ liệu sức khỏe của bạn luôn riêng tư."],
+  "Select stool type":["Stuhltyp auswählen","Selecciona el tipo de heces","Choisissez le type de selles","Chọn loại phân"],
+  "Select urine color":["Urinfarbe auswählen","Selecciona el color de la orina","Choisissez la couleur de l'urine","Chọn màu nước tiểu"],
+  "Describe the meal":["Beschreibe die Mahlzeit","Describe la comida","Décrivez le repas","Mô tả bữa ăn"],
+  "Enter amount":["Menge eingeben","Introduce la cantidad","Saisissez la quantité","Nhập lượng"],
+  "Enter duration":["Dauer eingeben","Introduce la duración","Saisissez la durée","Nhập thời lượng"],
+  "Saved":["Gespeichert","Guardado","Enregistré","Đã lưu"],
+  "Updated":["Aktualisiert","Actualizado","Mis à jour","Đã cập nhật"],
+  "Select date range":["Zeitraum auswählen","Selecciona el periodo","Choisissez la période","Chọn khoảng thời gian"],
+  "No data in range":["Keine Daten im Zeitraum","No hay datos en el periodo","Aucune donnée sur la période","Không có dữ liệu trong khoảng này"],
+  "Ready to download":["Bereit zum Herunterladen","Listo para descargar","Prêt à télécharger","Sẵn sàng tải xuống"],
+  "Generate report first":["Erst Bericht erstellen","Genera primero el informe","Générez d'abord le rapport","Hãy tạo báo cáo trước"],
+  "Generate AI report first":["Erst KI-Bericht erstellen","Genera primero el informe IA","Générez d'abord le rapport IA","Hãy tạo báo cáo AI trước"],
+  "Excel downloaded":["Excel heruntergeladen","Excel descargado","Excel téléchargé","Đã tải Excel"],
+  "PDF downloaded":["PDF heruntergeladen","PDF descargado","PDF téléchargé","Đã tải PDF"],
+  "AI Report downloaded":["KI-Bericht heruntergeladen","Informe IA descargado","Rapport IA téléchargé","Đã tải báo cáo AI"],
+  "PDF library loading...":["PDF-Funktion lädt noch...","Cargando la función PDF...","Chargement de la fonction PDF...","Đang tải chức năng PDF..."],
+  "PDF library not ready":["PDF-Funktion noch nicht bereit","La función PDF aún no está lista","La fonction PDF n'est pas prête","Chức năng PDF chưa sẵn sàng"],
+  "No data":["Keine Daten","Sin datos","Aucune donnée","Không có dữ liệu"],
+  "Analysis complete":["Analyse fertig","Análisis completado","Analyse terminée","Phân tích xong"],
+  "Photo updated":["Foto aktualisiert","Foto actualizada","Photo mise à jour","Đã cập nhật ảnh"],
+  "Not supported":["Nicht unterstützt","No compatible","Non pris en charge","Không được hỗ trợ"],
+  "Enabled":["Aktiviert","Activado","Activé","Đã bật"],
+  "Permission denied":["Erlaubnis verweigert","Permiso denegado","Autorisation refusée","Bị từ chối quyền"],
+  "Enter API key first":["Erst API-Schlüssel eingeben","Introduce primero la clave API","Saisissez d'abord la clé API","Hãy nhập khóa API trước"],
+  "API key saved — AI enabled":["API-Schlüssel gespeichert — KI aktiviert","Clave API guardada — IA activada","Clé API enregistrée — IA activée","Đã lưu khóa API — đã bật AI"],
+  "Time updated":["Uhrzeit aktualisiert","Hora actualizada","Heure mise à jour","Đã cập nhật giờ"],
+  "Voice not supported in this browser":["Spracheingabe wird in diesem Browser nicht unterstützt","La voz no es compatible con este navegador","La dictée n'est pas prise en charge par ce navigateur","Trình duyệt này không hỗ trợ giọng nói"],
+  "Listening… tap ⏹ to stop":["Höre zu… tippe ⏹ zum Beenden","Escuchando… toca ⏹ para parar","Écoute… touchez ⏹ pour arrêter","Đang nghe… chạm ⏹ để dừng"],
+  "Entry not found":["Eintrag nicht gefunden","Entrada no encontrada","Entrée introuvable","Không tìm thấy mục"],
+  "Describe the drink first":["Beschreibe zuerst das Getränk","Describe primero la bebida","Décrivez d'abord la boisson","Hãy mô tả đồ uống trước"],
+  "Could not estimate":["Schätzung nicht möglich","No se pudo estimar","Estimation impossible","Không thể ước tính"],
+  "Describe the meal first":["Beschreibe zuerst die Mahlzeit","Describe primero la comida","Décrivez d'abord le repas","Hãy mô tả bữa ăn trước"],
+  "Done":["Fertig","Listo","Terminé","Xong"],
+  "Sign in first":["Bitte zuerst anmelden","Inicia sesión primero","Connectez-vous d'abord","Hãy đăng nhập trước"],
+  "All meals already have macros":["Alle Mahlzeiten haben schon Makros","Todas las comidas ya tienen macros","Tous les repas ont déjà leurs macros","Tất cả bữa ăn đã có dưỡng chất"],
+  "Custom time set":["Eigene Uhrzeit gesetzt","Hora personalizada","Heure personnalisée","Đã đặt giờ tùy chỉnh"],
+  "Different day":["Anderer Tag","Otro día","Autre jour","Khác ngày"],
+  "You joined the Circle":["Du bist dem Circle beigetreten","Te has unido al Círculo","Vous avez rejoint le Cercle","Bạn đã tham gia nhóm"],
+  "Invite declined":["Einladung abgelehnt","Invitación rechazada","Invitation refusée","Đã từ chối lời mời"],
+  "Sent":["Gesendet","Enviado","Envoyé","Đã gửi"],
+  "Link copied":["Link kopiert","Enlace copiado","Lien copié","Đã sao chép liên kết"],
+  "Link copied — share it":["Link kopiert — jetzt teilen","Enlace copiado — compártelo","Lien copié — partagez-le","Đã sao chép liên kết — hãy chia sẻ"],
+  "Enter an email":["E-Mail-Adresse eingeben","Introduce un correo","Saisissez un e-mail","Nhập email"],
+  "Could not send invite":["Einladung konnte nicht gesendet werden","No se pudo enviar la invitación","Impossible d'envoyer l'invitation","Không gửi được lời mời"],
+  "You joined a Health Circle":["Du bist einem Gesundheits-Circle beigetreten","Te has unido a un Círculo de salud","Vous avez rejoint un Cercle santé","Bạn đã tham gia một nhóm sức khỏe"],
+  "Signed out":["Abgemeldet","Sesión cerrada","Déconnecté","Đã đăng xuất"],
+  "Bristol Type":["Bristol-Typ","Tipo Bristol","Type Bristol","Loại Bristol"],
+  "Logged":["Eingetragen","Registrado","Enregistré","Đã ghi"],
+  "Loose stool":["Weicher Stuhl","Heces sueltas","Selles molles","Phân lỏng"],
+  "sleep was below 6.5 hours":["du weniger als 6,5 Stunden geschlafen hast","dormiste menos de 6,5 horas","vous avez dormi moins de 6,5 heures","bạn ngủ dưới 6,5 giờ"],
+  "water intake was under 1,500ml":["du weniger als 1.500 ml Wasser getrunken hast","bebiste menos de 1.500 ml de agua","vous avez bu moins de 1 500 ml d'eau","bạn uống dưới 1.500ml nước"],
+  "You logged <strong>{0}</strong> on <strong>{1} of {2} days</strong> when {3}.":["Du hast <strong>{0}</strong> an <strong>{1} von {2} Tagen</strong> eingetragen, an denen {3}.","Registraste <strong>{0}</strong> en <strong>{1} de {2} días</strong> en los que {3}.","Vous avez noté <strong>{0}</strong> sur <strong>{1} des {2} jours</strong> où {3}.","Bạn đã ghi <strong>{0}</strong> vào <strong>{1} trên {2} ngày</strong> khi {3}."],
+  "Pattern to watch":["Muster im Blick behalten","Patrón a vigilar","Tendance à surveiller","Mẫu cần chú ý"],
+  "Explore in Trends":["In Trends ansehen","Ver en Tendencias","Voir dans Tendances","Xem trong Xu hướng"],
+  "Why am I seeing this":["Warum sehe ich das","¿Por qué veo esto","Pourquoi je vois ceci","Vì sao tôi thấy điều này"],
+  "This is a correlation in your own logged history over the last 30 days, based on {0} days where {1} was recorded. It is not a diagnosis and does not prove one causes the other. Days matched: {2}.":["Das ist ein Zusammenhang in deinen eigenen Einträgen der letzten 30 Tage, basierend auf {0} Tagen, an denen {1}. Es ist keine Diagnose und beweist nicht, dass das eine das andere verursacht. Passende Tage: {2}.","Es una correlación en tu propio historial de los últimos 30 días, basada en {0} días en los que {1}. No es un diagnóstico ni demuestra que una cosa cause la otra. Días coincidentes: {2}.","Il s'agit d'une corrélation dans votre propre historique des 30 derniers jours, sur {0} jours où {1}. Ce n'est pas un diagnostic et cela ne prouve pas qu'un facteur cause l'autre. Jours concernés : {2}.","Đây là mối tương quan trong lịch sử ghi chép của bạn 30 ngày qua, dựa trên {0} ngày khi {1}. Đây không phải chẩn đoán và không chứng minh điều này gây ra điều kia. Các ngày trùng: {2}."],
+  "Not enough logged history yet — keep tracking for a couple of weeks to unlock this":["Noch nicht genug Einträge — trag ein paar Wochen weiter ein, um das freizuschalten","Aún no hay suficiente historial — sigue registrando un par de semanas para desbloquearlo","Pas encore assez d'historique — continuez quelques semaines pour débloquer ceci","Chưa đủ dữ liệu — hãy tiếp tục ghi vài tuần để mở khóa"],
+  "Not enough sleep data logged yet to compare against your gut health":["Noch nicht genug Schlafdaten für einen Vergleich mit deiner Verdauung","Aún no hay suficientes datos de sueño para compararlos con tu salud intestinal","Pas encore assez de données de sommeil pour comparer avec votre digestion","Chưa đủ dữ liệu giấc ngủ để so sánh với sức khỏe đường ruột"],
+  "On days with under 6.5h sleep, loose stool (Bristol Type 6–7) was logged <strong>{0}% of the time</strong> ({1} of {2} days), vs <strong>{3}%</strong> on days with more sleep. This is a pattern in your own data, not a diagnosis.":["An Tagen mit weniger als 6,5 Std. Schlaf wurde weicher Stuhl (Bristol-Typ 6–7) in <strong>{0} % der Fälle</strong> eingetragen ({1} von {2} Tagen), gegenüber <strong>{3} %</strong> an Tagen mit mehr Schlaf. Das ist ein Muster in deinen Daten, keine Diagnose.","Los días con menos de 6,5 h de sueño se registraron heces sueltas (Bristol 6–7) <strong>el {0}% de las veces</strong> ({1} de {2} días), frente al <strong>{3}%</strong> los días con más sueño. Es un patrón en tus datos, no un diagnóstico.","Les jours avec moins de 6,5 h de sommeil, des selles molles (Bristol 6–7) ont été notées <strong>{0} % du temps</strong> ({1} sur {2} jours), contre <strong>{3} %</strong> les jours avec plus de sommeil. C'est une tendance dans vos données, pas un diagnostic.","Vào những ngày ngủ dưới 6,5 giờ, phân lỏng (Bristol 6–7) được ghi <strong>{0}% số lần</strong> ({1} trên {2} ngày), so với <strong>{3}%</strong> vào ngày ngủ nhiều hơn. Đây là xu hướng trong dữ liệu của bạn, không phải chẩn đoán."],
+  "Not enough symptom logs yet to spot what tends to precede them":["Noch nicht genug Symptom-Einträge, um zu sehen, was ihnen vorausgeht","Aún no hay suficientes síntomas registrados para ver qué los precede","Pas encore assez de symptômes notés pour voir ce qui les précède","Chưa đủ ghi chép triệu chứng để thấy điều gì thường xảy ra trước"],
+  "Logged <strong>{0}</strong> on {1} days — not quite enough surrounding data yet to see what typically comes before it.":["<strong>{0}</strong> an {1} Tagen eingetragen — noch nicht genug Daten drumherum, um zu sehen, was meist davor passiert.","<strong>{0}</strong> registrado en {1} días — aún faltan datos para ver qué suele ocurrir antes.","<strong>{0}</strong> noté sur {1} jours — pas encore assez de données autour pour voir ce qui précède.","Đã ghi <strong>{0}</strong> trong {1} ngày — chưa đủ dữ liệu xung quanh để thấy điều gì thường xảy ra trước."],
+  "The night before you logged <strong>{0}</strong>, average sleep was <strong>{1}h</strong>, vs your overall average of <strong>{2}h</strong>. Worth watching, not a proven cause.":["In der Nacht, bevor du <strong>{0}</strong> eingetragen hast, hast du im Schnitt <strong>{1} Std.</strong> geschlafen, sonst durchschnittlich <strong>{2} Std.</strong> Im Blick behalten, keine bewiesene Ursache.","La noche antes de registrar <strong>{0}</strong>, dormiste de media <strong>{1} h</strong>, frente a tu media general de <strong>{2} h</strong>. Vale la pena vigilarlo, no es una causa probada.","La nuit précédant <strong>{0}</strong>, vous avez dormi en moyenne <strong>{1} h</strong>, contre <strong>{2} h</strong> habituellement. À surveiller, ce n'est pas une cause prouvée.","Đêm trước khi bạn ghi <strong>{0}</strong>, giấc ngủ trung bình là <strong>{1} giờ</strong>, so với mức trung bình chung <strong>{2} giờ</strong>. Đáng chú ý, chưa phải nguyên nhân đã chứng minh."],
+  "Log your mood a few more days to see your best and worst days":["Trag deine Stimmung noch ein paar Tage ein, um deine besten und schlechtesten Tage zu sehen","Registra tu ánimo unos días más para ver tus mejores y peores días","Notez votre humeur quelques jours de plus pour voir vos meilleurs et pires jours","Ghi tâm trạng thêm vài ngày để xem ngày tốt nhất và tệ nhất"],
+  "Your best-feeling day recently was <strong>{0}</strong>, and your toughest was <strong>{1}</strong>. Check Mood and Sleep trends to see what else was different those days.":["Dein bester Tag zuletzt war <strong>{0}</strong>, dein schwerster <strong>{1}</strong>. Sieh dir die Trends zu Stimmung und Schlaf an, um zu sehen, was an diesen Tagen anders war.","Tu mejor día reciente fue <strong>{0}</strong> y el más difícil <strong>{1}</strong>. Mira las tendencias de ánimo y sueño para ver qué más cambió esos días.","Votre meilleur jour récent était le <strong>{0}</strong>, le plus difficile le <strong>{1}</strong>. Consultez les tendances Humeur et Sommeil pour voir ce qui a changé ces jours-là.","Ngày bạn thấy tốt nhất gần đây là <strong>{0}</strong>, ngày khó khăn nhất là <strong>{1}</strong>. Xem xu hướng Tâm trạng và Giấc ngủ để biết những ngày đó có gì khác."],
+  "sleep went from <strong>{0}h</strong> to <strong>{1}h</strong>":["Schlaf ging von <strong>{0} Std.</strong> auf <strong>{1} Std.</strong>","el sueño pasó de <strong>{0} h</strong> a <strong>{1} h</strong>","le sommeil est passé de <strong>{0} h</strong> à <strong>{1} h</strong>","giấc ngủ thay đổi từ <strong>{0} giờ</strong> thành <strong>{1} giờ</strong>"],
+  "water intake went from <strong>{0}ml</strong> to <strong>{1}ml</strong>":["Wasser ging von <strong>{0} ml</strong> auf <strong>{1} ml</strong>","el agua pasó de <strong>{0} ml</strong> a <strong>{1} ml</strong>","l'eau est passée de <strong>{0} ml</strong> à <strong>{1} ml</strong>","lượng nước thay đổi từ <strong>{0}ml</strong> thành <strong>{1}ml</strong>"],
+  "Not enough data yet to compare the first vs second half of this period":["Noch nicht genug Daten, um die erste und zweite Hälfte des Zeitraums zu vergleichen","Aún no hay datos suficientes para comparar la primera y la segunda mitad del periodo","Pas encore assez de données pour comparer les deux moitiés de la période","Chưa đủ dữ liệu để so sánh nửa đầu và nửa sau của giai đoạn này"],
+  "Comparing the first vs second half of the last 30 days: {0}.":["Vergleich erste mit zweiter Hälfte der letzten 30 Tage: {0}.","Comparando la primera y la segunda mitad de los últimos 30 días: {0}.","En comparant les deux moitiés des 30 derniers jours : {0}.","So sánh nửa đầu và nửa sau của 30 ngày qua: {0}."],
+  "Not enough symptom logs yet to connect them to specific meals":["Noch nicht genug Symptom-Einträge, um sie mit bestimmten Mahlzeiten zu verbinden","Aún no hay suficientes síntomas para relacionarlos con comidas concretas","Pas encore assez de symptômes notés pour les relier à des repas","Chưa đủ ghi chép triệu chứng để liên hệ với bữa ăn cụ thể"],
+  "No meals logged yet on the days you noted <strong>{0}</strong>.":["Noch keine Mahlzeiten an den Tagen eingetragen, an denen du <strong>{0}</strong> notiert hast.","Aún no hay comidas en los días en que anotaste <strong>{0}</strong>.","Aucun repas noté les jours où vous avez indiqué <strong>{0}</strong>.","Chưa có bữa ăn nào vào những ngày bạn ghi <strong>{0}</strong>."],
+  "On days you logged <strong>{0}</strong>, these meals appeared most often: {1}. This just shows what co-occurred — not what caused it.":["An Tagen mit <strong>{0}</strong> kamen diese Mahlzeiten am häufigsten vor: {1}. Das zeigt nur, was gleichzeitig auftrat — nicht, was es verursacht hat.","Los días en que registraste <strong>{0}</strong>, estas comidas aparecieron más a menudo: {1}. Solo muestra lo que coincidió, no lo que lo causó.","Les jours où vous avez noté <strong>{0}</strong>, ces repas reviennent le plus souvent : {1}. Cela montre seulement ce qui a coïncidé, pas la cause.","Vào những ngày bạn ghi <strong>{0}</strong>, các bữa ăn này xuất hiện nhiều nhất: {1}. Điều này chỉ cho thấy những gì xảy ra cùng lúc — không phải nguyên nhân."],
+  "No strong pattern stands out yet — keep logging consistently and check back":["Noch kein klares Muster — trag regelmäßig weiter ein und schau später wieder rein","Aún no destaca ningún patrón claro — sigue registrando con constancia y vuelve más tarde","Aucune tendance nette pour l'instant — continuez à noter régulièrement et revenez plus tard","Chưa có xu hướng rõ ràng — hãy tiếp tục ghi đều đặn và quay lại sau"],
+  "That's the clearest thing worth watching in your last 30 days.":["Das ist das Auffälligste, was du in deinen letzten 30 Tagen im Blick behalten solltest.","Es lo más claro que vale la pena vigilar en tus últimos 30 días.","C'est le point le plus net à surveiller sur vos 30 derniers jours.","Đây là điều rõ nhất đáng chú ý trong 30 ngày qua."],
+  "{0} day streak":["{0} Tage in Folge","{0} días seguidos","{0} jours d'affilée","Chuỗi {0} ngày"],
+  "Low hydration":["Wenig getrunken","Poca hidratación","Hydratation faible","Uống ít nước"],
+  "Only {0} ml. Target: 2000 ml":["Nur {0} ml. Ziel: 2000 ml","Solo {0} ml. Objetivo: 2000 ml","Seulement {0} ml. Objectif : 2000 ml","Chỉ {0} ml. Mục tiêu: 2000 ml"],
+  "Bristol Type 6-7 detected":["Bristol-Typ 6–7 erkannt","Tipo Bristol 6-7 detectado","Type Bristol 6-7 détecté","Phát hiện Bristol loại 6-7"],
+  "Dark urine":["Dunkler Urin","Orina oscura","Urine foncée","Nước tiểu sẫm màu"],
+  "Armstrong {0}/8 — drink water.":["Armstrong {0}/8 — trink Wasser.","Armstrong {0}/8 — bebe agua.","Armstrong {0}/8 — buvez de l'eau.","Armstrong {0}/8 — hãy uống nước."],
+  "Protein":["Eiweiß","Proteína","Protéines","Đạm"],
+  "Fat":["Fett","Grasa","Lipides","Chất béo"],
+  "Carbs":["Kohlenhydrate","Carbohidratos","Glucides","Tinh bột"],
+  "# Stools":["Anzahl Stuhlgänge","N.º de deposiciones","Nb de selles","Số lần đi"],
+  "Avg Bristol Type":["Ø Bristol-Typ","Tipo Bristol medio","Type Bristol moyen","Bristol trung bình"],
+  "Count":["Anzahl","Cantidad","Nombre","Số lần"],
+  "% of daily macros":["% der Tagesmakros","% de macros diarios","% des macros du jour","% dưỡng chất mỗi ngày"],
+  "grams":["Gramm","gramos","grammes","gam"],
+  "steady":["stabil","estable","stable","ổn định"],
+  "Total Entries":["Einträge gesamt","Entradas totales","Entrées au total","Tổng số mục"],
+  "Days logged":["Tage eingetragen","Días registrados","Jours notés","Số ngày đã ghi"],
+  "1–2 Constipation · 3–4 Normal ✅ · 5–7 Loose/Diarrhea":["1–2 Verstopfung · 3–4 Normal ✅ · 5–7 Weich/Durchfall","1–2 Estreñimiento · 3–4 Normal ✅ · 5–7 Sueltas/diarrea","1–2 Constipation · 3–4 Normal ✅ · 5–7 Molles/diarrhée","1–2 Táo bón · 3–4 Bình thường ✅ · 5–7 Lỏng/tiêu chảy"],
+  "No stool data yet":["Noch keine Stuhldaten","Aún no hay datos de heces","Pas encore de données de selles","Chưa có dữ liệu phân"],
+  "Comparing the first half vs. second half of this period · ↑/↓ = shift of 3+ percentage points":["Vergleich erste mit zweiter Hälfte des Zeitraums · ↑/↓ = Änderung um 3+ Prozentpunkte","Comparando la primera y la segunda mitad del periodo · ↑/↓ = cambio de 3+ puntos porcentuales","Comparaison des deux moitiés de la période · ↑/↓ = écart de 3+ points","So sánh nửa đầu và nửa sau giai đoạn · ↑/↓ = thay đổi từ 3 điểm phần trăm trở lên"],
+  "No macro data yet":["Noch keine Makrodaten","Aún no hay datos de macros","Pas encore de données de macros","Chưa có dữ liệu dưỡng chất"],
+  "Avg Protein":["Ø Eiweiß","Proteína media","Protéines moy.","Đạm TB"],
+  "Avg Fat":["Ø Fett","Grasa media","Lipides moy.","Chất béo TB"],
+  "Avg Carbs":["Ø Kohlenhydrate","Carbohidratos medios","Glucides moy.","Tinh bột TB"],
+  "Average":["Durchschnitt","Media","Moyenne","Trung bình"],
+  "Max":["Max.","Máx.","Max","Cao nhất"],
+  "Min":["Min.","Mín.","Min","Thấp nhất"],
+  "No data yet":["Noch keine Daten","Aún no hay datos","Pas encore de données","Chưa có dữ liệu"],
+  "This report was generated from your own logged entries between <strong>{0}</strong> and <strong>{1}</strong> — {2} day(s) with at least one entry.":["Dieser Bericht wurde aus deinen eigenen Einträgen zwischen <strong>{0}</strong> und <strong>{1}</strong> erstellt — {2} Tag(e) mit mindestens einem Eintrag.","Este informe se generó a partir de tus propias entradas entre <strong>{0}</strong> y <strong>{1}</strong> — {2} día(s) con al menos una entrada.","Ce rapport a été généré à partir de vos propres entrées entre le <strong>{0}</strong> et le <strong>{1}</strong> — {2} jour(s) avec au moins une entrée.","Báo cáo này được tạo từ các mục bạn ghi từ <strong>{0}</strong> đến <strong>{1}</strong> — {2} ngày có ít nhất một mục."],
+  "It reflects only what you logged; days with no entries contribute nothing. It is not a diagnosis and does not prove that one behavior causes another.":["Er zeigt nur, was du eingetragen hast; Tage ohne Einträge zählen nicht. Er ist keine Diagnose und beweist nicht, dass ein Verhalten ein anderes verursacht.","Solo refleja lo que registraste; los días sin entradas no cuentan. No es un diagnóstico ni demuestra que un hábito cause otro.","Il ne reflète que ce que vous avez noté ; les jours sans entrée ne comptent pas. Ce n'est pas un diagnostic et cela ne prouve pas qu'un comportement en cause un autre.","Báo cáo chỉ phản ánh những gì bạn đã ghi; ngày không có mục sẽ không được tính. Đây không phải chẩn đoán và không chứng minh hành vi này gây ra hành vi khác."],
+  "Error:":["Fehler:","Error:","Erreur :","Lỗi:"],
+  "Thinking":["Denke nach","Pensando","Réflexion","Đang suy nghĩ"],
+  "No response.":["Keine Antwort.","Sin respuesta.","Pas de réponse.","Không có phản hồi."],
+  "Good morning! Time to log your health":["Guten Morgen! Zeit, deine Gesundheit einzutragen","¡Buenos días! Es hora de registrar tu salud","Bonjour ! C'est l'heure de noter votre santé","Chào buổi sáng! Đến giờ ghi lại sức khỏe rồi"],
+  "Don't break your streak! Log today's data":["Unterbrich deine Serie nicht! Trag heute ein","¡No rompas tu racha! Registra los datos de hoy","Ne cassez pas votre série ! Notez vos données du jour","Đừng để đứt chuỗi! Ghi dữ liệu hôm nay nhé"],
+  "Your health diary is waiting":["Dein Gesundheitstagebuch wartet","Tu diario de salud te espera","Votre journal santé vous attend","Nhật ký sức khỏe đang chờ bạn"],
+  "How are you feeling today? Open Sanolyze":["Wie fühlst du dich heute? Öffne Sanolyze","¿Cómo te sientes hoy? Abre Sanolyze","Comment vous sentez-vous ? Ouvrez Sanolyze","Hôm nay bạn thế nào? Mở Sanolyze nhé"],
+  "{0} day streak! Keep it up — log today.":["{0} Tage in Folge! Weiter so — trag heute ein.","¡{0} días seguidos! Sigue así, registra hoy.","{0} jours d'affilée ! Continuez — notez aujourd'hui.","Chuỗi {0} ngày! Cố lên — hãy ghi hôm nay."],
+  "Tap \"AI Estimate Calories\" above to estimate":["Tippe oben auf „KI-Kalorienschätzung“, um zu schätzen","Toca «Estimar calorías con IA» arriba para estimar","Touchez « Estimer les calories (IA) » ci-dessus","Chạm “AI ước tính calo” ở trên để ước tính"],
+  "Estimating":["Schätze","Estimando","Estimation","Đang ước tính"],
+  "~{0} kcal estimated!":["~{0} kcal geschätzt!","¡~{0} kcal estimadas!","~{0} kcal estimées !","Ước tính ~{0} kcal!"],
+  "Estimated {0} kcal/100ml":["Geschätzt: {0} kcal/100 ml","Estimado: {0} kcal/100 ml","Estimé : {0} kcal/100 ml","Ước tính {0} kcal/100ml"],
+  "Edit {0}":["{0} bearbeiten","Editar {0}","Modifier {0}","Sửa {0}"],
+  "Time":["Uhrzeit","Hora","Heure","Thời gian"],
+  "Bristol Type (1–7)":["Bristol-Typ (1–7)","Tipo Bristol (1–7)","Type Bristol (1–7)","Loại Bristol (1–7)"],
+  "Armstrong Score (1–8)":["Armstrong-Wert (1–8)","Escala Armstrong (1–8)","Score Armstrong (1–8)","Điểm Armstrong (1–8)"],
+  "Type":["Art","Tipo","Type","Loại"],
+  "Free AI limit reached":["Kostenloses KI-Limit erreicht","Límite de IA gratuito alcanzado","Limite IA gratuite atteinte","Đã hết lượt AI miễn phí"],
+  "{0} / {1} free messages used":["{0} / {1} kostenlose Anfragen genutzt","{0} / {1} mensajes gratuitos usados","{0} / {1} messages gratuits utilisés","Đã dùng {0} / {1} tin nhắn miễn phí"],
+  "Got it":["Verstanden","Entendido","Compris","Đã hiểu"],
+  "Maybe later":["Vielleicht später","Quizás más tarde","Plus tard","Để sau"],
+  "Your Circle is empty":["Dein Circle ist leer","Tu Círculo está vacío","Votre Cercle est vide","Nhóm của bạn đang trống"],
+  "Invite friends to see each other's streaks and cheer each other on.":["Lade Freunde ein, um eure Serien zu sehen und euch gegenseitig anzufeuern.","Invita a amigos para ver vuestras rachas y animaros.","Invitez des amis pour voir vos séries et vous encourager.","Mời bạn bè để xem chuỗi ngày của nhau và cổ vũ nhau."],
+  "Friend":["Freund","Amigo","Ami","Bạn"],
+  "Someone":["Jemand","Alguien","Quelqu'un","Ai đó"],
+  "Your friend":["Dein Freund","Tu amigo","Votre ami","Bạn của bạn"],
+  "{0} invited you to their Circle!":["{0} hat dich in den Circle eingeladen!","¡{0} te ha invitado a su Círculo!","{0} vous a invité dans son Cercle !","{0} đã mời bạn vào nhóm!"],
+  "Accept":["Annehmen","Aceptar","Accepter","Chấp nhận"],
+  "Decline":["Ablehnen","Rechazar","Refuser","Từ chối"],
+  "Nothing yet":["Noch nichts","Nada todavía","Rien pour l'instant","Chưa có gì"],
+  "Activity from you and your Circle will appear here.":["Aktivitäten von dir und deinem Circle erscheinen hier.","Aquí aparecerá la actividad tuya y de tu Círculo.","L'activité de vous et de votre Cercle apparaîtra ici.","Hoạt động của bạn và nhóm sẽ hiện ở đây."],
+  "reached a {0}-day streak! 🔥":["hat {0} Tage in Folge geschafft! 🔥","¡ha llegado a {0} días seguidos! 🔥","a atteint {0} jours d'affilée ! 🔥","đã đạt chuỗi {0} ngày! 🔥"],
+  "joined the Circle":["ist dem Circle beigetreten","se ha unido al Círculo","a rejoint le Cercle","đã tham gia nhóm"],
+  "sent {0}":["hat {0} gesendet","ha enviado {0}","a envoyé {0}","đã gửi {0}"],
+  "7-Day Streak":["7 Tage in Folge","Racha de 7 días","Série de 7 jours","Chuỗi 7 ngày"],
+  "Log every day for 7 days straight":["7 Tage am Stück jeden Tag eintragen","Registra cada día durante 7 días seguidos","Notez chaque jour pendant 7 jours d'affilée","Ghi mỗi ngày trong 7 ngày liên tiếp"],
+  "30-Day Champion":["30-Tage-Champion","Campeón de 30 días","Champion des 30 jours","Nhà vô địch 30 ngày"],
+  "30 consecutive days of logging":["30 Tage am Stück eingetragen","30 días seguidos registrando","30 jours consécutifs de suivi","Ghi 30 ngày liên tiếp"],
+  "Gut Health Week":["Verdauungs-Woche","Semana de salud intestinal","Semaine santé intestinale","Tuần sức khỏe đường ruột"],
+  "Log stool health 7 days in a row":["7 Tage in Folge Stuhlgang eintragen","Registra tus heces 7 días seguidos","Notez vos selles 7 jours de suite","Ghi phân 7 ngày liên tiếp"],
+  "Hydration Hero":["Trink-Held","Héroe de la hidratación","Champion de l'hydratation","Anh hùng uống nước"],
+  "Log water 5 days this week":["Diese Woche an 5 Tagen Wasser eintragen","Registra agua 5 días esta semana","Notez votre eau 5 jours cette semaine","Ghi nước 5 ngày trong tuần này"],
+  "complete":["geschafft","completado","terminé","hoàn thành"],
+  "Join my Health Circle on Sanolyze":["Tritt meinem Gesundheits-Circle bei Sanolyze bei","Únete a mi Círculo de salud en Sanolyze","Rejoignez mon Cercle santé sur Sanolyze","Tham gia nhóm sức khỏe của tôi trên Sanolyze"],
+  "{0} invited you to track health together on Sanolyze 🌿":["{0} lädt dich ein, gemeinsam mit Sanolyze auf die Gesundheit zu achten 🌿","{0} te invita a seguir tu salud juntos en Sanolyze 🌿","{0} vous invite à suivre votre santé ensemble sur Sanolyze 🌿","{0} mời bạn cùng theo dõi sức khỏe trên Sanolyze 🌿"],
+  "Invite sent to {0}!":["Einladung an {0} gesendet!","¡Invitación enviada a {0}!","Invitation envoyée à {0} !","Đã gửi lời mời tới {0}!"],
+  "just now":["gerade eben","ahora mismo","à l'instant","vừa xong"],
+  "{0}m ago":["vor {0} Min.","hace {0} min","il y a {0} min","{0} phút trước"],
+  "{0}h ago":["vor {0} Std.","hace {0} h","il y a {0} h","{0} giờ trước"],
+  "{0}d ago":["vor {0} T.","hace {0} d","il y a {0} j","{0} ngày trước"]
+};
 var MOOD_TO_KEY={'😊 Great':'mood_great','😐 OK':'mood_ok','😔 Low':'mood_low','😰 Anxious':'mood_anxious','🤒 Sick':'mood_sick','😴 Tired':'mood_tired'};
 var DRINK_TO_KEY={Water:'drink_water',Juice:'drink_juice',Coffee:'drink_coffee',Tea:'drink_tea',Beer:'drink_beer',Wine:'drink_wine',Soda:'drink_soda',Milk:'drink_milk',Other:'drink_other'};
 var SPORT_TO_KEY={Running:'sport_running',Walking:'sport_walking',Cycling:'sport_cycling',Swimming:'sport_swimming',Gym:'sport_gym',Yoga:'sport_yoga',Hiking:'sport_hiking',Football:'sport_football',Tennis:'sport_tennis',Other:'sport_other'};
@@ -1714,6 +2133,7 @@ function applyReportTranslations(){
   pairs.forEach(function(pr){var el=document.getElementById(pr[0]);if(el)el.textContent=t(pr[1]);});
   pairs.length;['nav-insights-label','nav_insights','nav-you-label','nav_you'].forEach(function(x,i,a){if(i%2===0){var el=document.getElementById(x);if(el)el.textContent=t(a[i+1]);}});
   if(typeof applyI18nAttrs==='function')applyI18nAttrs();
+  if(typeof txTree==='function')txTree(document.body);
   document.querySelectorAll('.profile-back-label').forEach(function(el){el.textContent=t('profile_back_label');});
   document.querySelectorAll('.save-entry-label').forEach(function(el){el.textContent=t('save_entry_btn');});
   var plT=document.getElementById('plus-title');if(plT)plT.textContent=t('plus_title');
@@ -1753,7 +2173,7 @@ var KCAL_GOAL=2000, WATER_GOAL=2000;
 function p(n){return String(n).padStart(2,'0');}
 function todayKey(){var d=new Date();return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
 function nowDT(){var d=new Date();return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes());}
-function fmtTime(dt){return new Date(dt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
+function fmtTime(dt){return new Date(dt).toLocaleTimeString(getLocale(),{hour:'2-digit',minute:'2-digit'});}
 function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function toast(m,d){
   var el=document.getElementById('toast');
@@ -1765,7 +2185,7 @@ function toast(m,d){
 function bootApp(user){
   viewDay=todayKey();
   var hdr=document.getElementById('hdr-date');
-  if(hdr)hdr.textContent=new Date().toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'});
+  if(hdr)hdr.textContent=new Date().toLocaleDateString(getLocale(),{weekday:'short',month:'short',day:'numeric'});
   var n=user.displayName||user.email||'';
   var ne=document.getElementById('user-name');if(ne)ne.textContent=n;
   var ee=document.getElementById('user-email');if(ee)ee.textContent=user.email||'';
@@ -2096,7 +2516,7 @@ function pickColor(v){
   var hints={1:'✅ Excellent hydration!',2:'✅ Well hydrated.',3:'✅ Normal hydration.',4:'⚠️ Drink more water soon.',5:'⚠️ Mildly dehydrated.',6:'⚠️ Dehydrated — drink now.',7:'🔴 Severely dehydrated.',8:'🔴 Seek medical advice.'};
   var cols={1:'rgba(31,111,84,.08)',2:'rgba(31,111,84,.08)',3:'rgba(31,111,84,.08)',4:'rgba(250,204,21,.08)',5:'rgba(251,146,60,.08)',6:'rgba(251,146,60,.08)',7:'rgba(248,113,113,.08)',8:'rgba(248,113,113,.08)'};
   var h=document.getElementById('uhint');
-  if(h){h.style.display='block';h.style.background=cols[v];h.style.border='1px solid '+cols[v].replace('.08','.3');h.textContent=hints[v];}
+  if(h){h.style.display='block';h.style.background=cols[v];h.style.border='1px solid '+cols[v].replace('.08','.3');h.textContent=txl(hints[v]);}
 }
 function pickMood(v){moodVal=v;document.querySelectorAll('.mbtn').forEach(function(b){b.classList.toggle('sel',b.getAttribute('onclick').indexOf("'"+v+"'")>=0);});}
 function pickActivity(v){activityVal=v;document.getElementById('sport-type').value=v;document.querySelectorAll('.abtn').forEach(function(b){b.classList.toggle('sel',b.dataset.a===v);});}
@@ -2125,7 +2545,7 @@ function renderMedChecklist(){
   document.getElementById('med-checklist').innerHTML=html||'<div style="color:var(--muted);font-size:12px;">No medications. Tap + to add.</div>';
 }
 function toggleMed(i){var el=document.getElementById('mc-'+i);el.classList.toggle('checked');el.textContent=el.classList.contains('checked')?'✓':'';}
-function addMedField(){var name=prompt('Medication name:');if(name&&name.trim()){medList.push(name.trim());localStorage.setItem('dm_meds',JSON.stringify(medList));renderMedChecklist();}}
+function addMedField(){var name=prompt(tx('Medication name:'));if(name&&name.trim()){medList.push(name.trim());localStorage.setItem('dm_meds',JSON.stringify(medList));renderMedChecklist();}}
 function removeMed(i){medList.splice(i,1);localStorage.setItem('dm_meds',JSON.stringify(medList));renderMedChecklist();}
 
 /* ── SAVE ── */
@@ -2196,13 +2616,13 @@ async function saveEntry(type){
 /* ── TODAY ── */
 var META={stool:{lbl:'Stool',col:'#e07a2f',ic:'💩'},urine:{lbl:'Urine',col:'#d4a017',ic:'💧'},meal:{lbl:'Meal',col:'#1f9d6a',ic:'🍽️'},drink:{lbl:'Drink',col:'#2f7fd6',ic:'🥤'},sport:{lbl:'Sport',col:'#6d5bd0',ic:'🏃'},feeling:{lbl:'Wellbeing',col:'#d14d7d',ic:'💬'},meds:{lbl:'Meds',col:'#2f7fd6',ic:'💊'}};
 function detail(e){
-  if(e.type==='stool')return 'Bristol Type '+e.scale+(e.scaleLabel?' — '+e.scaleLabel:'');
-  if(e.type==='urine')return 'Armstrong '+e.color+'/8'+(e.colorLabel?' — '+e.colorLabel:'');
-  if(e.type==='meal')return (e.mealType?e.mealType.charAt(0).toUpperCase()+e.mealType.slice(1)+': ':'')+esc(e.text||'')+(e.kcal?' · '+e.kcal+' kcal':'')+((e.protein||e.fat||e.carbs)?' · P'+Math.round(e.protein||0)+' F'+Math.round(e.fat||0)+' C'+Math.round(e.carbs||0)+'g':'');
-  if(e.type==='drink')return esc(e.drinkType||'')+' · '+e.ml+' ml'+(e.kcal?' · '+e.kcal+' kcal':'');
-  if(e.type==='sport')return esc(e.sportType||'')+' · '+e.min+' min'+(e.notes?' · '+esc(e.notes):'');
-  if(e.type==='feeling')return (e.mood?e.mood+' · ':'')+esc(e.text||'–')+(e.weight?' · '+t('col_weight')+' '+e.weight+(e.weightUnit||'kg'):'')+(e.sleep?' · '+t('col_sleep')+' '+e.sleep+'h':'');
-  if(e.type==='meds')return e.meds&&e.meds.length?e.meds.join(', '):'Logged';
+  if(e.type==='stool')return tx('Bristol Type')+' '+e.scale+(e.scaleLabel?' — '+txl(e.scaleLabel):'');
+  if(e.type==='urine')return 'Armstrong '+e.color+'/8'+(e.colorLabel?' — '+txl(e.colorLabel):'');
+  if(e.type==='meal')return (e.mealType?({breakfast:t('col_breakfast'),lunch:t('col_lunch'),dinner:t('col_dinner'),snack:t('col_snack')}[e.mealType]||e.mealType)+': ':'')+esc(e.text||'')+(e.kcal?' · '+e.kcal+' kcal':'')+((e.protein||e.fat||e.carbs)?' · P'+Math.round(e.protein||0)+' F'+Math.round(e.fat||0)+' C'+Math.round(e.carbs||0)+'g':'');
+  if(e.type==='drink')return esc(trDrinkLabel(e.drinkType||''))+' · '+e.ml+' ml'+(e.kcal?' · '+e.kcal+' kcal':'');
+  if(e.type==='sport')return esc(trSportLabel(e.sportType||''))+' · '+e.min+' min'+(e.notes?' · '+esc(e.notes):'');
+  if(e.type==='feeling')return (e.mood?txl(e.mood)+' · ':'')+esc(e.text||'–')+(e.weight?' · '+t('col_weight')+' '+e.weight+(e.weightUnit||'kg'):'')+(e.sleep?' · '+t('col_sleep')+' '+e.sleep+'h':'');
+  if(e.type==='meds')return e.meds&&e.meds.length?e.meds.join(', '):tx('Logged');
   return '';
 }
 
@@ -2290,9 +2710,9 @@ function renderPatternTeaser(){
     +'</div>';
     return;
   }
-  var condLabel=pattern.condition.label;
-  var outcomeLabel=pattern.outcome;
-  var text='You logged <strong>'+esc(outcomeLabel)+'</strong> on <strong>'+pattern.matchCount+' of '+pattern.n+' days</strong> when '+condLabel+'.';
+  var condLabel=tx(pattern.condition.label);
+  var outcomeLabel=txl(pattern.outcome);
+  var text=tx('You logged <strong>{0}</strong> on <strong>{1} of {2} days</strong> when {3}.',esc(outcomeLabel),pattern.matchCount,pattern.n,condLabel);
   wrap.innerHTML='<div class="card" style="margin:0 16px 12px;background:rgba(31,111,84,.05);border-color:rgba(31,111,84,.25);">'
     +'<div style="display:flex;gap:8px;align-items:flex-start;">'
       +'<div style="font-size:16px;">🔍</div>'
@@ -2304,7 +2724,7 @@ function renderPatternTeaser(){
           +'<a href="javascript:void(0)" onclick="togglePatternWhy()" style="font-size:11px;color:var(--muted);font-weight:600;text-decoration:none;">Why am I seeing this?</a>'
         +'</div>'
         +'<div id="pattern-why" style="display:none;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);line-height:1.7;">'
-          +'This is a correlation in your own logged history over the last 30 days, based on '+pattern.n+' days where '+condLabel+' was recorded. It is not a diagnosis and does not prove one causes the other. Days matched: '+pattern.matchedDays.map(function(k){return new Date(k+'T12:00').toLocaleDateString([],{month:'short',day:'numeric'});}).join(', ')+'.'
+          +tx('This is a correlation in your own logged history over the last 30 days, based on {0} days where {1} was recorded. It is not a diagnosis and does not prove one causes the other. Days matched: {2}.',pattern.n,condLabel,pattern.matchedDays.map(function(k){return new Date(k+'T12:00').toLocaleDateString(getLocale(),{month:'short',day:'numeric'});}).join(', '))
         +'</div>'
       +'</div>'
     +'</div>'
@@ -2343,7 +2763,7 @@ function answerQuestion(qKey){
     if(lowSleep.length<5){showTrendInsight('🔍 Not enough sleep data logged yet to compare against your gut health.','sleep');return;}
     var lowRate=Math.round(lowSleepLoose.length/lowSleep.length*100);
     var otherRate=otherSleep.length?Math.round(otherLoose.length/otherSleep.length*100):0;
-    showTrendInsight('On days with under 6.5h sleep, loose stool (Bristol Type 6–7) was logged <strong>'+lowRate+'% of the time</strong> ('+lowSleepLoose.length+' of '+lowSleep.length+' days), vs <strong>'+otherRate+'%</strong> on days with more sleep. This is a pattern in your own data, not a diagnosis.','sleep');
+    showTrendInsight(tx('On days with under 6.5h sleep, loose stool (Bristol Type 6–7) was logged <strong>{0}% of the time</strong> ({1} of {2} days), vs <strong>{3}%</strong> on days with more sleep. This is a pattern in your own data, not a diagnosis.',lowRate,lowSleepLoose.length,lowSleep.length,otherRate),'sleep');
     return;
   }
   if(qKey==='before-symptoms'){
@@ -2359,8 +2779,8 @@ function answerQuestion(qKey){
     keys.forEach(function(k){if(days[k].sleep!=null)baselineSleep.push(days[k].sleep);});
     var avg=function(a){return a.length?(a.reduce(function(s,v){return s+v;},0)/a.length):null;};
     var priorAvg=avg(priorSleep),baseAvg=avg(baselineSleep);
-    if(priorAvg==null||baseAvg==null||priorSleep.length<3){showTrendInsight('🔍 Logged <strong>'+esc(symptom)+'</strong> on '+Object.keys(days).filter(function(k){return days[k].symptoms[symptom];}).length+' days — not quite enough surrounding data yet to see what typically comes before it.',null);return;}
-    showTrendInsight('The night before you logged <strong>'+esc(symptom)+'</strong>, average sleep was <strong>'+priorAvg.toFixed(1)+'h</strong>, vs your overall average of <strong>'+baseAvg.toFixed(1)+'h</strong>. Worth watching, not a proven cause.','sleep');
+    if(priorAvg==null||baseAvg==null||priorSleep.length<3){showTrendInsight('🔍 '+tx('Logged <strong>{0}</strong> on {1} days — not quite enough surrounding data yet to see what typically comes before it.',esc(txl(symptom)),Object.keys(days).filter(function(k){return days[k].symptoms[symptom];}).length),null);return;}
+    showTrendInsight(tx('The night before you logged <strong>{0}</strong>, average sleep was <strong>{1}h</strong>, vs your overall average of <strong>{2}h</strong>. Worth watching, not a proven cause.',esc(txl(symptom)),priorAvg.toFixed(1),baseAvg.toFixed(1)),'sleep');
     return;
   }
   if(qKey==='best-worst'){
@@ -2370,8 +2790,8 @@ function answerQuestion(qKey){
     if(scored.length<3){showTrendInsight('🔍 Log your mood a few more days to see your best and worst days.','mood');return;}
     scored.sort(function(a,b){return b.score-a.score;});
     var best=scored[0],worst=scored[scored.length-1];
-    var fmt=function(k){return new Date(k+'T12:00').toLocaleDateString([],{month:'short',day:'numeric'});};
-    showTrendInsight('Your best-feeling day recently was <strong>'+fmt(best.k)+'</strong>, and your toughest was <strong>'+fmt(worst.k)+'</strong>. Check Mood and Sleep trends to see what else was different those days.','mood');
+    var fmt=function(k){return new Date(k+'T12:00').toLocaleDateString(getLocale(),{month:'short',day:'numeric'});};
+    showTrendInsight(tx('Your best-feeling day recently was <strong>{0}</strong>, and your toughest was <strong>{1}</strong>. Check Mood and Sleep trends to see what else was different those days.',fmt(best.k),fmt(worst.k)),'mood');
     return;
   }
   if(qKey==='what-changed'){
@@ -2382,10 +2802,10 @@ function answerQuestion(qKey){
     var s1=avgOf(firstHalf,'sleep'),s2=avgOf(secondHalf,'sleep');
     var w1=avgOf(firstHalf,'water'),w2=avgOf(secondHalf,'water');
     var parts=[];
-    if(s1!=null&&s2!=null)parts.push('sleep went from <strong>'+s1.toFixed(1)+'h</strong> to <strong>'+s2.toFixed(1)+'h</strong>');
-    if(w1!=null&&w2!=null)parts.push('water intake went from <strong>'+Math.round(w1)+'ml</strong> to <strong>'+Math.round(w2)+'ml</strong>');
+    if(s1!=null&&s2!=null)parts.push(tx('sleep went from <strong>{0}h</strong> to <strong>{1}h</strong>',s1.toFixed(1),s2.toFixed(1)));
+    if(w1!=null&&w2!=null)parts.push(tx('water intake went from <strong>{0}ml</strong> to <strong>{1}ml</strong>',Math.round(w1),Math.round(w2)));
     if(!parts.length){showTrendInsight('🔍 Not enough data yet to compare the first vs second half of this period.',null);return;}
-    showTrendInsight('Comparing the first vs second half of the last 30 days: '+parts.join(', ')+'.','sleep');
+    showTrendInsight(tx('Comparing the first vs second half of the last 30 days: {0}.',parts.join(', ')),'sleep');
     return;
   }
   if(qKey==='foods-symptom-days'){
@@ -2400,14 +2820,14 @@ function answerQuestion(qKey){
       }
     });
     var top=Object.keys(mealTexts).sort(function(a,b){return mealTexts[b]-mealTexts[a];}).slice(0,5);
-    if(!top.length){showTrendInsight('🔍 No meals logged yet on the days you noted <strong>'+esc(symptom2)+'</strong>.',null);return;}
-    showTrendInsight('On days you logged <strong>'+esc(symptom2)+'</strong>, these meals appeared most often: '+top.map(function(m){return esc(m)+' ('+mealTexts[m]+'x)';}).join(', ')+'. This just shows what co-occurred — not what caused it.',null);
+    if(!top.length){showTrendInsight('🔍 '+tx('No meals logged yet on the days you noted <strong>{0}</strong>.',esc(txl(symptom2))),null);return;}
+    showTrendInsight(tx('On days you logged <strong>{0}</strong>, these meals appeared most often: {1}. This just shows what co-occurred — not what caused it.',esc(txl(symptom2)),top.map(function(m){return esc(m)+' ('+mealTexts[m]+'x)';}).join(', ')),null);
     return;
   }
   if(qKey==='attention'){
     var pattern=findTopPattern(30);
     if(!pattern){showTrendInsight('🔍 No strong pattern stands out yet — keep logging consistently and check back.',null);return;}
-    showTrendInsight('You logged <strong>'+esc(pattern.outcome)+'</strong> on <strong>'+pattern.matchCount+' of '+pattern.n+' days</strong> when '+pattern.condition.label+'. That\'s the clearest thing worth watching in your last 30 days.',pattern.condition.name==='lowSleep'?'sleep':'water');
+    showTrendInsight(tx('You logged <strong>{0}</strong> on <strong>{1} of {2} days</strong> when {3}.',esc(txl(pattern.outcome)),pattern.matchCount,pattern.n,tx(pattern.condition.label))+' '+tx('That\'s the clearest thing worth watching in your last 30 days.'),pattern.condition.name==='lowSleep'?'sleep':'water');
     return;
   }
 }
@@ -2418,7 +2838,7 @@ function renderToday(){
   // Streak
   var streak=calcStreak();
   var sd=document.getElementById('streak-display');
-  if(sd)sd.innerHTML=streak>=1?'<div style="background:rgba(251,146,60,.1);border:1px solid rgba(251,146,60,.25);border-radius:50px;padding:4px 12px;font-size:11px;font-weight:600;color:var(--a4);">'+(streak>=30?'🏆':streak>=7?'🔥':streak>=3?'⚡':'📅')+' '+streak+' day streak</div>':'';
+  if(sd)sd.innerHTML=streak>=1?'<div style="background:rgba(251,146,60,.1);border:1px solid rgba(251,146,60,.25);border-radius:50px;padding:4px 12px;font-size:11px;font-weight:600;color:var(--a4);">'+(streak>=30?'🏆':streak>=7?'🔥':streak>=3?'⚡':'📅')+' '+tx('{0} day streak',streak)+'</div>':'';
   // Post streak milestones to community feed
   if(streak>0&&window.currentUser&&window.sb){
     var MILESTONES=[3,7,14,21,30,50,100];
@@ -2462,7 +2882,7 @@ function renderToday(){
       var scales=stoolEntries.map(function(e){return e.scale||0;}).filter(Boolean);
       if(scales.length){
         var mn=Math.min.apply(null,scales),mx=Math.max.apply(null,scales);
-        sr.textContent=mn===mx?'Type '+mn:'Type '+mn+'–'+mx;
+        sr.textContent=t('type_word')+' '+(mn===mx?mn:mn+'–'+mx);
       } else {sr.textContent='';}
     } else {sr.textContent='';}
   }
@@ -2471,9 +2891,9 @@ function renderToday(){
 
   // Alerts
   var alerts=[];
-  if(viewDay===todayKey()&&water<1000&&water>0)alerts.push({t:'💧 Low hydration',b:'Only '+water+'ml. Target: 2000ml'});
+  if(viewDay===todayKey()&&water<1000&&water>0)alerts.push({t:'💧 '+tx('Low hydration'),b:tx('Only {0} ml. Target: 2000 ml',water)});
   if(day.some(function(e){return e.type==='stool'&&e.scale>=6;}))alerts.push({t:'⚠️ Loose stool',b:'Bristol Type 6-7 detected.'});
-  if(day.some(function(e){return e.type==='urine'&&e.color>=4;}))alerts.push({t:'🌡️ Dark urine',b:'Armstrong '+day.find(function(e){return e.type==='urine'&&e.color>=4;}||{}).color+'/8 — drink water.'});
+  if(day.some(function(e){return e.type==='urine'&&e.color>=4;}))alerts.push({t:'🌡️ Dark urine',b:tx('Armstrong {0}/8 — drink water.',(day.find(function(e){return e.type==='urine'&&e.color>=4;})||{}).color)});
   var aw=document.getElementById('alerts-wrap');
   var acard=document.getElementById('alerts-card'),alab=document.getElementById('today-alerts-slabel');
   if(acard)acard.style.display=alerts.length?'':'none';
@@ -2523,7 +2943,7 @@ function renderMacroChart(protein,fat,carbs,kcal){
   if(macroChartInstance)macroChartInstance.destroy();
   macroChartInstance=new Chart(ctx.getContext('2d'),{
     type:'doughnut',
-    data:{labels:['Protein','Fat','Carbs'],datasets:[{data:[protein,fat,carbs],backgroundColor:['#1f9d6a','#d4a017','#2f7fd6'],borderWidth:0}]},
+    data:{labels:[tx('Protein'),tx('Fat'),tx('Carbs')],datasets:[{data:[protein,fat,carbs],backgroundColor:['#1f9d6a','#d4a017','#2f7fd6'],borderWidth:0}]},
     options:{responsive:true,maintainAspectRatio:false,cutout:'72%',
       plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return c.label+': '+Math.round(c.raw)+'g';}}}}
     }
@@ -2533,9 +2953,9 @@ function renderMacroChart(protein,fat,carbs,kcal){
   var legend=document.getElementById('macro-legend');
   if(legend){
     legend.innerHTML=[
-      {lbl:'Protein',v:protein,pct:pctP,col:'#1f9d6a'},
-      {lbl:'Fat',v:fat,pct:pctF,col:'#d4a017'},
-      {lbl:'Carbs',v:carbs,pct:pctC,col:'#2f7fd6'}
+      {lbl:tx('Protein'),v:protein,pct:pctP,col:'#1f9d6a'},
+      {lbl:tx('Fat'),v:fat,pct:pctF,col:'#d4a017'},
+      {lbl:tx('Carbs'),v:carbs,pct:pctC,col:'#2f7fd6'}
     ].map(function(m){
       return '<div style="display:flex;align-items:center;gap:6px;">'
         +'<div style="width:8px;height:8px;border-radius:50%;background:'+m.col+';flex-shrink:0;"></div>'
@@ -2565,9 +2985,9 @@ function renderCharts(type){
   var days=[],labels=[];
   if(trendFrom&&trendTo){
     var cur=new Date(trendFrom+'T12:00'),end=new Date(trendTo+'T12:00');
-    while(cur<=end){var k=cur.getFullYear()+'-'+p(cur.getMonth()+1)+'-'+p(cur.getDate());days.push(k);labels.push(new Date(k+'T12:00').toLocaleDateString([],{month:'short',day:'numeric'}));cur.setDate(cur.getDate()+1);}
+    while(cur<=end){var k=cur.getFullYear()+'-'+p(cur.getMonth()+1)+'-'+p(cur.getDate());days.push(k);labels.push(new Date(k+'T12:00').toLocaleDateString(getLocale(),{month:'short',day:'numeric'}));cur.setDate(cur.getDate()+1);}
   } else {
-    for(var i=trendDays-1;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);var k2=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());days.push(k2);labels.push(new Date(k2+'T12:00').toLocaleDateString([],{month:'short',day:'numeric'}));}
+    for(var i=trendDays-1;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);var k2=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());days.push(k2);labels.push(new Date(k2+'T12:00').toLocaleDateString(getLocale(),{month:'short',day:'numeric'}));}
   }
   var data=days.map(function(day){
     var de=allEntries.filter(function(e){return e.dt&&e.dt.startsWith(day);});
@@ -2600,15 +3020,15 @@ function renderCharts(type){
     chartInstance=new Chart(ctx.getContext('2d'),{
       type:'bar',
       data:{labels:labels,datasets:[
-        {type:'bar',label:'# Stools',data:countData,backgroundColor:'rgba(251,146,60,0.5)',borderColor:ORANGE,borderWidth:1.5,yAxisID:'y'},
-        {type:'line',label:'Avg Bristol Type',data:avgData,borderColor:PURPLE,backgroundColor:'rgba(167,139,250,0.1)',tension:.35,fill:false,pointRadius:4,spanGaps:true,yAxisID:'y2'}
+        {type:'bar',label:tx('# Stools'),data:countData,backgroundColor:'rgba(251,146,60,0.5)',borderColor:ORANGE,borderWidth:1.5,yAxisID:'y'},
+        {type:'line',label:tx('Avg Bristol Type'),data:avgData,borderColor:PURPLE,backgroundColor:'rgba(167,139,250,0.1)',tension:.35,fill:false,pointRadius:4,spanGaps:true,yAxisID:'y2'}
       ]},
       options:{responsive:true,maintainAspectRatio:false,
         plugins:{legend:{display:true,labels:{color:cssv('--muted'),font:{size:10},boxWidth:12}}},
         scales:{
           x:{ticks:{color:cssv('--muted'),font:{size:9},maxRotation:0,maxTicksLimit:7},grid:{color:cssv('--border')}},
-          y:{position:'left',title:{display:true,text:'Count',color:cssv('--muted'),font:{size:9}},ticks:{color:ORANGE,font:{size:9},stepSize:1},grid:{color:cssv('--border')},min:0},
-          y2:{position:'right',title:{display:true,text:'Bristol Type',color:cssv('--muted'),font:{size:9}},ticks:{color:PURPLE,font:{size:9}},grid:{drawOnChartArea:false},min:1,max:7}
+          y:{position:'left',title:{display:true,text:tx('Count'),color:cssv('--muted'),font:{size:9}},ticks:{color:ORANGE,font:{size:9},stepSize:1},grid:{color:cssv('--border')},min:0},
+          y2:{position:'right',title:{display:true,text:tx('Bristol Type'),color:cssv('--muted'),font:{size:9}},ticks:{color:PURPLE,font:{size:9}},grid:{drawOnChartArea:false},min:1,max:7}
         }
       }
     });
@@ -2652,16 +3072,16 @@ function renderCharts(type){
       chartInstance=new Chart(ctx.getContext('2d'),{
         type:'bar',
         data:{labels:labels,datasets:[
-          {label:'Protein',data:pctP,backgroundColor:'#1f9d6a',stack:'m'},
-          {label:'Fat',data:pctF,backgroundColor:'#d4a017',stack:'m'},
-          {label:'Carbs',data:pctC,backgroundColor:'#2f7fd6',stack:'m'}
+          {label:tx('Protein'),data:pctP,backgroundColor:'#1f9d6a',stack:'m'},
+          {label:tx('Fat'),data:pctF,backgroundColor:'#d4a017',stack:'m'},
+          {label:tx('Carbs'),data:pctC,backgroundColor:'#2f7fd6',stack:'m'}
         ]},
         options:{responsive:true,maintainAspectRatio:false,
           plugins:{legend:{display:true,labels:{color:cssv('--muted'),font:{size:10},boxWidth:12}},
             tooltip:{callbacks:{label:function(c){return c.dataset.label+': '+c.raw+'%';}}}},
           scales:{
             x:{stacked:true,ticks:{color:cssv('--muted'),font:{size:9},maxRotation:0,maxTicksLimit:7},grid:{color:cssv('--border')}},
-            y:{stacked:true,title:{display:true,text:'% of daily macros',color:cssv('--muted'),font:{size:9}},ticks:{color:cssv('--muted'),font:{size:9},callback:function(v){return v+'%';}},grid:{color:cssv('--border')},min:0,max:100}
+            y:{stacked:true,title:{display:true,text:tx('% of daily macros'),color:cssv('--muted'),font:{size:9}},ticks:{color:cssv('--muted'),font:{size:9},callback:function(v){return v+'%';}},grid:{color:cssv('--border')},min:0,max:100}
           }
         }
       });
@@ -2682,7 +3102,7 @@ function renderCharts(type){
       var trendP=trendFor(pctP),trendF=trendFor(pctF),trendC=trendFor(pctC);
       function trendLabel(diff){
         if(diff===null)return '';
-        if(Math.abs(diff)<3)return ' · steady';
+        if(Math.abs(diff)<3)return ' · '+tx('steady');
         return diff>0?' · ↑'+diff+'pt':' · ↓'+Math.abs(diff)+'pt';
       }
       var validPctP=pctP.filter(function(v){return v!==null;});
@@ -2695,9 +3115,9 @@ function renderCharts(type){
           var avgPctF=Math.round(validPctF.reduce(function(a,b){return a+b;},0)/validPctF.length);
           var avgPctC=Math.round(validPctC.reduce(function(a,b){return a+b;},0)/validPctC.length);
           csPct.innerHTML='<div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;padding:8px 0;">'
-            +'<div style="text-align:center"><div style="font-family:var(--fd);font-size:22px;color:#1f9d6a">'+avgPctP+'%</div><div style="font-size:10px;color:var(--muted)">Protein'+trendLabel(trendP)+'</div></div>'
-            +'<div style="text-align:center"><div style="font-family:var(--fd);font-size:22px;color:#d4a017">'+avgPctF+'%</div><div style="font-size:10px;color:var(--muted)">Fat'+trendLabel(trendF)+'</div></div>'
-            +'<div style="text-align:center"><div style="font-family:var(--fd);font-size:22px;color:#2f7fd6">'+avgPctC+'%</div><div style="font-size:10px;color:var(--muted)">Carbs'+trendLabel(trendC)+'</div></div>'
+            +'<div style="text-align:center"><div style="font-family:var(--fd);font-size:22px;color:#1f9d6a">'+avgPctP+'%</div><div style="font-size:10px;color:var(--muted)">'+tx('Protein')+trendLabel(trendP)+'</div></div>'
+            +'<div style="text-align:center"><div style="font-family:var(--fd);font-size:22px;color:#d4a017">'+avgPctF+'%</div><div style="font-size:10px;color:var(--muted)">'+tx('Fat')+trendLabel(trendF)+'</div></div>'
+            +'<div style="text-align:center"><div style="font-family:var(--fd);font-size:22px;color:#2f7fd6">'+avgPctC+'%</div><div style="font-size:10px;color:var(--muted)">'+tx('Carbs')+trendLabel(trendC)+'</div></div>'
             +'</div>'
             +'<div style="font-size:11px;color:var(--muted);text-align:center;padding-bottom:8px;">Comparing the first half vs. second half of this period · ↑/↓ = shift of 3+ percentage points</div>';
         } else {
@@ -2710,15 +3130,15 @@ function renderCharts(type){
     chartInstance=new Chart(ctx.getContext('2d'),{
       type:'bar',
       data:{labels:labels,datasets:[
-        {label:'Protein',data:proteinData,backgroundColor:'#1f9d6a',stack:'m'},
-        {label:'Fat',data:fatData,backgroundColor:'#d4a017',stack:'m'},
-        {label:'Carbs',data:carbsData,backgroundColor:'#2f7fd6',stack:'m'}
+        {label:tx('Protein'),data:proteinData,backgroundColor:'#1f9d6a',stack:'m'},
+        {label:tx('Fat'),data:fatData,backgroundColor:'#d4a017',stack:'m'},
+        {label:tx('Carbs'),data:carbsData,backgroundColor:'#2f7fd6',stack:'m'}
       ]},
       options:{responsive:true,maintainAspectRatio:false,
         plugins:{legend:{display:true,labels:{color:cssv('--muted'),font:{size:10},boxWidth:12}}},
         scales:{
           x:{stacked:true,ticks:{color:cssv('--muted'),font:{size:9},maxRotation:0,maxTicksLimit:7},grid:{color:cssv('--border')}},
-          y:{stacked:true,title:{display:true,text:'grams',color:cssv('--muted'),font:{size:9}},ticks:{color:cssv('--muted'),font:{size:9}},grid:{color:cssv('--border')},min:0}
+          y:{stacked:true,title:{display:true,text:tx('grams'),color:cssv('--muted'),font:{size:9}},ticks:{color:cssv('--muted'),font:{size:9}},grid:{color:cssv('--border')},min:0}
         }
       }
     });
@@ -2734,9 +3154,9 @@ function renderCharts(type){
         var avgTot=avgP+avgF+avgC;
         var apP=avgTot?Math.round(avgP/avgTot*100):0,apF=avgTot?Math.round(avgF/avgTot*100):0,apC=avgTot?100-apP-apF:0;
         cs3.innerHTML='<div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;padding:8px 0;">'
-          +'<div style="text-align:center"><div style="font-family:var(--fd);font-size:22px;color:#1f9d6a">'+avgP+'g</div><div style="font-size:10px;color:var(--muted)">Avg Protein · '+apP+'%</div></div>'
-          +'<div style="text-align:center"><div style="font-family:var(--fd);font-size:22px;color:#d4a017">'+avgF+'g</div><div style="font-size:10px;color:var(--muted)">Avg Fat · '+apF+'%</div></div>'
-          +'<div style="text-align:center"><div style="font-family:var(--fd);font-size:22px;color:#2f7fd6">'+avgC+'g</div><div style="font-size:10px;color:var(--muted)">Avg Carbs · '+apC+'%</div></div>'
+          +'<div style="text-align:center"><div style="font-family:var(--fd);font-size:22px;color:#1f9d6a">'+avgP+'g</div><div style="font-size:10px;color:var(--muted)">'+tx('Avg Protein')+' · '+apP+'%</div></div>'
+          +'<div style="text-align:center"><div style="font-family:var(--fd);font-size:22px;color:#d4a017">'+avgF+'g</div><div style="font-size:10px;color:var(--muted)">'+tx('Avg Fat')+' · '+apF+'%</div></div>'
+          +'<div style="text-align:center"><div style="font-family:var(--fd);font-size:22px;color:#2f7fd6">'+avgC+'g</div><div style="font-size:10px;color:var(--muted)">'+tx('Avg Carbs')+' · '+apC+'%</div></div>'
           +'</div>';
       } else {
         cs3.innerHTML='<div style="color:var(--muted);font-size:12px;text-align:center;padding:12px 0">No macro data yet.</div>';
@@ -2875,8 +3295,8 @@ function getCols(){
 }
 /* ── Chronological report: one column per day, entries listed with time + emoji (like the Today tab) ── */
 function chronoDetail(e){
-  if(e.type==='stool')return 'Bristol '+t('type_word')+' '+e.scale+(e.scaleLabel?' — '+e.scaleLabel:'');
-  if(e.type==='urine')return 'Armstrong '+e.color+'/8'+(e.colorLabel?' — '+e.colorLabel:'');
+  if(e.type==='stool')return 'Bristol '+t('type_word')+' '+e.scale+(e.scaleLabel?' — '+txl(e.scaleLabel):'');
+  if(e.type==='urine')return 'Armstrong '+e.color+'/8'+(e.colorLabel?' — '+txl(e.colorLabel):'');
   if(e.type==='meal'){
     var mtKey={breakfast:'col_breakfast',lunch:'col_lunch',dinner:'col_dinner',snack:'col_snack'}[e.mealType];
     var mt=mtKey?t(mtKey):'';
@@ -3196,7 +3616,7 @@ async function genAIReport(from,to){
     window._aiText=text;
     renderAIReportWhy(from,to,loggedDayCount);
     toast('🤖 Analysis complete!');
-  }catch(err){document.getElementById('ai-report-content').innerHTML='<div style="color:var(--danger);text-align:center;padding:16px">⚠️ Error: '+err.message+'</div>';}
+  }catch(err){document.getElementById('ai-report-content').innerHTML='<div style="color:var(--danger);text-align:center;padding:16px">⚠️ '+tx('Error:')+' '+esc(err.message)+'</div>';}
 }
 function renderAIReportWhy(from,to,loggedDayCount){
   var container=document.getElementById('ai-report-output');
@@ -3207,7 +3627,7 @@ function renderAIReportWhy(from,to,loggedDayCount){
   var html='<div id="ai-report-why" style="margin-top:8px;">'
     +'<a href="javascript:void(0)" onclick="toggleAIReportWhy()" style="font-size:11px;color:var(--muted);font-weight:600;text-decoration:none;">Why am I seeing this? →</a>'
     +'<div id="ai-report-why-body" style="display:none;margin-top:8px;padding:10px 12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);font-size:11px;color:var(--muted);line-height:1.7;">'
-      +'This report was generated from your own logged entries between <strong>'+fromStr+'</strong> and <strong>'+toStr+'</strong> — '+loggedDayCount+' day(s) with at least one entry. It reflects only what you logged; days with no entries contribute nothing. It is not a diagnosis and does not prove that one behavior causes another.'
+      +tx('This report was generated from your own logged entries between <strong>{0}</strong> and <strong>{1}</strong> — {2} day(s) with at least one entry.',fromStr,toStr,loggedDayCount)+' '+tx('It reflects only what you logged; days with no entries contribute nothing. It is not a diagnosis and does not prove that one behavior causes another.')
     +'</div>'
   +'</div>';
   container.insertAdjacentHTML('beforeend',html);
@@ -3228,7 +3648,7 @@ function buildRawLogText(){
   if(hp.intolerances&&hp.intolerances.length)lines.push('Known intolerances: '+hp.intolerances.join(', '));
   lines.push('');
   sorted.forEach(function(e){
-    var ts=e.dt?new Date(e.dt).toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'(no date)';
+    var ts=e.dt?new Date(e.dt).toLocaleString(getLocale(),{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'(no date)';
     lines.push(ts+' — '+(META[e.type]?META[e.type].lbl:e.type)+': '+detail(e));
   });
   return lines.join('\n');
@@ -3263,7 +3683,7 @@ async function sendChatMessage(){
     thinkingEl.textContent=text;
     chatHistory.push({role:'assistant',content:text});
   }catch(err){
-    if(!err.limitReached)thinkingEl.textContent='⚠️ Error: '+err.message;
+    if(!err.limitReached)thinkingEl.textContent='⚠️ '+tx('Error:')+' '+err.message;
     else thinkingEl.remove();
     chatHistory.pop();
   }
@@ -3352,7 +3772,7 @@ function requestNotifications(){
 function showNotification(){
   if(typeof Notification==='undefined'||Notification.permission!=='granted')return;
   var streak=calcStreak();
-  var msg=streak>=3?'🔥 '+streak+' day streak! Keep it up — log today.':NOTIF_MSGS[Math.floor(Math.random()*NOTIF_MSGS.length)];
+  var msg=streak>=3?'🔥 '+tx('{0} day streak! Keep it up — log today.',streak):txl(NOTIF_MSGS[Math.floor(Math.random()*NOTIF_MSGS.length)]);
   try{new Notification('Sanolyze',{body:msg,tag:'daily-me'});}catch(e){}
 }
 function scheduleNotification(){
@@ -3462,7 +3882,7 @@ function editEntry(id){
   var html='<div id="edit-modal-overlay" style="position:fixed;inset:0;z-index:300;background:rgba(15,22,19,.45);backdrop-filter:blur(8px);display:flex;align-items:flex-end;justify-content:center;">'
     +'<div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r) var(--r) 0 0;width:100%;max-width:480px;padding:20px;max-height:80vh;overflow-y:auto;" onclick="event.stopPropagation()">'
     +'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">'
-    +'<div style="font-weight:700;font-size:15px;">Edit '+(META[entry.type]&&META[entry.type].lbl||entry.type)+'</div>'
+    +'<div style="font-weight:700;font-size:15px;">'+tx('Edit {0}',txl(META[entry.type]&&META[entry.type].lbl||entry.type))+'</div>'
     +'<button onclick="document.getElementById(\'edit-modal-overlay\').remove()" style="background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer;line-height:1;">×</button></div>'
     +'<label style="margin-top:0">Time</label><input type="datetime-local" id="edit-dt" value="'+entry.dt+'" style="margin-bottom:10px;"/>';
   if(entry.type==='stool'){
@@ -3482,7 +3902,7 @@ function editEntry(id){
       +'</div>';
   } else if(entry.type==='drink'){
     html+='<label>Type</label><select id="edit-drinktype">'
-      +['Water','Juice','Coffee','Tea','Beer','Wine','Soda','Milk','Other'].map(function(v){return '<option'+(entry.drinkType===v?' selected':'')+'>'+v+'</option>';}).join('')+'</select>'
+      +['Water','Juice','Coffee','Tea','Beer','Wine','Soda','Milk','Other'].map(function(v){return '<option value="'+v+'"'+(entry.drinkType===v?' selected':'')+'>'+trDrinkLabel(v)+'</option>';}).join('')+'</select>'
       +'<label>Amount (ml)</label><input type="number" id="edit-ml" value="'+(entry.ml||'')+'"/>';
   } else if(entry.type==='sport'){
     html+='<label>Activity</label><input type="text" id="edit-sporttype" value="'+(entry.sportType||'')+'"/>'
@@ -3550,7 +3970,7 @@ function showUpgradeModal(info){
     +'<div style="font-size:34px;margin-bottom:8px;">✨</div>'
     +'<div style="font-size:16px;font-weight:700;margin-bottom:8px;">Free AI limit reached</div>'
     +'<div style="font-size:13px;color:var(--muted);line-height:1.5;margin-bottom:4px;">'+esc(msg)+'</div>'
-    +(limit?'<div style="font-size:11px;color:var(--muted);margin-bottom:16px;">'+used+' / '+limit+' free messages used</div>':'<div style="margin-bottom:16px;"></div>')
+    +(limit?'<div style="font-size:11px;color:var(--muted);margin-bottom:16px;">'+tx('{0} / {1} free messages used',used,limit)+'</div>':'<div style="margin-bottom:16px;"></div>')
     +'<button onclick="document.getElementById(\'upgrade-modal-overlay\').remove()" style="width:100%;padding:11px;background:var(--a1);color:var(--on-a1);border:none;border-radius:var(--rs);font-family:var(--fb);font-size:13px;font-weight:700;cursor:pointer;margin-bottom:8px;">Got it</button>'
     +'<button onclick="document.getElementById(\'upgrade-modal-overlay\').remove()" style="width:100%;padding:9px;background:none;border:none;color:var(--muted);font-family:var(--fb);font-size:12px;cursor:pointer;">Maybe later</button>'
     +'</div></div>';
@@ -3609,7 +4029,7 @@ var MEAL_JSON_SYSTEM='You are a nutritionist and calorie estimator. Respond ONLY
 var MEAL_TOTALS_SYSTEM='You are a nutritionist. Respond ONLY with minified JSON, nothing else: {"totalKcal":450,"totalProtein":20,"totalFat":15,"totalCarbs":55} — integer estimates for the whole meal (macros in grams).';
 // Full breakdown first; if the answer is unreadable/cut off, fall back to a tiny totals-only request.
 function estimateMealJSON(userContent,extraSystem){
-  var sys=MEAL_JSON_SYSTEM+(extraSystem||'');
+  var sys=MEAL_JSON_SYSTEM+(extraSystem||'')+(getLang()==='en'?'':' Write "name", "portion" and "mealDescription" in '+LANG_NAME[getLang()]+'.');
   return aiCall({model:AI_MODEL,max_tokens:1500,system:sys,messages:[{role:'user',content:userContent}]})
     .then(parseAIJson)
     .catch(function(err){
@@ -3698,7 +4118,7 @@ function estimateDrinkKcal(){
     drinkOtherKcalPer100=parsed.kcalPer100ml;
     drinkOtherKcalForText=desc;
     updateDrinkKcalPreview();
-    toast('🤖 Estimated '+parsed.kcalPer100ml+' kcal/100ml');
+    toast('🤖 '+tx('Estimated {0} kcal/100ml',parsed.kcalPer100ml));
   })
   .catch(function(err){
     document.getElementById('dbl').textContent='AI Estimate Calories';
@@ -3736,7 +4156,7 @@ function estimateFromText(){
     if(parsed.totalProtein!=null)document.getElementById('meal-protein').value=Math.round(parsed.totalProtein);
     if(parsed.totalFat!=null)document.getElementById('meal-fat').value=Math.round(parsed.totalFat);
     if(parsed.totalCarbs!=null)document.getElementById('meal-carbs').value=Math.round(parsed.totalCarbs);
-    if(parsed.totalKcal){document.getElementById('meal-kcal').value=parsed.totalKcal;toast('🤖 ~'+parsed.totalKcal+' kcal estimated!');}
+    if(parsed.totalKcal){document.getElementById('meal-kcal').value=parsed.totalKcal;toast('🤖 '+tx('~{0} kcal estimated!',parsed.totalKcal));}
   })
   .catch(function(err){
     document.getElementById('ebl').textContent='AI Estimate Calories';
@@ -3772,7 +4192,7 @@ async function backfillMacros(){
   var done=0,failed=0;
   for(var i=0;i<targets.length;i++){
     var e=targets[i];
-    if(lbl)lbl.textContent='Backfilling '+(i+1)+'/'+targets.length+'…';
+    if(lbl)lbl.textContent=tx('Backfilling {0}/{1}…',i+1,targets.length);
     if(status)status.textContent=(i+1)+'/'+targets.length;
     try{
       var data=await aiCall({
@@ -3796,9 +4216,9 @@ async function backfillMacros(){
   }
   if(btn){btn.disabled=false;btn.style.opacity='1';}
   if(lbl)lbl.textContent='Backfill Past Meals';
-  if(status)status.textContent=done+' updated'+(failed?', '+failed+' failed':'');
+  if(status)status.textContent=tx('{0} updated',done)+(failed?', '+tx('{0} failed',failed):'');
   renderToday();
-  toast('✅ Backfilled '+done+' meal'+(done===1?'':'s')+(failed?' · '+failed+' failed':''));
+  toast('✅ '+tx(done===1?'Backfilled {0} meal':'Backfilled {0} meals',done)+(failed?' · '+tx('{0} failed',failed):''));
 }
 
 /* ── SYMPTOMS ── */
@@ -3814,12 +4234,12 @@ function toggleSymptom(s){
   var idx=selectedSymptoms.indexOf(s);
   if(idx>=0)selectedSymptoms.splice(idx,1);else selectedSymptoms.push(s);
   var lbl=document.getElementById('symptom-btn-label');
-  if(lbl)lbl.textContent=selectedSymptoms.length?selectedSymptoms.length+' selected':'Select symptoms…';
+  if(lbl)lbl.textContent=selectedSymptoms.length?tx('{0} selected',selectedSymptoms.length):tx('Select symptoms…');
   var sel=document.getElementById('symptom-selected');
-  if(sel)sel.innerHTML=selectedSymptoms.map(function(sym){return '<span style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;background:rgba(167,139,250,.15);border:1px solid rgba(167,139,250,.3);border-radius:50px;font-size:11px;color:var(--a5);">'+sym+' <button onclick="toggleSymptom(\''+sym+'\')" style="background:none;border:none;color:var(--danger);cursor:pointer;font-size:12px;padding:0;line-height:1;">×</button></span>';}).join('');
+  if(sel)sel.innerHTML=selectedSymptoms.map(function(sym){return '<span style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;background:rgba(167,139,250,.15);border:1px solid rgba(167,139,250,.3);border-radius:50px;font-size:11px;color:var(--a5);">'+esc(txl(sym))+' <button onclick="toggleSymptom(\''+sym+'\')" style="background:none;border:none;color:var(--danger);cursor:pointer;font-size:12px;padding:0;line-height:1;">×</button></span>';}).join('');
   // Highlight selected items in dropdown
   document.querySelectorAll('.sym-item').forEach(function(el){
-    el.style.background=selectedSymptoms.includes(el.textContent.trim().replace(/^[^ ]+ /,''))?'rgba(167,139,250,.1)':'';
+    var sm=(el.getAttribute('onclick')||'').match(/toggleSymptom\('(.+)'\)/);el.style.background=(sm&&selectedSymptoms.includes(sm[1]))?'rgba(167,139,250,.1)':'';
   });
 }
 
@@ -3832,7 +4252,7 @@ function updateTsDisplay(){
   var dt=getGlobalDt();var d=new Date(dt),now=new Date();
   var isNow=Math.abs(d-now)<90000,isToday=dt.substring(0,10)===todayKey();
   var disp=document.getElementById('ts-display'),sub=document.getElementById('ts-sub'),btn=document.getElementById('ts-edit-btn');
-  if(disp)disp.textContent=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+' · '+d.toLocaleDateString([],{weekday:'short',month:'short',day:'numeric'});
+  if(disp)disp.textContent=d.toLocaleTimeString(getLocale(),{hour:'2-digit',minute:'2-digit'})+' · '+d.toLocaleDateString(getLocale(),{weekday:'short',month:'short',day:'numeric'});
   if(sub){sub.textContent=isNow?'':(isToday?'Custom time set':'⚠ Different day!');sub.style.color=isToday?'var(--a4)':'var(--danger)';}
   if(btn)btn.style.borderColor=isNow?'var(--border)':isToday?'var(--a4)':'var(--danger)';
 }
@@ -3862,7 +4282,7 @@ function initCommunity(){
   // Challenge bar
   var pct=Math.min(100,streak/7*100);
   var cb=document.getElementById('challenge-bar');if(cb)cb.style.width=pct+'%';
-  var ct=document.getElementById('challenge-text');if(ct)ct.textContent=Math.min(streak,7)+' / 7 days';
+  var ct=document.getElementById('challenge-text');if(ct)ct.textContent=tx('{0} / 7 days',Math.min(streak,7));
 
   // Load friends (people who added me or I added). The circle id is read back from the DB,
   // because ids cached in localStorage before the move to Supabase are old Firebase uids.
@@ -3946,7 +4366,7 @@ function loadPendingInvites(){
       pending.forEach(function(inv){
         var div=document.createElement('div');
         div.style.cssText='background:rgba(31,111,84,.06);border:1px solid rgba(31,111,84,.2);border-radius:var(--r);padding:13px 14px;margin-bottom:8px;';
-        div.innerHTML='<div style="font-size:12px;font-weight:600;color:var(--a1);margin-bottom:8px;">🌿 '+esc(inv.fromName||'Someone')+' invited you to their Circle!</div>'
+        div.innerHTML='<div style="font-size:12px;font-weight:600;color:var(--a1);margin-bottom:8px;">🌿 '+tx('{0} invited you to their Circle!',esc(inv.fromName||tx('Someone')))+'</div>'
           +'<div style="display:flex;gap:8px;">'
           +'<button onclick="acceptInvite(\''+inv.id+'\',\''+inv.fromUid+'\')" style="flex:1;padding:8px;background:var(--a1);color:var(--on-a1);border:none;border-radius:50px;font-family:var(--fb);font-size:12px;font-weight:700;cursor:pointer;">✓ Accept</button>'
           +'<button onclick="declineInvite(\''+inv.id+'\')" style="flex:1;padding:8px;background:var(--surface);color:var(--muted);border:1px solid var(--border);border-radius:50px;font-family:var(--fb);font-size:12px;cursor:pointer;">Decline</button>'
@@ -4015,8 +4435,8 @@ function renderFeed(items){
       +'<div style="display:flex;align-items:center;gap:8px;">'
         +'<div style="width:34px;height:34px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;">'+(item.fromName||'?')[0].toUpperCase()+'</div>'
         +'<div style="flex:1;">'
-          +'<span style="font-size:13px;font-weight:600;color:var(--text);">'+esc(item.fromName||'Someone')+'</span>'
-          +' <span style="font-size:12px;color:var(--muted);">'+esc(item.text||'')+'</span>'
+          +'<span style="font-size:13px;font-weight:600;color:var(--text);">'+esc(item.fromName||tx('Someone'))+'</span>'
+          +' <span style="font-size:12px;color:var(--muted);">'+esc(txFeed(item.text||''))+'</span>'
         +'</div>'
         +'<div style="font-size:18px;">'+( ICONS[item.type]||'·')+'</div>'
       +'</div>'
@@ -4056,7 +4476,7 @@ function loadChallenges(){
         +'<div style="font-size:12px;font-weight:600;color:'+(done?'var(--a1)':'var(--muted)')+'">'+c.progress+'/'+c.goal+'</div>'
       +'</div>'
       +'<div class="chal-progress"><div class="chal-fill" style="width:'+pct+'%;background:'+(done?'var(--a1)':'var(--a2)')+'"></div></div>'
-      +'<div style="font-size:10px;color:var(--muted);">'+pct+'% complete</div>'
+      +'<div style="font-size:10px;color:var(--muted);">'+pct+'% '+tx('complete')+'</div>'
     +'</div>';
   }).join('');
 }
@@ -4110,7 +4530,7 @@ function shareInviteLink(){
   var link=location.origin+'/?invite='+uid;
   var name=window.currentUser?window.currentUser.displayName||'Someone':'Someone';
   if(navigator.share){
-    navigator.share({title:'Join my Health Circle on Sanolyze',text:name+' invited you to track health together on Sanolyze 🌿',url:link});
+    navigator.share({title:tx('Join my Health Circle on Sanolyze'),text:tx('{0} invited you to track health together on Sanolyze 🌿',name),url:link});
   } else {
     navigator.clipboard.writeText(link).then(function(){toast('🔗 Link copied — share it!');});
   }
@@ -4124,7 +4544,7 @@ function sendEmailInvite(){
   // Store invite in the database — recipient sees it when they sign in with that email
   window.sb.from('invites').insert({from_uid:uid,from_name:name,to_email:email.toLowerCase(),status:'pending',ts:Date.now()}).then(function(r){
     if(r.error)throw r.error;
-    toast('📧 Invite sent to '+email+'!');
+    toast('📧 '+tx('Invite sent to {0}!',email));
     document.getElementById('invite-email').value='';
     document.getElementById('invite-modal').style.display='none';
   }).catch(function(){toast('⚠ Could not send invite');});
@@ -4159,10 +4579,10 @@ function checkInviteParam(){
 /* ── UTILS ── */
 function timeAgo(ts){
   var s=Math.floor((Date.now()-ts)/1000);
-  if(s<60)return 'just now';
-  if(s<3600)return Math.floor(s/60)+'m ago';
-  if(s<86400)return Math.floor(s/3600)+'h ago';
-  return Math.floor(s/86400)+'d ago';
+  if(s<60)return tx('just now');
+  if(s<3600)return tx('{0}m ago',Math.floor(s/60));
+  if(s<86400)return tx('{0}h ago',Math.floor(s/3600));
+  return tx('{0}d ago',Math.floor(s/86400));
 }
 
 /* ── INIT ── */
@@ -4186,6 +4606,8 @@ renderMedChecklist();
 var sStyle=document.createElement('style');
 sStyle.textContent='.sym-item{padding:9px 14px;font-size:13px;cursor:pointer;border-bottom:1px solid var(--border);color:var(--text);}.sym-item:last-child{border-bottom:none;}.sym-item:active{background:rgba(167,139,250,.1);}';
 document.head.appendChild(sStyle);
+// Translate any remaining fixed English text (HTML, toasts, dialogs) and keep doing so as screens re-render.
+txStart();
 </script>
 </body>
 </html>
