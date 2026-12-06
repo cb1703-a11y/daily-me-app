@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Sanolyze Landing build: 2026-12-06a (Sanolyze redesign) -->
+<!-- Sanolyze Landing build: 2026-12-06b (poster layout) -->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -21,7 +21,7 @@
 :root{
   /* Sanolyze 2026-12: light by default, dark follows the device setting */
   --bg:#ffffff;--bg2:#f5f7f6;--card:#ffffff;--border:#e2e8e4;
-  --green:#1F6F54;--mint:#EAF3EE;--coral:#FF6B4A;
+  --green:#1F6F54;--green-deep:#1F6F54;--mint:#EAF3EE;--coral:#FF6B4A;
   --amber:#e07a2f;--blue:#2f7fd6;--purple:#6d5bd0;--yellow:#c99712;--pink:#d14d7d;--red:#c0392b;
   --text:#14201B;--muted:#5b6b64;--on-green:#ffffff;
   --green-rgb:31,111,84;--blue-rgb:47,127,214;--amber-rgb:224,122,47;--purple-rgb:109,91,208;--yellow-rgb:201,151,18;--red-rgb:192,57,43;--bg-rgb:255,255,255;
@@ -33,7 +33,7 @@
 @media (prefers-color-scheme: dark){
   :root{
     --bg:#0f1613;--bg2:#16201b;--card:#16201b;--border:#26342d;
-    --green:#5cc49b;--mint:#1a2b23;--coral:#ff7a5c;
+    --green:#5cc49b;--green-deep:#17432f;--mint:#1a2b23;--coral:#ff7a5c;
     --amber:#f0975a;--blue:#6aa8ee;--purple:#9d8ff0;--yellow:#e0b84a;--pink:#e57aa0;--red:#ff8a7a;
     --text:#e9f0ec;--muted:#9fb0a8;--on-green:#0f1613;
     --green-rgb:92,196,155;--blue-rgb:106,168,238;--amber-rgb:240,151,90;--purple-rgb:157,143,240;--yellow-rgb:224,184,74;--red-rgb:255,138,122;--bg-rgb:15,22,19;
@@ -427,9 +427,122 @@ footer .brand-mark{width:24px;height:24px;border-radius:7px;}
 @media(prefers-reduced-motion:reduce){
   .tape,.btn-primary{animation:none;transition:none;}
 }
+/* ===== 2026-12 landing v2: poster style like the social posts ===== */
+section{padding:0;}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(24px,4vw);}
+.narrow{max-width:760px;}
+.center{text-align:center;}
+.acc{color:var(--coral);}
+.kicker{font-size:14px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--green);margin-bottom:14px;}
+h2{font-weight:800;font-size:clamp(32px,4.8vw,56px);line-height:1.04;letter-spacing:-.035em;text-wrap:balance;margin-bottom:18px;}
+.lead{font-size:clamp(17px,1.6vw,20px);line-height:1.55;color:var(--muted);max-width:560px;}
+.small{font-size:13px;color:var(--muted);line-height:1.6;}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:15px 28px;border-radius:999px;background:var(--coral);color:#fff;font-weight:800;font-size:16px;text-decoration:none;transition:transform .15s,box-shadow .15s;white-space:nowrap;}
+.btn:hover{transform:translateY(-1px);box-shadow:0 12px 26px -12px rgba(255,107,74,.7);}
+.btn-sm{padding:10px 18px;font-size:14px;}
+.btn-ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor;}
+.btn-ghost:hover{box-shadow:inset 0 0 0 1.5px currentColor;}
+/* top bar */
+.top{position:sticky;top:0;z-index:100;background:rgba(var(--bg-rgb),.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--border);}
+.top-in{display:flex;align-items:center;gap:24px;height:64px;}
+.top-links{display:flex;gap:22px;margin-left:auto;}
+.top-links a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:600;}
+.top-links a:hover{color:var(--text);}
+@media(max-width:640px){.top-links{display:none;}.top-in .btn{margin-left:auto;}}
+/* phone frame */
+.ph{position:relative;width:100%;aspect-ratio:390/844;border-radius:44px;background:#14201B;padding:10px;box-shadow:0 40px 70px -30px rgba(20,32,27,.45);}
+.ph img{display:block;width:100%;height:100%;object-fit:cover;object-position:top;border-radius:35px;}
+/* hero */
+.hx{overflow:hidden;}
+.hx-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:40px;align-items:center;min-height:min(760px,calc(100vh - 64px));padding-top:56px;padding-bottom:56px;}
+.hx h1{font-weight:800;font-size:clamp(44px,6.2vw,84px);line-height:1;letter-spacing:-.045em;text-wrap:balance;margin-bottom:22px;}
+.hx .btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px;}
+.hx .trust{margin-top:22px;font-size:13px;font-weight:600;color:var(--muted);}
+.hx-pic{position:relative;height:600px;}
+.hx-pic .ph{position:absolute;width:280px;}
+.ph-front{right:12%;top:20px;z-index:2;}
+.ph-back{right:50%;top:90px;transform:rotate(-7deg);opacity:.96;}
+/* Variant A: deep green poster hero */
+body.v-a .hx{background:var(--green-deep);color:#fff;}
+body.v-a .hx .kicker{color:#9FD8BF;}
+body.v-a .hx .lead,body.v-a .hx .trust{color:rgba(255,255,255,.78);}
+body.v-a .hx .ph{box-shadow:0 50px 80px -30px rgba(0,0,0,.55);}
+/* Variant B: light split hero */
+body.v-b .hx{background:linear-gradient(180deg,var(--mint),var(--bg));}
+/* bands */
+.band{padding:clamp(72px,9vw,120px) 0;}
+.band-mint{background:var(--mint);}
+.band-soft{background:var(--bg2);}
+.quote{font-weight:800;font-size:clamp(28px,3.8vw,46px);line-height:1.15;letter-spacing:-.03em;margin:8px 0 20px;text-wrap:balance;}
+.quote .hl{color:var(--green);}
+/* steps */
+.steps{margin-top:48px;}
+body.v-a .steps{display:flex;flex-direction:column;gap:clamp(56px,8vw,96px);}
+body.v-a .step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center;}
+body.v-a .step:nth-child(even) .step-txt{order:2;}
+body.v-a .step-pic{display:flex;justify-content:center;}
+body.v-a .step-pic .ph{width:min(300px,70vw);}
+body.v-a .step .num{font-size:clamp(110px,14vw,170px);}
+body.v-b .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;}
+body.v-b .step{background:var(--mint);border-radius:28px;padding:30px 28px 0;overflow:hidden;display:flex;flex-direction:column;}
+body.v-b .step-pic{margin-top:auto;padding-top:24px;height:330px;overflow:hidden;display:flex;justify-content:center;}
+body.v-b .step-pic .ph{width:250px;border-bottom-left-radius:0;border-bottom-right-radius:0;box-shadow:0 30px 50px -25px rgba(20,32,27,.4);}
+body.v-b .step .num{font-size:84px;}
+.num{font-weight:800;line-height:.9;color:var(--coral);letter-spacing:-.05em;margin-bottom:14px;}
+.step h3{font-weight:800;font-size:clamp(24px,2.6vw,34px);letter-spacing:-.03em;line-height:1.1;margin-bottom:10px;}
+.step p{font-size:17px;line-height:1.55;color:var(--muted);max-width:420px;}
+/* tags + feats */
+.tags{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0 40px;}
+.tag{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;background:var(--card);border:1px solid var(--border);font-size:15px;font-weight:600;}
+.tag .ic{color:var(--green);width:18px;height:18px;}
+.feats,.privacy{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;}
+.feat{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:28px 26px;}
+.feat h3,.privacy h3{font-weight:800;font-size:20px;letter-spacing:-.02em;margin-bottom:6px;}
+.feat p,.privacy p{font-size:15px;color:var(--muted);line-height:1.55;}
+.privacy{margin-top:16px;padding:28px;background:var(--card);border:1px solid var(--border);border-radius:24px;}
+#demo .sample-report{margin-top:36px;}
+.lead-dark{color:var(--muted);}
+/* final */
+.final{background:var(--green-deep);color:#fff;overflow:hidden;}
+.final-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:40px;align-items:center;padding-top:80px;}
+.final h2{margin-bottom:16px;}
+.final .lead{color:rgba(255,255,255,.78);margin-bottom:28px;}
+.final-grid>div:first-child{padding-bottom:80px;}
+.final-pic{align-self:end;height:420px;overflow:hidden;display:flex;justify-content:center;}
+.final-pic .ph{width:290px;border-bottom-left-radius:0;border-bottom-right-radius:0;box-shadow:0 0 0 1px rgba(255,255,255,.08);}
+.ft{text-align:left;padding:36px 0;border-top:1px solid var(--border);}
+.ft-in{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.ft p{font-size:13px;color:var(--muted);}
+.ft a{color:var(--green);text-decoration:none;}
+.ft .brand{font-size:17px;}
+.ft .brand-mark{width:26px;height:26px;border-radius:8px;}
+/* responsive */
+@media(max-width:900px){
+  .hx-grid{grid-template-columns:1fr;min-height:0;padding-top:40px;gap:24px;}
+  .hx-pic{height:420px;}
+  .hx-pic .ph{width:180px;border-radius:32px;padding:7px;}
+  .hx-pic .ph img{border-radius:26px;}
+  .ph-front{right:auto;left:50%;transform:translateX(-8%);top:0;}
+  .ph-back{right:auto;left:50%;transform:translateX(-92%) rotate(-7deg);top:46px;}
+  body.v-b .steps{grid-template-columns:1fr;}
+  .feats,.privacy{grid-template-columns:1fr;}
+  .final-grid{grid-template-columns:1fr;}
+  .final-grid>div:first-child{padding-bottom:0;}
+  .final-pic{height:300px;}
+}
+@media(max-width:700px){
+  body.v-a .step{grid-template-columns:1fr;gap:28px;}
+  body.v-a .step:nth-child(even) .step-txt{order:0;}
+  .hx h1{font-size:clamp(40px,11vw,56px);}
+  body.v-a .step-pic .ph{width:min(240px,64vw);}
+}
+/* preview-only variant switcher */
+.vswitch{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:300;display:flex;gap:4px;padding:5px;border-radius:999px;background:#14201B;box-shadow:0 10px 30px rgba(0,0,0,.3);font-weight:700;font-size:13px;}
+.vswitch button{border:0;background:transparent;color:#cfe0d8;padding:9px 14px;border-radius:999px;font:inherit;cursor:pointer;white-space:nowrap;}
+.vswitch button.on{background:#FF6B4A;color:#fff;}
 </style>
 </head>
-<body>
+<body class="v-a">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="logo" viewBox="0 0 1024 1024"><rect width="1024" height="1024" rx="232" fill="#1F6F54"/><g transform="translate(512 520) scale(36) translate(-12 -12)" fill="none" stroke="#fff" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 5.5h-7.75a3.25 3.25 0 0 0 0 6.5h6.5a3.25 3.25 0 0 1 0 6.5H7.5"/></g><circle cx="800" cy="286" r="56" fill="#FF6B4A"/></symbol>
 <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3c3.5 4.6 6 8 6 11a6 6 0 0 1-12 0c0-3 2.5-6.4 6-11z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -467,300 +580,96 @@ footer .brand-mark{width:24px;height:24px;border-radius:7px;}
 <symbol id="i-thermo" viewBox="0 0 24 24"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </defs></svg>
-
-<!-- NAV -->
-<nav>
-  <a class="nav-logo brand" href="#" aria-label="Sanolyze"><svg class="brand-mark" aria-hidden="true"><use href="#logo"/></svg>Sanolyze</a>
-  <div style="display:flex;align-items:center;gap:24px;">
-    <div class="nav-links">
-      <a href="#how">How it works</a>
-      <a href="#sample">See a sample</a>
-    </div>
-    <a href="https://daily-me-app-rose.vercel.app" class="nav-cta">Start tracking free →</a>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#" aria-label="Sanolyze"><svg class="brand-mark" aria-hidden="true"><use href="#logo"/></svg>Sanolyze</a>
+    <div class="top-links"><a href="#how">How it works</a><a href="#demo">Demo</a><a href="#pricing">Pricing</a></div>
+    <a class="btn btn-sm" href="https://daily-me-app-rose.vercel.app">Start free</a>
   </div>
-</nav>
-
-<!-- HEALTH TAPE (signature element) -->
-<div style="margin-top:64px;">
-  <div class="tape-wrap">
-    <div class="tape">
-      <div class="tape-pill"><svg class="ic"><use href="#i-gut"/></svg> <span>Bristol Type 4</span> · Normal</div>
-      <div class="tape-pill"><svg class="ic"><use href="#i-plate"/></svg> <span>1,840 kcal</span> · Mon</div>
-      <div class="tape-pill"><svg class="ic"><use href="#i-pie"/></svg> <span>P 115g · F 61g · C 208g</span> · Macros</div>
-      <div class="tape-pill"><svg class="ic"><use href="#i-drop"/></svg> <span>1,750 ml</span> · Water</div>
-      <div class="tape-pill"><svg class="ic"><use href="#i-sleep"/></svg> <span>7.5 hrs</span> · Sleep</div>
-      <div class="tape-pill"><svg class="ic"><use href="#i-move"/></svg> <span>45 min</span> · Run</div>
-      <div class="tape-pill"><svg class="ic"><use href="#i-mood"/></svg> <span>Great</span> · Mood</div>
-      <div class="tape-pill"><svg class="ic"><use href="#i-pill"/></svg> <span>Taken</span> · Meds</div>
-      <div class="tape-pill"><svg class="ic"><use href="#i-flame"/></svg> <span>14 day</span> · Streak</div>
-      <div class="tape-pill"><svg class="ic"><use href="#i-gut"/></svg> <span>Bristol Type 3</span> · Normal</div>
-      <div class="tape-pill"><svg class="ic"><use href="#i-plate"/></svg> <span>620 kcal</span> · Lunch</div>
-      <div class="tape-pill"><svg class="ic"><use href="#i-cup"/></svg> <span>200 ml</span> · Coffee</div>
-      <div class="tape-pill"><svg class="ic"><use href="#i-scale"/></svg> <span>74.2 kg</span> · Weight</div>
-      <div class="tape-pill"><svg class="ic"><use href="#i-sleep"/></svg> <span>6.5 hrs</span> · Sleep</div>
-      <div class="tape-pill"><svg class="ic"><use href="#i-move"/></svg> <span>30 min</span> · Yoga</div>
-      <div class="tape-pill"><svg class="ic"><use href="#i-spark"/></svg> <span>AI Report</span> · Ready</div>
-      <!-- Duplicate for seamless loop -->
-      <div class="tape-pill"><svg class="ic"><use href="#i-gut"/></svg> <span>Bristol Type 4</span> · Normal</div>
-      <div class="tape-pill"><svg class="ic"><use href="#i-plate"/></svg> <span>1,840 kcal</span> · Mon</div>
-      <div class="tape-pill"><svg class="ic"><use href="#i-pie"/></svg> <span>P 115g · F 61g · C 208g</span> · Macros</div>
-      <div class="tape-pill"><svg class="ic"><use href="#i-drop"/></svg> <span>1,750 ml</span> · Water</div>
-      <div class="tape-pill"><svg class="ic"><use href="#i-sleep"/></svg> <span>7.5 hrs</span> · Sleep</div>
-      <div class="tape-pill"><svg class="ic"><use href="#i-move"/></svg> <span>45 min</span> · Run</div>
-      <div class="tape-pill"><svg class="ic"><use href="#i-mood"/></svg> <span>Great</span> · Mood</div>
-      <div class="tape-pill"><svg class="ic"><use href="#i-pill"/></svg> <span>Taken</span> · Meds</div>
-      <div class="tape-pill"><svg class="ic"><use href="#i-flame"/></svg> <span>14 day</span> · Streak</div>
-      <div class="tape-pill"><svg class="ic"><use href="#i-gut"/></svg> <span>Bristol Type 3</span> · Normal</div>
-      <div class="tape-pill"><svg class="ic"><use href="#i-plate"/></svg> <span>620 kcal</span> · Lunch</div>
-      <div class="tape-pill"><svg class="ic"><use href="#i-cup"/></svg> <span>200 ml</span> · Coffee</div>
-      <div class="tape-pill"><svg class="ic"><use href="#i-scale"/></svg> <span>74.2 kg</span> · Weight</div>
-      <div class="tape-pill"><svg class="ic"><use href="#i-sleep"/></svg> <span>6.5 hrs</span> · Sleep</div>
-      <div class="tape-pill"><svg class="ic"><use href="#i-move"/></svg> <span>30 min</span> · Yoga</div>
-      <div class="tape-pill"><svg class="ic"><use href="#i-spark"/></svg> <span>AI Report</span> · Ready</div>
-    </div>
-  </div>
-</div>
+</header>
 
 <!-- HERO -->
-<section class="hero">
-  <div class="hero-eyebrow"><span style="width:7px;height:7px;border-radius:50%;background:var(--coral);display:inline-block;"></span>Gut symptoms &amp; pattern discovery</div>
-  <h1>Finally see what<br/><em>may be behind</em><br/>your gut symptoms.</h1>
-  <p class="hero-sub">Log meals, sleep, symptoms and daily habits in about 30 seconds. Sanolyze finds patterns across your history so you can stop guessing and start learning from your own data.</p>
-  <div class="hero-btns">
-    <a href="https://daily-me-app-rose.vercel.app" class="btn-primary">Start tracking free →</a>
-    <a href="#sample" class="btn-secondary">See an example report</a>
-  </div>
-  <p class="hero-note">Free to start · Private · No ads · <strong>Not a diagnostic tool</strong></p>
-
-  <!-- Phone mockup: mirrors the app's Today screen -->
-  <div class="mockup-wrap">
-    <div class="phone">
-      <div class="phone-screen">
-        <div class="phone-notch"></div>
-        <div class="app-header">
-          <div class="app-logo"><svg class="brand-mark" aria-hidden="true"><use href="#logo"/></svg>Sanolyze</div>
-          <div class="streak-badge"><svg class="ic"><use href="#i-flame"/></svg> 14d</div>
-        </div>
-        <div class="stat-grid3">
-          <div class="stat-card">
-            <div class="stat-label">Water</div>
-            <div class="stat-val">1,750</div>
-            <div class="stat-unit">ml</div>
-            <div class="pbar"><div class="pfill" style="width:87%;background:#2f7fd6;"></div></div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-label">Sport</div>
-            <div class="stat-val">45</div>
-            <div class="stat-unit">min</div>
-          </div>
-          <div class="stat-card">
-            <div class="stat-label">Stool</div>
-            <div class="stat-val">1</div>
-            <div class="stat-unit" style="color:var(--amber);font-weight:600;">Type 4</div>
-          </div>
-        </div>
-        <div class="mini-macro">
-          <div class="mini-donut"><div class="mini-donut-hole"><strong>1,840</strong><span>kcal</span></div></div>
-          <div class="mini-legend">
-            <div class="mini-row"><i style="background:#1f9d6a;"></i>Protein<b>115g</b><em>30%</em></div>
-            <div class="mini-row"><i style="background:#d4a017;"></i>Fat<b>61g</b><em>16%</em></div>
-            <div class="mini-row"><i style="background:#2f7fd6;"></i>Carbs<b>208g</b><em>54%</em></div>
-          </div>
-        </div>
-        <div class="log-item">
-          <div class="log-dot" style="background:#1f9d6a;"></div>
-          <div class="log-text"><strong>Breakfast</strong>Pho Bo · 380 kcal · P24 F9 C48g</div>
-          <div class="log-time">08:14</div>
-        </div>
-        <div class="log-item">
-          <div class="log-dot" style="background:var(--amber);"></div>
-          <div class="log-text"><strong>Stool</strong>Bristol Type 4 — Normal</div>
-          <div class="log-time">09:30</div>
-        </div>
-        <div class="log-item">
-          <div class="log-dot" style="background:#2f7fd6;"></div>
-          <div class="log-text"><strong>Water</strong>500 ml</div>
-          <div class="log-time">11:00</div>
-        </div>
+<section class="hx">
+  <div class="wrap hx-grid">
+    <div class="hx-txt">
+      <div class="kicker">Gut symptoms, decoded</div>
+      <h1>Your gut keeps a diary. Now you can <span class="acc">read it.</span></h1>
+      <p class="lead">Log meals, sleep, symptoms and habits in about 30 seconds a day. Sanolyze finds the patterns in your own history.</p>
+      <div class="btns">
+        <a class="btn" href="https://daily-me-app-rose.vercel.app">Start tracking free <span aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost" href="#demo">See the demo</a>
       </div>
+      <p class="trust">Free to start · Private · No ads · Not a diagnostic tool</p>
+    </div>
+    <div class="hx-pic" aria-hidden="true">
+      <div class="ph ph-back"><img src="img/logsheet.webp" alt=""/></div>
+      <div class="ph ph-front"><img src="img/today.webp" alt=""/></div>
     </div>
   </div>
 </section>
 
-<!-- STATS BAR -->
-<div class="stats-bar">
-  <div class="stats-inner">
-    <div class="stat-item">
-      <div class="stat-big">7</div>
-      <div class="stat-lbl">health metrics tracked daily</div>
-    </div>
-    <div class="stat-item">
-      <div class="stat-big">2min</div>
-      <div class="stat-lbl">average daily logging time</div>
-    </div>
-    <div class="stat-item">
-      <div class="stat-big">AI</div>
-      <div class="stat-lbl">weekly health analysis powered by AI</div>
-    </div>
-    <div class="stat-item">
-      <div class="stat-big">Free</div>
-      <div class="stat-lbl">to start · no ads, ever</div>
-    </div>
+<!-- PATTERN -->
+<section class="band band-mint">
+  <div class="wrap narrow center">
+    <div class="kicker">What Sanolyze actually finds</div>
+    <p class="quote">On <span class="hl">7 of 9 days</span> when sleep was under <span class="hl">6.5 hours</span>, bloating was rated <span class="hl">6/10 or higher.</span></p>
+    <p class="small">A pattern in your own logged history. Not a diagnosis, and not proof that one thing causes the other.</p>
   </div>
-</div>
-<!-- AUDIENCE CATCHER -->
-<section class="audience-section">
-  <div class="audience-inner">
-    <div class="audience-eyebrow"><svg class="ic"><use href="#i-gut"/></svg> Built for gut health</div>
-    <h2>Symptoms rarely happen in isolation.</h2>
-    <p>Food, sleep, hydration, stress and activity all feed into how your gut feels — but it's hard to see the connections day to day. Sanolyze is built for people living with bloating, IBS, unpredictable flare-ups and food sensitivities: log what you eat, how you sleep, move and feel, day after day, and Sanolyze looks across your history for patterns worth paying attention to — so you can stop guessing and start learning from your own data.</p>
-    <div class="pain-tags">
-      <span class="pain-tag">Bloating</span>
-      <span class="pain-tag">IBS</span>
-      <span class="pain-tag">Food sensitivities</span>
-      <span class="pain-tag">Unpredictable flare-ups</span>
-      <span class="pain-tag">Fatigue tied to digestion</span>
+</section>
+
+<!-- STEPS -->
+<section class="band" id="how">
+  <div class="wrap">
+    <div class="kicker">How it works</div>
+    <h2>Three steps. One habit.</h2>
+    <div class="steps">
+      <article class="step">
+        <div class="step-txt"><div class="num">1</div><h3>Log it in seconds.</h3><p>Tap the plus, pick a tile, done. The things you log often turn into one-tap shortcuts.</p></div>
+        <div class="step-pic"><div class="ph"><img src="img/logsheet.webp" alt="Sanolyze log sheet with shortcuts and tiles"/></div></div>
+      </article>
+      <article class="step">
+        <div class="step-txt"><div class="num">2</div><h3>See what’s behind it.</h3><p>Trends and simple questions show what tends to happen before your symptoms.</p></div>
+        <div class="step-pic"><div class="ph"><img src="img/stoolchart2.webp" alt="Sanolyze insights with trend chart and guided questions"/></div></div>
+      </article>
+      <article class="step">
+        <div class="step-txt"><div class="num">3</div><h3>Bring it to your doctor.</h3><p>Turn weeks of notes into a clear PDF for your next appointment. The report is free.</p></div>
+        <div class="step-pic"><div class="ph"><img src="img/report.webp" alt="Sanolyze report screen"/></div></div>
+      </article>
     </div>
   </div>
 </section>
 
-<!-- THE MAGIC: concrete example -->
-<section style="padding-top:60px;padding-bottom:60px;">
-  <div class="section-wrap" style="max-width:640px;">
-    <div class="section-label">What Sanolyze actually finds</div>
-    <h2 class="section-h" style="font-size:clamp(24px,4vw,34px);">Not "AI finds patterns." <em style="color:var(--green);font-style:normal;">This kind of pattern.</em></h2>
-    <div style="background:var(--card);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow);padding:28px 24px;margin-top:24px;">
-      <div style="display:flex;align-items:flex-start;gap:12px;">
-        <div class="icon-tile" style="margin:0;flex-shrink:0;width:40px;height:40px;"><svg class="ic"><use href="#i-search"/></svg></div>
-        <p style="font-size:17px;line-height:1.6;color:var(--text);margin:0;">On <strong style="color:var(--green);">7 of 9 days</strong> when sleep was below <strong style="color:var(--green);">6.5 hours</strong>, bloating was rated <strong style="color:var(--green);">6/10 or higher.</strong></p>
-      </div>
-      <p style="font-size:13px;color:var(--muted);margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">This is a correlation found in your own logged history — not proof that poor sleep causes bloating, and not a diagnosis. It's a pattern worth paying attention to, and something to bring up with a healthcare professional if it persists.</p>
+<!-- WHAT YOU LOG -->
+<section class="band band-soft">
+  <div class="wrap">
+    <div class="kicker">Everything in one place</div>
+    <h2>Log what matters to your gut.</h2>
+    <div class="tags">
+      <span class="tag"><svg class="ic"><use href="#i-gut"/></svg>Gut (Bristol scale)</span>
+      <span class="tag"><svg class="ic"><use href="#i-plate"/></svg>Meals &amp; macros</span>
+      <span class="tag"><svg class="ic"><use href="#i-drop"/></svg>Drinks</span>
+      <span class="tag"><svg class="ic"><use href="#i-sleep"/></svg>Sleep</span>
+      <span class="tag"><svg class="ic"><use href="#i-mood"/></svg>Mood</span>
+      <span class="tag"><svg class="ic"><use href="#i-move"/></svg>Activity</span>
+      <span class="tag"><svg class="ic"><use href="#i-scale"/></svg>Weight</span>
+      <span class="tag"><svg class="ic"><use href="#i-pill"/></svg>Meds</span>
+      <span class="tag"><svg class="ic"><use href="#i-cross"/></svg>Symptoms</span>
+    </div>
+    <div class="feats">
+      <div class="feat"><span class="bento-icon"><svg class="ic"><use href="#i-camera"/></svg></span><h3>Snap your meal</h3><p>A photo is enough. AI estimates calories, protein, fat and carbs.</p></div>
+      <div class="feat"><span class="bento-icon"><svg class="ic"><use href="#i-chat"/></svg></span><h3>Ask your own data</h3><p>“How was my sleep this week?” Answers come from your log, not generic advice.</p></div>
+      <div class="feat"><span class="bento-icon"><svg class="ic"><use href="#i-globe"/></svg></span><h3>Five languages</h3><p>English, German, Spanish, French and Vietnamese, reports included.</p></div>
     </div>
   </div>
 </section>
 
-<!-- THREE PILLARS -->
-<section id="how">
-  <div class="section-wrap">
-    <div class="section-label">How it works</div>
-    <h2 class="section-h">Three steps.<br/>One habit.</h2>
-    <p class="section-sub">Most health apps drown you in features. Sanolyze gives you a simple loop you can actually stick to — and it's designed to repeat.</p>
-
-    <div class="loop-wrap">
-      <svg class="loop-svg" viewBox="-40 -30 720 480" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M0,0 L10,5 L0,10 z" style="fill:var(--blue)"/>
-          </marker>
-          <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M0,0 L10,5 L0,10 z" style="fill:var(--amber)"/>
-          </marker>
-          <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M0,0 L10,5 L0,10 z" style="fill:var(--green)"/>
-          </marker>
-        </defs>
-        <!-- Collect → Understand -->
-        <path d="M364.0,45.8 A170,170 0 0,1 484.2,254.0" fill="none" style="stroke:var(--blue)" stroke-width="2.5" stroke-linecap="round" marker-end="url(#arrow-blue)"/>
-        <!-- Understand → Act -->
-        <path d="M440.2,330.2 A170,170 0 0,1 199.8,330.2" fill="none" style="stroke:var(--amber)" stroke-width="2.5" stroke-linecap="round" marker-end="url(#arrow-amber)"/>
-        <!-- Act → Collect -->
-        <path d="M155.8,254.0 A170,170 0 0,1 276.0,45.8" fill="none" style="stroke:var(--green)" stroke-width="2.5" stroke-linecap="round" marker-end="url(#arrow-green)"/>
-
-        <!-- Collect node -->
-        <circle cx="320" cy="40" r="50" style="fill:var(--card);stroke:var(--green)" stroke-width="2"/>
-        <text x="320" y="34" text-anchor="middle" style="fill:var(--green)" class="loop-node-num">01</text>
-        <text x="320" y="55" text-anchor="middle" style="fill:var(--text)" class="loop-node-label">Collect</text>
-
-        <!-- Understand node -->
-        <circle cx="467.2" cy="295" r="50" style="fill:var(--card);stroke:var(--blue)" stroke-width="2"/>
-        <text x="467.2" y="289" text-anchor="middle" style="fill:var(--blue)" class="loop-node-num">02</text>
-        <text x="467.2" y="310" text-anchor="middle" style="fill:var(--text)" class="loop-node-label">Understand</text>
-
-        <!-- Act node -->
-        <circle cx="172.8" cy="295" r="50" style="fill:var(--card);stroke:var(--amber)" stroke-width="2"/>
-        <text x="172.8" y="289" text-anchor="middle" style="fill:var(--amber)" class="loop-node-num">03</text>
-        <text x="172.8" y="310" text-anchor="middle" style="fill:var(--text)" class="loop-node-label">Act</text>
-      </svg>
-      <div class="loop-center">
-        <div class="loop-center-icon" style="color:var(--green);"><svg class="ic"><use href="#i-trend"/></svg></div>
-        <div class="loop-center-text">More cycles.<br/>More data.<br/>Sharper patterns.</div>
-      </div>
-    </div>
-
-    <div class="loop-mobile">
-      <div class="loop-mobile-node n1">
-        <span class="num">01</span>
-        <svg class="icn" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3h6a1 1 0 0 1 1 1v1H8V4a1 1 0 0 1 1-1z"/><line x1="8" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="13" y2="15"/></svg>
-        <span class="label">Collect</span>
-      </div>
-      <div class="loop-mobile-arrow">↓</div>
-      <div class="loop-mobile-node n2">
-        <span class="num">02</span>
-        <svg class="icn" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V10M9 20V4M15 20v-7M21 20v-3"/></svg>
-        <span class="label">Understand</span>
-      </div>
-      <div class="loop-mobile-arrow">↓</div>
-      <div class="loop-mobile-node n3">
-        <span class="num">03</span>
-        <svg class="icn" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.5.4.8 1 .8 1.6v.5h5.4v-.5c0-.6.3-1.2.8-1.6A6 6 0 0 0 12 3z"/></svg>
-        <span class="label">Act</span>
-      </div>
-      <div class="loop-mobile-repeat">Repeat — more cycles, more data, sharper patterns</div>
-    </div>
-    <p class="loop-caption">This isn't a one-time check-in — it's a loop that gets smarter the longer you run it. Every cycle adds more chronological history, and <strong>the more health data the AI has to work with, the sharper the patterns and the more precise your next action becomes.</strong></p>
-
-    <div class="pillars-grid" style="margin-top:56px;">
-      <div class="pillar-card p1">
-        <div class="pillar-num">1</div>
-        <svg class="pillar-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3h6a1 1 0 0 1 1 1v1H8V4a1 1 0 0 1 1-1z"/><line x1="8" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="13" y2="15"/></svg>
-        <h3 class="pillar-title">Collect</h3>
-        <p class="pillar-desc">30 seconds a day. Tap to log what matters — gut health, meals, hydration, sleep, activity, mood and meds. AI scans your food photo and estimates calories, protein, fat and carbs automatically.</p>
-        <div class="pillar-features">
-          <div class="pf">Bristol Stool Scale (standardized classification)</div>
-          <div class="pf">AI photo food scanner — calories &amp; macros</div>
-          <div class="pf">Armstrong urine hydration scale</div>
-          <div class="pf">Medication checklist</div>
-          <div class="pf">Mood, sleep, weight &amp; symptom tracker</div>
-        </div>
-      </div>
-      <div class="pillar-card p2">
-        <div class="pillar-num">2</div>
-        <svg class="pillar-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V10M9 20V4M15 20v-7M21 20v-3"/></svg>
-        <h3 class="pillar-title">Understand</h3>
-        <p class="pillar-desc">See your health over time. Trends for weight, sleep, calories, macros, hydration, mood and gut consistency — plus a daily macro split at a glance. Generate a free PDF report ready to share with your doctor.</p>
-        <div class="pillar-features">
-          <div class="pf">Trend charts — 7, 14, 30 days or custom</div>
-          <div class="pf">Macro split over time, in grams or %</div>
-          <div class="pf">Overview PDF &amp; Excel export</div>
-          <div class="pf">Chronological daily log PDF</div>
-          <div class="pf">Chat with your data in plain language</div>
-        </div>
-      </div>
-      <div class="pillar-card p3">
-        <div class="pillar-num">3</div>
-        <svg class="pillar-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.5.4.8 1 .8 1.6v.5h5.4v-.5c0-.6.3-1.2.8-1.6A6 6 0 0 0 12 3z"/></svg>
-        <h3 class="pillar-title">Act</h3>
-        <p class="pillar-desc">Every week, AI reviews your data and surfaces what's changed, what patterns are worth watching, and questions worth raising with a professional. Grounded in your data. Private. Instant.</p>
-        <div class="pillar-features">
-          <div class="pf">Weekly AI health analysis</div>
-          <div class="pf">"Pattern to watch" on your Today screen</div>
-          <div class="pf">Observations based on your own history</div>
-          <div class="pf">Considers your age, conditions &amp; intolerances</div>
-          <div class="pf">Smart daily reminders &amp; streak counter</div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- SAMPLE: interactive 30-day demo, mirrors the current app (Today · Trends · Report) -->
-<section id="sample" style="padding-top:0;">
-  <div class="section-wrap">
-    <div class="sample-badge"><svg class="ic"><use href="#i-eye"/></svg> Try it interactively</div>
-    <h2 class="section-h">30 days of tracking.<br/>This is what it looks like.</h2>
-    <p class="section-sub">A realistic simulated account — click through a month of logging: your day, your trends and the reports you can share, macros included.</p>
-
-    <div class="sample-report">
+<!-- DEMO -->
+<section class="band" id="demo">
+  <div class="wrap">
+    <div class="kicker">Try it</div>
+    <h2>A month of data, ready to explore.</h2>
+    <p class="lead lead-dark">A simulated account after 30 days of logging. Click through the day, the trends and the reports.</p>
+<div class="sample-report">
       <div class="sample-report-head">
         <div class="sample-report-user">
           <div class="sample-avatar">DA</div>
@@ -875,144 +784,12 @@ footer .brand-mark{width:24px;height:24px;border-radius:7px;}
   </div>
 </section>
 
-<!-- WHAT YOU TRACK -->
-<section style="padding-top:0;">
-  <div class="section-wrap">
-    <div class="section-label">Supporting signals</div>
-    <h2 class="section-h">Context that makes<br/>the pattern clearer.</h2>
-    <p class="section-sub">Every signal below feeds the same insight engine — more context means sharper patterns behind your gut symptoms.</p>
-    <div class="track-grid">
-      <div class="track-item"><div class="track-item-icon"><svg class="ic"><use href="#i-gut"/></svg></div><div class="track-item-name">Gut Health</div><div class="track-item-desc">Bristol Stool Scale with clinical color coding</div></div>
-      <div class="track-item"><div class="track-item-icon"><svg class="ic"><use href="#i-flask"/></svg></div><div class="track-item-name">Urine</div><div class="track-item-desc">Armstrong 8-point hydration scale</div></div>
-      <div class="track-item"><div class="track-item-icon"><svg class="ic"><use href="#i-plate"/></svg></div><div class="track-item-name">Nutrition</div><div class="track-item-desc">AI food scanner — calories, protein, fat &amp; carbs</div></div>
-      <div class="track-item"><div class="track-item-icon"><svg class="ic"><use href="#i-drop"/></svg></div><div class="track-item-name">Hydration</div><div class="track-item-desc">Any drink, with AI-estimated calories</div></div>
-      <div class="track-item"><div class="track-item-icon"><svg class="ic"><use href="#i-move"/></svg></div><div class="track-item-name">Activity</div><div class="track-item-desc">10 sport types with duration &amp; voice notes</div></div>
-      <div class="track-item"><div class="track-item-icon"><svg class="ic"><use href="#i-sleep"/></svg></div><div class="track-item-name">Sleep</div><div class="track-item-desc">Hours logged with wellbeing mood</div></div>
-      <div class="track-item"><div class="track-item-icon"><svg class="ic"><use href="#i-scale"/></svg></div><div class="track-item-name">Weight</div><div class="track-item-desc">Daily weight with trend chart</div></div>
-      <div class="track-item"><div class="track-item-icon"><svg class="ic"><use href="#i-pill"/></svg></div><div class="track-item-name">Medication</div><div class="track-item-desc">Custom checklist with daily notes</div></div>
-      <div class="track-item"><div class="track-item-icon"><svg class="ic"><use href="#i-cross"/></svg></div><div class="track-item-name">Symptoms</div><div class="track-item-desc">20+ symptoms — gut, general, skin &amp; more</div></div>
-    </div>
-  </div>
-</section>
-
-<!-- FEATURES BENTO -->
-<section style="padding-top:0;">
-  <div class="section-wrap">
-    <div class="section-label">Features</div>
-    <h2 class="section-h">Built for people<br/>who want answers.</h2>
-
-    <div class="bento">
-
-      <div class="bento-card bc-wide">
-        <span class="bento-icon"><svg class="ic"><use href="#i-spark"/></svg></span>
-        <h3>AI Health Analysis</h3>
-        <p>Pick any period — AI reads your full health picture and writes a six-part report, framed around your own logged history.</p>
-        <div class="ai-preview">
-          <div class="ai-line"><span class="ai-tag g">Logged</span>30 of 30 days, every category covered.</div>
-          <div class="ai-line"><span class="ai-tag b">Changed</span>Sleep up from 6.6h to 7.1h in the second half.</div>
-          <div class="ai-line"><span class="ai-tag b">Patterns</span>Bloating often followed dairy-heavy dinners.</div>
-          <div class="ai-line"><span class="ai-tag o">Watch</span>Fat share rises to ~40% on those evenings.</div>
-          <div class="ai-line"><span class="ai-tag p">Ask</span>Is a supervised lactose test worth considering?</div>
-          <div class="ai-line"><span class="ai-tag g">Next</span>Log dinners in detail for 7 more days.</div>
-        </div>
-      </div>
-
-      <div class="bento-card bc-narrow">
-        <span class="bento-icon"><svg class="ic"><use href="#i-chat"/></svg></span>
-        <h3>Chat with Your Data</h3>
-        <p>Ask anything about your log in plain language — answers grounded in your own data, not generic advice.</p>
-        <div class="ai-preview">
-          <div class="ai-line"><span class="ai-tag b">You</span>How's my sleep been this week?</div>
-          <div class="ai-line"><span class="ai-tag g">AI</span>Averaging 6.8h, down from 7.4h — mostly on days you had coffee after 4pm.</div>
-        </div>
-      </div>
-
-      <div class="bento-card bc-narrow">
-        <span class="bento-icon"><svg class="ic"><use href="#i-camera"/></svg></span>
-        <h3>AI Calories &amp; Macros</h3>
-        <p>Photo-scan a meal or just type it in — AI identifies foods and estimates calories plus protein, fat and carbs. Already have old meals? Backfill their macros in one tap.</p>
-        <div style="margin-top:14px;display:flex;gap:6px;flex-wrap:wrap;">
-          <div style="padding:4px 10px;background:rgba(var(--green-rgb),.08);border:1px solid rgba(var(--green-rgb),.2);border-radius:50px;font-size:11px;color:var(--green);">Pho Bo — 420 kcal</div>
-          <div style="padding:4px 10px;background:rgba(var(--green-rgb),.08);border:1px solid rgba(var(--green-rgb),.2);border-radius:50px;font-size:11px;color:var(--green);">P 26g · F 9g · C 56g</div>
-        </div>
-      </div>
-
-      <div class="bento-card bc-wide">
-        <span class="bento-icon"><svg class="ic"><use href="#i-pie"/></svg></span>
-        <h3>Your macro split, day by day</h3>
-        <p>A donut on your Today screen shows how the day's calories split between protein, fat and carbs. In Trends, switch between grams and % split to see whether the balance is drifting — Sanolyze flags shifts of 3+ percentage points.</p>
-        <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;">
-          <div style="padding:6px 12px;background:rgba(var(--green-rgb),.08);border:1px solid rgba(var(--green-rgb),.2);border-radius:50px;font-size:12px;color:var(--green);">● Protein</div>
-          <div style="padding:6px 12px;background:rgba(var(--yellow-rgb),.08);border:1px solid rgba(var(--yellow-rgb),.25);border-radius:50px;font-size:12px;color:var(--yellow);">● Fat</div>
-          <div style="padding:6px 12px;background:rgba(var(--blue-rgb),.08);border:1px solid rgba(var(--blue-rgb),.2);border-radius:50px;font-size:12px;color:var(--blue);">● Carbs</div>
-        </div>
-      </div>
-
-      <div class="bento-card bc-full">
-        <span class="bento-icon"><svg class="ic"><use href="#i-users"/></svg></span>
-        <h3>Circle — optional accountability</h3>
-        <p>Invite friends for a lightweight nudge to keep showing up — not to compare symptoms. Only your streak and name are visible; your health entries always stay private.</p>
-        <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;">
-          <div style="padding:6px 12px;background:rgba(var(--green-rgb),.08);border:1px solid rgba(var(--green-rgb),.2);border-radius:50px;font-size:12px;color:var(--green);">Streaks</div>
-          <div style="padding:6px 12px;background:rgba(var(--amber-rgb),.08);border:1px solid rgba(var(--amber-rgb),.2);border-radius:50px;font-size:12px;color:var(--amber);">Challenges</div>
-          <div style="padding:6px 12px;background:rgba(var(--purple-rgb),.08);border:1px solid rgba(var(--purple-rgb),.2);border-radius:50px;font-size:12px;color:var(--purple);">Zero health data shared</div>
-        </div>
-      </div>
-
-      <div class="bento-card bc-third">
-        <span class="bento-icon"><svg class="ic"><use href="#i-gut"/></svg></span>
-        <h3>Bristol Scale</h3>
-        <p>Tracked using the Bristol Stool Scale, a standardized clinical classification — not a symptom checker, a pattern builder.</p>
-        <div class="scale-preview">
-          <div class="scale-row"><div class="scale-dot" style="background:#8B4513;"></div>Type 1–2 · Constipation</div>
-          <div class="scale-row active"><div class="scale-dot" style="background:#CD853F;"></div>Type 3–4 · Normal</div>
-          <div class="scale-row"><div class="scale-dot" style="background:#C8A882;"></div>Type 6–7 · Loose</div>
-        </div>
-      </div>
-
-      <div class="bento-card bc-third">
-        <span class="bento-icon"><svg class="ic"><use href="#i-flame"/></svg></span>
-        <h3>Streak Counter</h3>
-        <p>Build the habit. Log every day and watch your streak grow — a gentle nudge to keep showing up.</p>
-        <div style="margin-top:16px;display:flex;gap:6px;justify-content:center;">
-          <div style="width:32px;height:32px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--on-green);">M</div>
-          <div style="width:32px;height:32px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--on-green);">T</div>
-          <div style="width:32px;height:32px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--on-green);">W</div>
-          <div style="width:32px;height:32px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--on-green);">T</div>
-          <div style="width:32px;height:32px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--on-green);">F</div>
-          <div style="width:32px;height:32px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--muted);">S</div>
-          <div style="width:32px;height:32px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--muted);">S</div>
-        </div>
-      </div>
-
-      <div class="bento-card bc-third">
-        <span class="bento-icon"><svg class="ic"><use href="#i-globe"/></svg></span>
-        <h3>5 Languages</h3>
-        <p>Reports, AI chat and the whole app adapt instantly to your language of choice.</p>
-        <div style="margin-top:14px;display:flex;gap:6px;flex-wrap:wrap;"><span style="padding:4px 10px;border-radius:50px;background:var(--mint);color:var(--green);font-size:12px;font-weight:700;">EN</span><span style="padding:4px 10px;border-radius:50px;background:var(--mint);color:var(--green);font-size:12px;font-weight:700;">DE</span><span style="padding:4px 10px;border-radius:50px;background:var(--mint);color:var(--green);font-size:12px;font-weight:700;">ES</span><span style="padding:4px 10px;border-radius:50px;background:var(--mint);color:var(--green);font-size:12px;font-weight:700;">FR</span><span style="padding:4px 10px;border-radius:50px;background:var(--mint);color:var(--green);font-size:12px;font-weight:700;">VI</span></div>
-      </div>
-
-      <div class="bento-card bc-full">
-        <span class="bento-icon"><svg class="ic"><use href="#i-file"/></svg></span>
-        <h3>Doctor-Ready Reports <span class="badge-plus">Free</span></h3>
-        <p>Export an overview (one row per day) or a chronological timeline as PDF or Excel, free — ready to bring to an appointment. Add your AI analysis as a PDF too.</p>
-      </div>
-
-    </div>
-  </div>
-</section>
-
-<!-- TRUST: PRICING + PRIVACY -->
-<section style="padding-top:0;">
-  <div class="section-wrap">
-    <div class="section-label">Trust &amp; Pricing</div>
-    <h2 class="section-h">Know exactly what<br/>you're getting.</h2>
-
-    <div style="background:var(--mint);border-radius:20px;padding:24px 28px;margin:32px 0;">
-      <p style="font-size:16px;line-height:1.7;color:var(--text);margin:0;">"Sanolyze helps you spot patterns in your own health history. Its insights are not diagnoses and do not prove that one behavior causes a symptom. Use them as a starting point for your own decisions and conversations with a healthcare professional."</p>
-    </div>
-
-    <div class="price-grid">
+<!-- PRICING -->
+<section class="band band-soft" id="pricing">
+  <div class="wrap">
+    <div class="kicker">Pricing</div>
+    <h2>Free to start. Free to stay.</h2>
+<div class="price-grid">
       <div class="price-card">
         <div class="price-name">Free</div>
         <div class="price-sub">Everything you need to track and understand your day.</div>
@@ -1040,29 +817,22 @@ footer .brand-mark{width:24px;height:24px;border-radius:7px;}
       </div>
     </div>
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:32px;align-items:start;background:var(--card);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow);padding:32px;">
-      <div>
-        <span class="bento-icon"><svg class="ic"><use href="#i-lock"/></svg></span>
-        <h3 style="font-family:var(--serif);font-weight:750;font-size:20px;margin-bottom:8px;">Private by design</h3>
-        <p style="font-size:14px;color:var(--muted);line-height:1.7;">Your health data is stored securely in your own account, tied to your login. It is never sold, never shared with advertisers, and never used to profile you.</p>
-      </div>
-      <div style="font-size:13px;color:var(--muted);line-height:2;">
-        <div><strong style="color:var(--text);">What's stored:</strong> everything you log — meals, symptoms, sleep, etc.</div>
-        <div><strong style="color:var(--text);">What's sent to the AI:</strong> only the data needed to answer your specific question or generate your report, sent on-demand.</div>
-        <div><strong style="color:var(--text);">Retention:</strong> AI requests are not used to train models.</div>
-        <div><strong style="color:var(--text);">Deletion:</strong> you can delete any entry, or your whole account and data, at any time from the You tab.</div>
-      </div>
+    <div class="privacy">
+      <div><span class="bento-icon"><svg class="ic"><use href="#i-lock"/></svg></span><h3>Private by design</h3><p>Stored in your own account. Never sold, never shown to advertisers.</p></div>
+      <div><span class="bento-icon"><svg class="ic"><use href="#i-spark"/></svg></span><h3>AI only when you ask</h3><p>Only the data needed for your question is sent, and it isn’t used to train models.</p></div>
+      <div><span class="bento-icon"><svg class="ic"><use href="#i-file"/></svg></span><h3>Delete anytime</h3><p>Remove any entry, or your whole account, from the You tab.</p></div>
     </div>
+    <p class="small center" style="margin-top:28px;">Sanolyze helps you keep notes and spot patterns. It does not diagnose or treat any condition.</p>
   </div>
 </section>
 
 <!-- TRY THE AI -->
-<section id="try-ai" style="padding:80px 24px;">
-  <div class="section-wrap" style="max-width:640px;">
-    <div class="section-label">Try it now</div>
-    <h2 class="section-h">Ask the AI anything<br/>about gut health.</h2>
-    <p class="section-sub">No signup needed. Describe a symptom, a meal, or a pattern you've noticed — see what Sanolyze's AI can tell you. <strong id="trial-remaining-note" style="color:var(--text);"></strong></p>
-    <div style="background:var(--card);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow);padding:20px;margin-top:24px;">
+<section class="band" id="try-ai">
+  <div class="wrap narrow">
+    <div class="kicker">Try it now</div>
+    <h2>Ask the AI about gut health.</h2>
+    <p class="lead lead-dark">No signup needed. Describe a symptom, a meal or a pattern you’ve noticed. <strong id="trial-remaining-note"></strong></p>
+<div style="background:var(--card);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow);padding:20px;margin-top:24px;">
       <div id="trial-messages" style="display:flex;flex-direction:column;gap:10px;max-height:320px;overflow-y:auto;margin-bottom:14px;"></div>
       <div style="display:flex;gap:8px;">
         <input id="trial-input" type="text" placeholder="e.g. Why might I feel bloated after eating dairy?" style="flex:1;min-width:0;padding:12px 14px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:var(--sans);font-size:14px;outline:none;"/>
@@ -1072,28 +842,23 @@ footer .brand-mark{width:24px;height:24px;border-radius:7px;}
   </div>
 </section>
 
-<!-- CTA -->
-<section class="cta-section">
-  <div class="cta-inner">
-    <h2>30 seconds a day.<br/>Build a health history<br/>you can actually learn from.</h2>
-    <p>Free to start, no credit card. Works on any phone or laptop — add to your home screen for the full app experience.</p>
-    <a href="https://daily-me-app-rose.vercel.app" class="btn-primary" style="font-size:16px;padding:16px 40px;">Start tracking free →</a>
-    <div class="cta-tags">
-      <span class="cta-tag">Free to start</span>
-      <span class="cta-tag">Works on iPhone &amp; Android</span>
-      <span class="cta-tag">Also on desktop</span>
-      <span class="cta-tag">Private &amp; secure</span>
-      <span class="cta-tag">Not a diagnostic tool</span>
-      <span class="cta-tag">5 languages</span>
+<!-- FINAL CTA -->
+<section class="final">
+  <div class="wrap final-grid">
+    <div>
+      <h2>30 seconds a day. A health history you can <span class="acc">learn from.</span></h2>
+      <p class="lead">Works on any phone or laptop. Add it to your home screen for the full app feel.</p>
+      <a class="btn" href="https://daily-me-app-rose.vercel.app">Start tracking free <span aria-hidden="true">→</span></a>
     </div>
+    <div class="final-pic" aria-hidden="true"><div class="ph"><img src="img/insights.webp" alt=""/></div></div>
   </div>
 </section>
 
-<!-- FOOTER -->
-<footer>
-  <div><span class="brand"><svg class="brand-mark" aria-hidden="true"><use href="#logo"/></svg>Sanolyze</span></div>
-  <p style="margin-bottom:8px;">Your personal health diary</p>
-  <p><a href="https://daily-me-app-rose.vercel.app">Open the app</a> · Built with care · Not a medical device</p>
+<footer class="ft">
+  <div class="wrap ft-in">
+    <span class="brand"><svg class="brand-mark" aria-hidden="true"><use href="#logo"/></svg>Sanolyze</span>
+    <p>Your personal health diary · <a href="https://daily-me-app-rose.vercel.app">Open the app</a> · Not a medical device</p>
+  </div>
 </footer>
 
 <script>
