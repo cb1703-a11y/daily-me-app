@@ -403,10 +403,26 @@ input:focus,textarea:focus,select:focus{border-color:var(--a1);background:var(--
 
 @keyframes scanBeam{0%{top:0}100%{top:100%}}
 @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* Reports screen in the Sanolyze look (2026-12) */
+.mode-ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 13%,var(--card));flex:none;}
+.mode-ic svg{width:20px;height:20px;}
+.mode-btn.active{border-color:var(--a1);background:var(--mint);}
+.dl-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--a1);background:var(--mint);}
+.dl-ic svg{width:22px;height:22px;}
+.share-btn2{border-radius:var(--r);box-shadow:var(--shadow);padding:14px 12px;}
+.rep-disclaimer{background:color-mix(in srgb,var(--coral) 9%,var(--card));border-left:3px solid var(--coral);border-radius:var(--rs);padding:10px 12px;margin-bottom:10px;font-size:12px;color:var(--text);line-height:1.55;}
+#ai-report-content{box-shadow:var(--shadow);}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-list" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 9.5h16M10 9.5V20" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v4.5l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3.5l1.9 5.1 5.1 1.9-5.1 1.9L12 17.5l-1.9-5.1L5 10.5l5.1-1.9z M18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-8l-4 3.5V16H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10.5A.5.5 0 0 1 6.5 20V4a.5.5 0 0 1 .5-.5z M14 3.5V8h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9.5 13h5M9.5 16.5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="i-sheet" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 10h16M4 15h16M10 4v16" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
 <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3c3.5 4.6 6 8 6 11a6 6 0 0 1-12 0c0-3 2.5-6.4 6-11z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
 <symbol id="i-plate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
 <symbol id="i-gut" viewBox="0 0 24 24"><path d="M7 5h8a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
@@ -873,7 +889,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--a1);background:var(--
 <div class="screen" id="screen-report">
   <div class="std-header"><h1 data-i18n="nav_insights">Insights</h1>
     <div class="seg-switch"><button onclick="showScreen('charts')" data-i18n="seg_trends">Trends</button><button class="on" onclick="showScreen('report')" data-i18n="seg_reports">Reports</button></div></div>
-  <div class="slabel">1. Select Period</div>
+  <div class="slabel" id="rep-period-slabel">Period</div>
   <div class="card" style="margin:0 16px 12px;">
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
       <button class="period-chip active" id="pc-7" onclick="setPeriod(7)">Last 7 days</button>
@@ -889,23 +905,23 @@ input:focus,textarea:focus,select:focus{border-color:var(--a1);background:var(--
     </div>
     <div id="period-summary" style="font-size:11px;color:var(--muted);text-align:center;margin-top:4px;"></div>
   </div>
-  <div class="slabel">2. Report Type</div>
+  <div class="slabel" id="rep-type-slabel">Report type</div>
   <div style="display:flex;flex-direction:column;gap:8px;margin:0 16px 12px;">
     <button class="mode-btn active" id="mode-overview" onclick="selectMode('overview')">
-      <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:22px">📋</span><div style="font-weight:600;font-size:13px"><span id="mode-overview-t">Overview</span></div></div>
-      <div id="mode-overview-s" style="font-size:11px;color:var(--muted);margin-top:2px;margin-left:30px">One row per day · PDF &amp; Excel</div>
+      <div style="display:flex;align-items:center;gap:8px;"><span class="mode-ic" style="--c:#1f6f54"><svg><use href="#i-list"/></svg></span><div style="font-weight:600;font-size:13px"><span id="mode-overview-t">Overview</span></div></div>
+      <div id="mode-overview-s" style="font-size:11px;color:var(--muted);margin-top:2px;margin-left:44px">One row per day · PDF &amp; Excel</div>
     </button>
     <button class="mode-btn" id="mode-chronological" onclick="selectMode('chronological')">
-      <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:22px">🕐</span><div style="font-weight:600;font-size:13px"><span id="mode-chrono-t">Chronological</span></div></div>
-      <div id="mode-chrono-s" style="font-size:11px;color:var(--muted);margin-top:2px;margin-left:30px">Daily flow of entries · PDF &amp; Excel</div>
+      <div style="display:flex;align-items:center;gap:8px;"><span class="mode-ic" style="--c:#2f7fd6"><svg><use href="#i-clock"/></svg></span><div style="font-weight:600;font-size:13px"><span id="mode-chrono-t">Chronological</span></div></div>
+      <div id="mode-chrono-s" style="font-size:11px;color:var(--muted);margin-top:2px;margin-left:44px">Daily flow of entries · PDF &amp; Excel</div>
     </button>
     <button class="mode-btn" id="mode-ai" onclick="selectMode('ai')">
-      <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:22px">🤖</span><div style="font-weight:600;font-size:13px"><span id="mode-ai-t">AI Health Analysis</span></div></div>
-      <div id="mode-ai-s" style="font-size:11px;color:var(--muted);margin-top:2px;margin-left:30px">AI pattern analysis &amp; recommendations · PDF</div>
+      <div style="display:flex;align-items:center;gap:8px;"><span class="mode-ic" style="--c:#ff6b4a"><svg><use href="#i-spark"/></svg></span><div style="font-weight:600;font-size:13px"><span id="mode-ai-t">AI Health Analysis</span></div></div>
+      <div id="mode-ai-s" style="font-size:11px;color:var(--muted);margin-top:2px;margin-left:44px">AI pattern analysis &amp; recommendations · PDF</div>
     </button>
     <button class="mode-btn" id="mode-chat" onclick="selectMode('chat')">
-      <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:22px">💬</span><div style="font-weight:600;font-size:13px"><span id="mode-chat-t">Chat with Your Data</span></div></div>
-      <div id="mode-chat-s" style="font-size:11px;color:var(--muted);margin-top:2px;margin-left:30px">Ask questions, get answers from your log</div>
+      <div style="display:flex;align-items:center;gap:8px;"><span class="mode-ic" style="--c:#6d5bd0"><svg><use href="#i-chat"/></svg></span><div style="font-weight:600;font-size:13px"><span id="mode-chat-t">Chat with Your Data</span></div></div>
+      <div id="mode-chat-s" style="font-size:11px;color:var(--muted);margin-top:2px;margin-left:44px">Ask questions, get answers from your log</div>
     </button>
   </div>
   <div id="chat-mode-wrap" style="display:none;margin:0 16px 14px;">
@@ -924,15 +940,15 @@ input:focus,textarea:focus,select:focus{border-color:var(--a1);background:var(--
   </div>
   <div id="rep-preview" style="display:none;margin-bottom:80px;">
     <div id="rep-download-btns" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 16px 12px;">
-      <button class="share-btn2" onclick="doExport('pdf')"><span style="font-size:24px">📄</span><span id="dl-pdf-label" style="font-size:12px;font-weight:600">Download PDF</span></button>
-      <button class="share-btn2" onclick="doExport('excel')"><span style="font-size:24px">📊</span><span id="dl-excel-label" style="font-size:12px;font-weight:600">Download Excel</span></button>
+      <button class="share-btn2" onclick="doExport('pdf')"><span class="dl-ic"><svg><use href="#i-file"/></svg></span><span id="dl-pdf-label" style="font-size:12px;font-weight:600">Download PDF</span></button>
+      <button class="share-btn2" onclick="doExport('excel')"><span class="dl-ic"><svg><use href="#i-sheet"/></svg></span><span id="dl-excel-label" style="font-size:12px;font-weight:600">Download Excel</span></button>
     </div>
     <div id="ai-report-output" style="display:none;margin:0 16px 12px;">
-      <div style="background:rgba(251,146,60,.08);border:1px solid rgba(251,146,60,.25);border-radius:var(--rs);padding:10px 12px;margin-bottom:10px;font-size:11px;color:var(--a4);line-height:1.6;">
-        ⚕️ <strong id="disclaimer-title">Medical Disclaimer:</strong> <span id="disclaimer-body">This AI analysis is for informational purposes only. Not a medical certificate. Always consult a qualified healthcare professional.</span>
+      <div class="rep-disclaimer">
+        <strong id="disclaimer-title">Medical Disclaimer:</strong> <span id="disclaimer-body">This AI analysis is for informational purposes only. Not a medical certificate. Always consult a qualified healthcare professional.</span>
       </div>
       <div id="ai-report-content" style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;font-size:13px;line-height:1.8;"></div>
-      <button class="share-btn2" style="width:100%;padding:12px;margin-top:8px;" onclick="exportAIPDF()"><span style="font-size:22px">📄</span><span style="font-size:12px;font-weight:600">Download AI Report PDF</span></button>
+      <button class="share-btn2" style="width:100%;padding:12px;margin-top:8px;" onclick="exportAIPDF()"><span class="dl-ic"><svg><use href="#i-file"/></svg></span><span style="font-size:12px;font-weight:600">Download AI Report PDF</span></button>
     </div>
   </div>
 </div>
@@ -1277,7 +1293,8 @@ var I18N={
     mode_chrono_t:'Chronological',mode_chrono_s:'Daily flow of entries · PDF & Excel',
     mode_ai_t:'AI Health Analysis',mode_ai_s:'AI pattern analysis & recommendations · PDF',
     mode_chat_t:'Chat with Your Data',mode_chat_s:'Ask questions, get answers from your log',
-    generate_btn:'✨ Generate Report',dl_pdf_btn:'Download PDF',dl_excel_btn:'Download Excel',
+    generate_btn:'Generate Report',dl_pdf_btn:'Download PDF',dl_excel_btn:'Download Excel',
+    pdf_footer_note:'Self-logged data, not a medical document',pdf_page:'Page',pdf_kpi_days:'Days logged',pdf_kpi_water:'Water per day',pdf_kpi_sleep:'Average sleep',pdf_kpi_weight:'Weight change',pdf_kpi_move:'Activity',rep_period:'Period',rep_type:'Report type',
     disclaimer_title:'Medical Disclaimer:',disclaimer_body:'This AI analysis is for informational purposes only. Not a medical certificate. Always consult a qualified healthcare professional.',
     chat_hint:'💬 Ask anything about your logged data — e.g. "How\'s my sleep been this week?" or "Any pattern with my stool and dairy?"',
     chat_placeholder:'Ask about your data…',
@@ -1326,7 +1343,8 @@ var I18N={
     mode_chrono_t:'Chronologisch',mode_chrono_s:'Täglicher Ablauf der Einträge · PDF & Excel',
     mode_ai_t:'KI-Gesundheitsanalyse',mode_ai_s:'KI-Musteranalyse & Empfehlungen · PDF',
     mode_chat_t:'Mit deinen Daten chatten',mode_chat_s:'Stelle Fragen zu deinem Protokoll',
-    generate_btn:'✨ Bericht erstellen',dl_pdf_btn:'PDF herunterladen',dl_excel_btn:'Excel herunterladen',
+    generate_btn:'Bericht erstellen',dl_pdf_btn:'PDF herunterladen',dl_excel_btn:'Excel herunterladen',
+    pdf_footer_note:'Selbst erfasste Daten, kein medizinisches Dokument',pdf_page:'Seite',pdf_kpi_days:'Tage erfasst',pdf_kpi_water:'Wasser pro Tag',pdf_kpi_sleep:'Schlaf im Schnitt',pdf_kpi_weight:'Gewichtsänderung',pdf_kpi_move:'Bewegung',rep_period:'Zeitraum',rep_type:'Berichtsart',
     disclaimer_title:'Medizinischer Hinweis:',disclaimer_body:'Diese KI-Analyse dient nur zu Informationszwecken. Kein medizinisches Attest. Konsultiere immer eine qualifizierte Fachkraft.',
     chat_hint:'💬 Frag alles zu deinen erfassten Daten — z. B. „Wie war mein Schlaf diese Woche?" oder „Gibt es ein Muster bei Stuhlgang und Milchprodukten?"',
     chat_placeholder:'Frage zu deinen Daten…',
@@ -1375,7 +1393,8 @@ var I18N={
     mode_chrono_t:'Cronológico',mode_chrono_s:'Flujo diario de entradas · PDF y Excel',
     mode_ai_t:'Análisis de salud con IA',mode_ai_s:'Análisis de patrones y recomendaciones · PDF',
     mode_chat_t:'Chatea con tus datos',mode_chat_s:'Haz preguntas y recibe respuestas de tu registro',
-    generate_btn:'✨ Generar informe',dl_pdf_btn:'Descargar PDF',dl_excel_btn:'Descargar Excel',
+    generate_btn:'Generar informe',dl_pdf_btn:'Descargar PDF',dl_excel_btn:'Descargar Excel',
+    pdf_footer_note:'Datos registrados por ti, no es un documento médico',pdf_page:'Página',pdf_kpi_days:'Días registrados',pdf_kpi_water:'Agua por día',pdf_kpi_sleep:'Sueño medio',pdf_kpi_weight:'Cambio de peso',pdf_kpi_move:'Actividad',rep_period:'Periodo',rep_type:'Tipo de informe',
     disclaimer_title:'Aviso médico:',disclaimer_body:'Este análisis de IA es solo informativo. No es un certificado médico. Consulta siempre a un profesional cualificado.',
     chat_hint:'💬 Pregunta lo que quieras sobre tus datos — p. ej. "¿Cómo ha sido mi sueño esta semana?" o "¿Hay algún patrón entre las heces y los lácteos?"',
     chat_placeholder:'Pregunta sobre tus datos…',
@@ -1424,7 +1443,8 @@ var I18N={
     mode_chrono_t:'Chronologique',mode_chrono_s:'Déroulé quotidien des entrées · PDF & Excel',
     mode_ai_t:'Analyse de santé IA',mode_ai_s:'Analyse de tendances & recommandations · PDF',
     mode_chat_t:'Discuter avec vos données',mode_chat_s:'Posez des questions, obtenez des réponses de votre journal',
-    generate_btn:'✨ Générer le rapport',dl_pdf_btn:'Télécharger le PDF',dl_excel_btn:'Télécharger Excel',
+    generate_btn:'Générer le rapport',dl_pdf_btn:'Télécharger le PDF',dl_excel_btn:'Télécharger Excel',
+    pdf_footer_note:'Données saisies par vous, pas un document médical',pdf_page:'Page',pdf_kpi_days:'Jours saisis',pdf_kpi_water:'Eau par jour',pdf_kpi_sleep:'Sommeil moyen',pdf_kpi_weight:'Variation de poids',pdf_kpi_move:'Activité',rep_period:'Période',rep_type:'Type de rapport',
     disclaimer_title:'Avertissement médical :',disclaimer_body:"Cette analyse par IA est fournie à titre informatif uniquement. Ce n'est pas un certificat médical. Consultez toujours un professionnel de santé qualifié.",
     chat_hint:'💬 Posez n\'importe quelle question sur vos données — p. ex. « Comment était mon sommeil cette semaine ? » ou « Y a-t-il un lien entre mes selles et les produits laitiers ? »',
     chat_placeholder:'Posez une question sur vos données…',
@@ -1473,7 +1493,8 @@ var I18N={
     mode_chrono_t:'Theo thời gian',mode_chrono_s:'Diễn biến các mục theo ngày · PDF & Excel',
     mode_ai_t:'Phân tích sức khỏe AI',mode_ai_s:'AI phân tích xu hướng & đề xuất · PDF',
     mode_chat_t:'Trò chuyện với dữ liệu',mode_chat_s:'Đặt câu hỏi, nhận câu trả lời từ nhật ký của bạn',
-    generate_btn:'✨ Tạo báo cáo',dl_pdf_btn:'Tải PDF',dl_excel_btn:'Tải Excel',
+    generate_btn:'Tạo báo cáo',dl_pdf_btn:'Tải PDF',dl_excel_btn:'Tải Excel',
+    pdf_footer_note:'Dữ liệu bạn tự ghi, không phải tài liệu y tế',pdf_page:'Trang',pdf_kpi_days:'Số ngày đã ghi',pdf_kpi_water:'Nước mỗi ngày',pdf_kpi_sleep:'Ngủ trung bình',pdf_kpi_weight:'Thay đổi cân nặng',pdf_kpi_move:'Vận động',rep_period:'Khoảng thời gian',rep_type:'Loại báo cáo',
     disclaimer_title:'Lưu ý y tế:',disclaimer_body:'Phân tích AI này chỉ mang tính tham khảo. Không phải giấy chứng nhận y tế. Luôn tham khảo ý kiến chuyên gia y tế có chuyên môn.',
     chat_hint:'💬 Hỏi bất cứ điều gì về dữ liệu đã ghi của bạn — ví dụ: "Giấc ngủ của tôi tuần này thế nào?" hoặc "Có mối liên hệ nào giữa phân và sữa không?"',
     chat_placeholder:'Hỏi về dữ liệu của bạn…',
@@ -1661,7 +1682,7 @@ function applyReportTranslations(){
     ['mode-chrono-t','mode_chrono_t'],['mode-chrono-s','mode_chrono_s'],
     ['mode-ai-t','mode_ai_t'],['mode-ai-s','mode_ai_s'],
     ['mode-chat-t','mode_chat_t'],['mode-chat-s','mode_chat_s'],
-    ['generate-btn-label','generate_btn'],
+    ['generate-btn-label','generate_btn'],['rep-period-slabel','rep_period'],['rep-type-slabel','rep_type'],
     ['dl-pdf-label','dl_pdf_btn'],['dl-excel-label','dl_excel_btn'],
     ['disclaimer-title','disclaimer_title'],['disclaimer-body','disclaimer_body'],
     ['chat-hint','chat_hint'],
@@ -2180,7 +2201,7 @@ function detail(e){
   if(e.type==='meal')return (e.mealType?e.mealType.charAt(0).toUpperCase()+e.mealType.slice(1)+': ':'')+esc(e.text||'')+(e.kcal?' · '+e.kcal+' kcal':'')+((e.protein||e.fat||e.carbs)?' · P'+Math.round(e.protein||0)+' F'+Math.round(e.fat||0)+' C'+Math.round(e.carbs||0)+'g':'');
   if(e.type==='drink')return esc(e.drinkType||'')+' · '+e.ml+' ml'+(e.kcal?' · '+e.kcal+' kcal':'');
   if(e.type==='sport')return esc(e.sportType||'')+' · '+e.min+' min'+(e.notes?' · '+esc(e.notes):'');
-  if(e.type==='feeling')return (e.mood?e.mood+' · ':'')+esc(e.text||'–')+(e.weight?' · ⚖️ '+e.weight+(e.weightUnit||'kg'):'')+(e.sleep?' · 😴 '+e.sleep+'h':'');
+  if(e.type==='feeling')return (e.mood?e.mood+' · ':'')+esc(e.text||'–')+(e.weight?' · '+t('col_weight')+' '+e.weight+(e.weightUnit||'kg'):'')+(e.sleep?' · '+t('col_sleep')+' '+e.sleep+'h':'');
   if(e.type==='meds')return e.meds&&e.meds.length?e.meds.join(', '):'Logged';
   return '';
 }
@@ -2865,7 +2886,7 @@ function chronoDetail(e){
   if(e.type==='sport')return trSportLabel(e.sportType||'')+' · '+(e.min||0)+' min'+(e.notes?' · '+e.notes:'');
   if(e.type==='feeling'){
     var moodLbl=MOOD_TO_KEY[e.mood]?t(MOOD_TO_KEY[e.mood]):(e.mood||'');
-    return moodLbl+(e.text?' · '+e.text:'')+(e.weight?' · ⚖️ '+e.weight+(e.weightUnit||'kg'):'')+(e.sleep?' · 😴 '+e.sleep+'h':'');
+    return moodLbl+(e.text?' · '+e.text:'')+(e.weight?' · '+t('col_weight')+' '+e.weight+(e.weightUnit||'kg'):'')+(e.sleep?' · '+t('col_sleep')+' '+e.sleep+'h':'');
   }
   if(e.type==='meds')return e.meds&&e.meds.length?e.meds.join(', '):t('logged_word');
   return '';
@@ -2925,74 +2946,201 @@ function exportExcel(){
   var ws=XLSX.utils.aoa_to_sheet(data);
   ws['!cols']=[{wch:12}].concat(new Array(headers.length-1).fill({wch:16}));
   XLSX.utils.book_append_sheet(wb,ws,'Overview');
-  XLSX.writeFile(wb,'DailyMe-Report.xlsx');
+  XLSX.writeFile(wb,szFileName('Overview','xlsx'));
   toast('📊 Excel downloaded!');
+}
+/* ── Sanolyze PDF look (2026-12): shared header/footer, brand colours and the app font for all PDF reports ── */
+var SZ={ink:[20,32,27],muted:[96,112,104],green:[31,111,84],mint:[234,243,238],coral:[255,107,74],line:[226,232,228],zebra:[246,249,247],faint:[180,190,185]};
+var _pdfAssets=null;
+function _b64(buf){var b=new Uint8Array(buf),s='',CH=0x8000;for(var i=0;i<b.length;i+=CH)s+=String.fromCharCode.apply(null,b.subarray(i,i+CH));return btoa(s);}
+// Loads the app font (Figtree; Be Vietnam Pro for Vietnamese, which Figtree can't fully show) and the app icon once.
+function loadPdfAssets(){
+  var fam=getLang()==='vi'?'BeVietnamPro':'Figtree';
+  if(_pdfAssets&&_pdfAssets.fam===fam)return Promise.resolve(_pdfAssets);
+  var get=function(u){return fetch(u).then(function(r){if(!r.ok)throw new Error(u);return r.arrayBuffer();}).then(_b64);};
+  return Promise.all([get('/fonts/'+fam+'-400.ttf'),get('/fonts/'+fam+'-700.ttf'),get('/fonts/'+fam+'-800.ttf'),get('/icon-192.png').catch(function(){return null;})])
+    .then(function(a){_pdfAssets={fam:fam,f400:a[0],f700:a[1],f800:a[2],icon:a[3]};return _pdfAssets;})
+    .catch(function(e){console.log('PDF assets:',e);_pdfAssets={fam:null,icon:null};return _pdfAssets;});
+}
+// Creates a jsPDF document with the Sanolyze font registered. Falls back to Helvetica if the font can't load.
+function szDoc(orientation){
+  return loadPdfAssets().then(function(A){
+    var doc=new window.jspdf.jsPDF({orientation:orientation,unit:'mm',format:'a4'});
+    doc._szFont='helvetica';doc._szIcon=A.icon;
+    if(A.fam){
+      doc.addFileToVFS('sz-400.ttf',A.f400);doc.addFont('sz-400.ttf','sz','normal');
+      doc.addFileToVFS('sz-700.ttf',A.f700);doc.addFont('sz-700.ttf','sz','bold');
+      doc.addFileToVFS('sz-800.ttf',A.f800);doc.addFont('sz-800.ttf','szx','bold');
+      doc._szFont='sz';
+    }
+    doc.setFont(doc._szFont,'normal');
+    return doc;
+  });
+}
+function szFont(doc,w){ // w: 'normal' | 'bold' | 'heavy'
+  if(w==='heavy')doc.setFont(doc._szFont==='sz'?'szx':'helvetica','bold');else doc.setFont(doc._szFont,w);
+}
+// Emoji can't be drawn in a PDF (they came out as "Ø=Ü" garbage), so they are removed from PDF text.
+function pdfText(s){return String(s==null?'':s).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{20E3}]/gu,'').replace(/[ \t]{2,}/g,' ').trim();}
+function fmtRepDate(s){return new Date(s.split('T')[0]+'T12:00').toLocaleDateString(getLocale(),{day:'numeric',month:'short',year:'numeric'});}
+// Header: app icon + "Sanolyze" + report name on the left; name, period and date on the right. Returns the y below it.
+function szHeader(doc,title){
+  var W=doc.internal.pageSize.getWidth(),L=14,R=W-14,y=12;
+  if(doc._szIcon){try{doc.addImage('data:image/png;base64,'+doc._szIcon,'PNG',L,y,11,11);}catch(e){doc._szIcon=null;}}
+  if(!doc._szIcon){doc.setFillColor.apply(doc,SZ.green);doc.roundedRect(L,y,11,11,2.6,2.6,'F');doc.setTextColor(255);szFont(doc,'heavy');doc.setFontSize(13);doc.text('S',L+5.5,y+8,{align:'center'});doc.setFillColor.apply(doc,SZ.coral);doc.circle(L+8.6,y+2.6,1.1,'F');}
+  szFont(doc,'heavy');doc.setFontSize(15);doc.setTextColor.apply(doc,SZ.ink);doc.text('Sanolyze',L+14,y+5.2);
+  szFont(doc,'normal');doc.setFontSize(9.5);doc.setTextColor.apply(doc,SZ.muted);doc.text(pdfText(title.replace(/^Sanolyze\s*[—-]\s*/,'')),L+14,y+10.2);
+  var userName=window.currentUser?(window.currentUser.displayName||window.currentUser.email||''):'';
+  var ry=y+2.6;doc.setFontSize(8.5);
+  if(userName){szFont(doc,'bold');doc.setTextColor.apply(doc,SZ.ink);doc.text(pdfText(userName),R,ry,{align:'right'});ry+=4.3;}
+  szFont(doc,'normal');doc.setTextColor.apply(doc,SZ.muted);
+  doc.text(t('period_label')+' '+fmtRepDate(window._rFrom||'')+' – '+fmtRepDate(window._rTo||''),R,ry,{align:'right'});ry+=4.3;
+  doc.text(t('generated_label')+' '+new Date().toLocaleDateString(getLocale(),{day:'numeric',month:'short',year:'numeric'})+', '+new Date().toLocaleTimeString(getLocale(),{hour:'2-digit',minute:'2-digit'}),R,ry,{align:'right'});
+  var ly=y+15.5;
+  doc.setDrawColor.apply(doc,SZ.line);doc.setLineWidth(0.3);doc.line(L,ly,R,ly);
+  doc.setDrawColor.apply(doc,SZ.coral);doc.setLineWidth(0.9);doc.line(L,ly,L+18,ly);
+  return ly+6;
+}
+// Footer on every page: note + page numbers. Call once, after all content.
+function szFooters(doc){
+  var n=doc.internal.getNumberOfPages(),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight();
+  for(var i=1;i<=n;i++){
+    doc.setPage(i);szFont(doc,'normal');doc.setFontSize(7.5);doc.setTextColor.apply(doc,SZ.muted);
+    doc.text('Sanolyze  ·  '+t('pdf_footer_note'),14,H-8);
+    doc.text(t('pdf_page')+' '+i+' / '+n,W-14,H-8,{align:'right'});
+  }
+}
+function szFileName(kind,ext){return 'Sanolyze-'+kind+'_'+(window._rFrom||'').split('T')[0]+'_'+(window._rTo||'').split('T')[0]+'.'+ext;}
+// Summary tiles on top of the overview report.
+function szSummaryTiles(doc,y){
+  var from=window._rFrom,to=window._rTo;
+  var es=allEntries.filter(function(e){return e.dt&&e.dt>=from&&e.dt<=to;});
+  var days=(window._rRows||[]).length||1;
+  var logged={};es.forEach(function(e){logged[e.dt.substring(0,10)]=1;});
+  var water=es.filter(function(e){return e.type==='drink'&&(e.drinkType||'')==='Water';}).reduce(function(s,e){return s+(e.ml||0);},0);
+  var sleeps=es.filter(function(e){return e.type==='feeling'&&e.sleep;}).map(function(e){return +e.sleep;});
+  var weights=es.filter(function(e){return e.type==='feeling'&&e.weight;}).sort(function(a,b){return a.dt.localeCompare(b.dt);});
+  var moveMin=es.filter(function(e){return e.type==='sport';}).reduce(function(s,e){return s+(+e.min||0);},0);
+  var nf=function(v,d){return Number(v).toLocaleString(getLocale(),{maximumFractionDigits:d,minimumFractionDigits:d});};
+  var wDelta=weights.length>1?(+weights[weights.length-1].weight)-(+weights[0].weight):null;
+  var tiles=[
+    [t('pdf_kpi_days'),Object.keys(logged).length+' / '+days],
+    [t('pdf_kpi_water'),nf(water/days/1000,1)+' l'],
+    [t('pdf_kpi_sleep'),sleeps.length?nf(sleeps.reduce(function(a,b){return a+b;},0)/sleeps.length,1)+' h':'—'],
+    [t('pdf_kpi_weight'),wDelta===null?'—':(wDelta>0?'+':wDelta<0?'−':'±')+nf(Math.abs(wDelta),1)+' '+(weights[0].weightUnit||'kg')],
+    [t('pdf_kpi_move'),moveMin+' min']
+  ];
+  var W=doc.internal.pageSize.getWidth(),L=14,gap=4,n=tiles.length,tw=(W-28-gap*(n-1))/n,th=15;
+  tiles.forEach(function(tl,i){
+    var x=L+i*(tw+gap);
+    doc.setFillColor.apply(doc,SZ.mint);doc.roundedRect(x,y,tw,th,2.5,2.5,'F');
+    szFont(doc,'normal');doc.setFontSize(7.5);doc.setTextColor.apply(doc,SZ.muted);doc.text(tl[0],x+4,y+5.3);
+    szFont(doc,'heavy');doc.setFontSize(13);doc.setTextColor.apply(doc,SZ.ink);doc.text(tl[1],x+4,y+11.8);
+  });
+  return y+th+5;
+}
+function szTableBase(doc){
+  return {
+    styles:{font:doc._szFont,fontSize:7.3,cellPadding:{top:2.2,bottom:2.2,left:2,right:2},lineColor:SZ.line,lineWidth:0.2,valign:'top',textColor:SZ.ink,overflow:'linebreak'},
+    headStyles:{fillColor:SZ.green,textColor:[255,255,255],fontStyle:'bold',fontSize:7.3,valign:'middle',lineColor:SZ.green},
+    bodyStyles:{fillColor:[255,255,255]},
+    alternateRowStyles:{fillColor:SZ.zebra},
+    margin:{left:14,right:14,top:16,bottom:16}
+  };
 }
 function exportPDF(){
   if(!window.jspdf){toast('⚠ PDF library loading...');return;}
-  var doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
-  var userName=window.currentUser?(window.currentUser.displayName||window.currentUser.email||''):'';
-  doc.setFontSize(14);doc.setTextColor(20);doc.text(t('report_title'),14,14);
-  if(userName){doc.setFontSize(10);doc.setTextColor(60);doc.text(t('patient_label')+' '+userName,14,21);}
-  doc.setFontSize(8);doc.setTextColor(120);doc.text(t('period_label')+' '+window._rFrom.split('T')[0]+' – '+window._rTo.split('T')[0]+'   |   '+t('generated_label')+' '+new Date().toLocaleString(getLocale()),14,userName?26:20);
-  doc.autoTable({
-    head:[window._rCols.map(function(c){return c.h.replace('\n',' ');})],
-    body:window._rRows.map(function(r){return window._rCols.map(function(c){var v=r[c.k];return (v==='–'||v===undefined)?'—':String(v);});}),
-    startY:userName?30:24,
-    styles:{fontSize:7,cellPadding:2,lineColor:[180,195,210],lineWidth:0.2,valign:'middle',textColor:[20,30,50]},
-    headStyles:{fillColor:[30,60,90],textColor:[255,255,255],fontSize:7,fontStyle:'bold',halign:'center'},
-    columnStyles:{0:{fontStyle:'bold',fillColor:[30,60,90],textColor:[255,255,255]}},
-    bodyStyles:{fillColor:[245,248,252],textColor:[20,30,50]},
-    alternateRowStyles:{fillColor:[225,235,245],textColor:[20,30,50]},
-    didParseCell:function(d){if(d.section==='body'&&d.cell.text[0]==='—'){d.cell.styles.textColor=[160,175,190];}}
+  return szDoc('landscape').then(function(doc){
+    var y=szHeader(doc,t('report_title'));
+    y=szSummaryTiles(doc,y);
+    var o=szTableBase(doc);
+    o.head=[window._rCols.map(function(c){return c.h.replace('\n',' ');})];
+    o.body=window._rRows.map(function(r){return window._rCols.map(function(c){var v=r[c.k];return (v==='–'||v===undefined||v==='')?'—':pdfText(String(v));});});
+    o.startY=y;
+    o.columnStyles={0:{fontStyle:'bold',fillColor:SZ.mint,textColor:SZ.ink,cellWidth:20}};
+    o.didParseCell=function(d){if(d.section==='body'&&d.cell.text[0]==='—'){d.cell.styles.textColor=SZ.faint;}};
+    doc.autoTable(o);
+    szFooters(doc);
+    doc.save(szFileName('Overview','pdf'));
+    toast('📄 PDF downloaded!');
   });
-  doc.save('DailyMe-Overview.pdf');
-  toast('📄 PDF downloaded!');
 }
 function exportChronoPDF(){
   if(!window.jspdf){toast('⚠ PDF library loading...');return;}
   var days=window._rChronoDays||[];
   if(!days.length){toast('⚠ Generate report first');return;}
-  var doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
-  var userName=window.currentUser?(window.currentUser.displayName||window.currentUser.email||''):'';
-  var marginL=14,marginR=14;
-  var usableW=297-marginL-marginR;
-  var colW=38; // wider than before for readability, still keeps a 7-day report on one page
-  var colsPerPage=Math.max(1,Math.floor(usableW/colW));
-
-  function drawHeader(){
-    doc.setFontSize(14);doc.setTextColor(20);doc.text(t('chrono_report_title'),marginL,14);
-    if(userName){doc.setFontSize(10);doc.setTextColor(60);doc.text(t('patient_label')+' '+userName,marginL,21);}
-    doc.setFontSize(8);doc.setTextColor(120);
-    doc.text(t('period_label')+' '+window._rFrom.split('T')[0]+' – '+window._rTo.split('T')[0]+'   |   '+t('generated_label')+' '+new Date().toLocaleString(getLocale()),marginL,userName?26:20);
-    return userName?32:26;
-  }
-
-  for(var i=0;i<days.length;i+=colsPerPage){
-    if(i>0)doc.addPage();
-    var startY=drawHeader();
-    var chunk=days.slice(i,i+colsPerPage);
-    var head=[chunk.map(function(d){return d.date;})];
-    var chunkMaxRows=chunk.reduce(function(m,d){return Math.max(m,d.items.length);},0);
-    var body=[];
-    for(var r=0;r<chunkMaxRows;r++){
-      body.push(chunk.map(function(d){var it=d.items[r];return it?(it.time+'\n'+it.text):'';}));
+  return szDoc('landscape').then(function(doc){
+    var colsPerPage=7,colW=(297-28)/colsPerPage; // a week fits on one page
+    for(var i=0;i<days.length;i+=colsPerPage){
+      if(i>0)doc.addPage();
+      var startY=szHeader(doc,t('chrono_report_title'));
+      var chunk=days.slice(i,i+colsPerPage);
+      var maxRows=chunk.reduce(function(m,d){return Math.max(m,d.items.length);},0);
+      var body=[];
+      for(var r=0;r<maxRows;r++)body.push(chunk.map(function(d){var it=d.items[r];return it?(it.time+'\n'+pdfText(it.text)):'';}));
+      if(!maxRows)body.push(chunk.map(function(){return '—';}));
+      var colStyles={};chunk.forEach(function(_,ci){colStyles[ci]={cellWidth:colW};});
+      var o=szTableBase(doc);
+      o.head=[chunk.map(function(d){return d.date;})];o.body=body;o.startY=startY;o.columnStyles=colStyles;
+      o.styles.fontSize=7.5;
+      // Time on the first line in coral, entry text below in ink (autotable can't mix colours in one cell, so we draw it ourselves).
+      o.willDrawCell=function(d){if(d.section==='body'&&d.cell.raw){d.cell._lines=d.cell.text;d.cell.text=[];}};
+      o.didDrawCell=function(d){
+        var ls=d.cell._lines;if(!ls||!ls.length)return;
+        var x=d.cell.x+2,yy=d.cell.y+2.2+2.5,lh=7.5*0.3528*1.15;
+        szFont(doc,'bold');doc.setFontSize(7.5);doc.setTextColor.apply(doc,SZ.coral);doc.text(ls[0],x,yy);
+        szFont(doc,'normal');doc.setTextColor.apply(doc,SZ.ink);
+        for(var k=1;k<ls.length;k++)doc.text(ls[k],x,yy+k*lh);
+      };
+      doc.autoTable(o);
     }
-    if(!chunkMaxRows)body.push(chunk.map(function(){return '–';}));
-    var colStyles={};
-    chunk.forEach(function(_,ci){colStyles[ci]={cellWidth:colW};});
-    doc.autoTable({
-      head:head,body:body,startY:startY,margin:{left:marginL,right:marginR},
-      styles:{fontSize:7.5,cellPadding:2,lineColor:[200,210,220],lineWidth:0.15,valign:'top',textColor:[30,40,55],overflow:'linebreak'},
-      headStyles:{fillColor:[46,166,110],textColor:[255,255,255],fontSize:8.5,fontStyle:'bold',halign:'left'},
-      bodyStyles:{fillColor:[248,250,252]},
-      alternateRowStyles:{fillColor:[236,242,248]},
-      columnStyles:colStyles
-    });
-  }
-  doc.save('DailyMe-Chronological.pdf');
-  toast('📄 PDF downloaded!');
+    szFooters(doc);
+    doc.save(szFileName('Chronological','pdf'));
+    toast('📄 PDF downloaded!');
+  });
 }
+function exportAIPDF(){
+  if(!window._aiText){toast('⚠ Generate AI report first');return;}
+  if(!window.jspdf){toast('⚠ PDF library not ready');return;}
+  return szDoc('portrait').then(function(doc){
+    var L=14,W=210-28,y=szHeader(doc,t('ai_report_title')),BOTTOM=280;
+    // Disclaimer: soft coral box with a coral bar on the left
+    szFont(doc,'normal');doc.setFontSize(8);
+    var dl=doc.splitTextToSize(t('disclaimer_title')+' '+t('disclaimer_body'),W-10);
+    var bh=dl.length*3.8+6;
+    doc.setFillColor(255,240,236);doc.roundedRect(L,y,W,bh,2,2,'F');
+    doc.setFillColor.apply(doc,SZ.coral);doc.rect(L,y,1.4,bh,'F');
+    doc.setTextColor(150,58,36);doc.text(dl,L+5,y+5.2);
+    y+=bh+7;
+    var need=function(h){if(y+h>BOTTOM){doc.addPage();y=20;}};
+    window._aiText.split('\n').forEach(function(raw){
+      var line=raw.trim();
+      if(!line){y+=2;return;}
+      var isHead=/^(📋|📈|🔍|⚠️|⚠|🩺|🧪|#+\s)/.test(line);
+      var clean=pdfText(line.replace(/\*\*/g,'').replace(/^#+\s*/,''));
+      if(isHead){
+        need(14);y+=3;
+        doc.setFillColor.apply(doc,SZ.coral);doc.roundedRect(L,y-3.3,2.4,4,0.8,0.8,'F');
+        szFont(doc,'heavy');doc.setFontSize(11.5);doc.setTextColor.apply(doc,SZ.green);doc.text(clean,L+5,y);
+        y+=6.5;return;
+      }
+      var bullet=/^[-•*]\s+/.test(line);
+      if(bullet)clean=pdfText(line.replace(/^[-•*]\s+/,'').replace(/\*\*/g,''));
+      szFont(doc,'normal');doc.setFontSize(9.5);doc.setTextColor.apply(doc,SZ.ink);
+      var ind=bullet?5:0,ls=doc.splitTextToSize(clean,W-ind);
+      ls.forEach(function(l,k){
+        need(5);
+        if(bullet&&k===0){doc.setFillColor.apply(doc,SZ.coral);doc.circle(L+1.4,y-1.2,0.8,'F');}
+        doc.text(l,L+ind,y);y+=4.8;
+      });
+      y+=1.2;
+    });
+    szFooters(doc);
+    doc.save(szFileName('AI-Analysis','pdf'));
+    toast('📄 AI Report downloaded!');
+  });
+}
+
 function exportChronoExcel(){
   var days=window._rChronoDays||[];
   if(!days.length){toast('⚠ Generate report first');return;}
@@ -3009,7 +3157,7 @@ function exportChronoExcel(){
   var ws=XLSX.utils.aoa_to_sheet(data);
   ws['!cols']=cols;
   XLSX.utils.book_append_sheet(wb,ws,'Chronological');
-  XLSX.writeFile(wb,'DailyMe-Chronological.xlsx');
+  XLSX.writeFile(wb,szFileName('Chronological','xlsx'));
   toast('📊 Excel downloaded!');
 }
 async function genAIReport(from,to){
@@ -3068,29 +3216,6 @@ function toggleAIReportWhy(){
   var el=document.getElementById('ai-report-why-body');
   if(el)el.style.display=el.style.display==='none'?'block':'none';
 }
-function exportAIPDF(){
-  if(!window._aiText){toast('⚠ Generate AI report first');return;}
-  if(!window.jspdf){toast('⚠ PDF library not ready');return;}
-  var doc=new window.jspdf.jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
-  var userName=window.currentUser?(window.currentUser.displayName||window.currentUser.email||''):'';
-  doc.setFontSize(16);doc.setTextColor(20);doc.text(t('ai_report_title'),14,18);
-  if(userName){doc.setFontSize(10);doc.setTextColor(60);doc.text(t('patient_label')+' '+userName,14,26);}
-  doc.setFontSize(8);doc.setTextColor(120);doc.text(t('period_label')+' '+(window._rFrom||'').split('T')[0]+' – '+(window._rTo||'').split('T')[0]+'   '+t('generated_label')+' '+new Date().toLocaleString(getLocale()),14,userName?32:26);
-  var dy=userName?38:32;
-  doc.setFontSize(7.5);
-  var disclaimerLines=doc.splitTextToSize(t('disclaimer_title')+' '+t('disclaimer_body'),176);
-  var boxH=Math.max(16,disclaimerLines.length*4+6);
-  doc.setFillColor(255,247,235);doc.setDrawColor(251,146,60);doc.roundedRect(14,dy,182,boxH,2,2,'FD');
-  doc.setTextColor(150,80,0);
-  doc.text(disclaimerLines,16,dy+6);
-  doc.setTextColor(30);doc.setFontSize(9.5);
-  var lines=doc.splitTextToSize(window._aiText.replace(/\*\*/g,''),175);
-  var y=dy+boxH+6;
-  lines.forEach(function(line){if(y>280){doc.addPage();y=20;}doc.text(line,14,y);y+=5;});
-  doc.save('DailyMe-AI-Report.pdf');
-  toast('📄 AI Report downloaded!');
-}
-
 /* ── CHAT WITH YOUR DATA ── */
 var chatHistory=[]; // {role:'user'|'assistant', content:string} — sent fresh each turn along with full raw log
 function buildRawLogText(){
