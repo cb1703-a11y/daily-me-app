@@ -6,34 +6,32 @@ import { useT } from "@/lib/i18n";
 import { LanguagePicker } from "./LanguagePicker";
 
 /**
- * Email sign-in with a one-time code typed into the app. A link alone doesn't work for the
- * home-screen app on iPhone: links open in Safari, which keeps its own separate sign-in.
+ * Email + password sign-in. Everything happens inside the app, which matters on iPhone:
+ * links from emails open in Safari, which keeps a separate sign-in from the home-screen app.
  */
 export function SignIn() {
+  const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [email, setEmail] = useState("");
-  const [code, setCode] = useState("");
-  const [sent, setSent] = useState(false);
+  const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const { t } = useT();
 
-  async function sendCode(e: FormEvent) {
+  async function submit(e: FormEvent) {
     e.preventDefault();
-    setBusy(true); setError(null);
-    const { error } = await supabase().auth.signInWithOtp({
-      email: email.trim(),
-      options: { emailRedirectTo: window.location.origin },
-    });
+    setBusy(true); setError(null); setInfo(null);
+    const auth = supabase().auth;
+    const creds = { email: email.trim(), password };
+    if (mode === "signin") {
+      const { error } = await auth.signInWithPassword(creds);
+      if (error) setError(error.message.includes("Invalid login") ? t("wrongPassword") : error.message);
+    } else {
+      const { data, error } = await auth.signUp({ ...creds, options: { emailRedirectTo: window.location.origin } });
+      if (error) setError(error.message.includes("already registered") ? t("alreadyRegistered") : error.message);
+      else if (!data.session) setInfo(t("confirmEmailOn"));
+    }
     setBusy(false);
-    if (error) setError(error.message); else setSent(true);
-  }
-
-  async function verify(e: FormEvent) {
-    e.preventDefault();
-    setBusy(true); setError(null);
-    const { error } = await supabase().auth.verifyOtp({ email: email.trim(), token: code.replace(/\s/g, ""), type: "email" });
-    setBusy(false);
-    if (error) setError(t("codeWrong"));
   }
 
   return (
@@ -44,26 +42,31 @@ export function SignIn() {
         <p className="mt-2 text-muted">{t("tagline")}</p>
       </div>
 
-      {sent ? (
-        <form onSubmit={verify} className="card flex flex-col gap-3">
-          <p className="font-semibold">{t("checkEmail")}</p>
-          <p className="text-muted">{t("codeSent", { email })}</p>
-          <input className="input text-center text-2xl tracking-[0.4em]" required inputMode="numeric" autoComplete="one-time-code"
-            maxLength={10} value={code} onChange={(e) => setCode(e.target.value)} placeholder="123456" aria-label={t("code")} autoFocus />
-          <button className="btn-primary" disabled={busy}>{busy ? t("oneMoment") : t("signIn")}</button>
-          <button type="button" className="btn-ghost" onClick={() => { setSent(false); setCode(""); }}>{t("otherEmail")}</button>
-        </form>
-      ) : (
-        <form onSubmit={sendCode} className="flex flex-col gap-3">
-          <label className="flex flex-col gap-1">
-            <span className="text-sm font-semibold">{t("email")}</span>
-            <input type="email" required autoComplete="email" inputMode="email" value={email}
-              onChange={(e) => setEmail(e.target.value)} className="input" placeholder={t("emailPlaceholder")} />
-          </label>
-          <button className="btn-primary" disabled={busy}>{busy ? t("sending") : t("sendCode")}</button>
-        </form>
-      )}
+      <div className="grid grid-cols-2 rounded-full bg-surface p-1" role="tablist">
+        {(["signin", "signup"] as const).map((m) => (
+          <button key={m} role="tab" aria-selected={mode === m} type="button" onClick={() => { setMode(m); setError(null); setInfo(null); }}
+            className={`rounded-full py-2 font-semibold ${mode === m ? "bg-primary text-on-primary" : "text-muted"}`}>
+            {m === "signin" ? t("signIn") : t("createAccount")}
+          </button>
+        ))}
+      </div>
+
+      <form onSubmit={submit} className="flex flex-col gap-3">
+        <label className="flex flex-col gap-1">
+          <span className="text-sm font-semibold">{t("email")}</span>
+          <input type="email" required autoComplete="email" inputMode="email" value={email}
+            onChange={(e) => setEmail(e.target.value)} className="input" placeholder={t("emailPlaceholder")} />
+        </label>
+        <label className="flex flex-col gap-1">
+          <span className="text-sm font-semibold">{t("password")}</span>
+          <input type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} className="input"
+            autoComplete={mode === "signin" ? "current-password" : "new-password"} />
+          {mode === "signup" && <span className="text-xs text-muted">{t("passwordHint")}</span>}
+        </label>
+        <button className="btn-primary" disabled={busy}>{busy ? t("oneMoment") : mode === "signin" ? t("signIn") : t("createAccount")}</button>
+      </form>
       {error && <p role="alert" className="text-center text-danger">{error}</p>}
+      {info && <p className="text-center text-muted">{info}</p>}
       <LanguagePicker compact />
     </main>
   );

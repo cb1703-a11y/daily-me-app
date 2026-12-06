@@ -16,8 +16,7 @@ Our family's calendar, lists and chores in one place. An iPhone web app (PWA) bu
 1. At [supabase.com/dashboard](https://supabase.com/dashboard) click **New project**. Name it `nestly`, pick a region near you (e.g. Singapore), save the database password.
 2. Open **SQL Editor**, paste all of [`supabase/migrations/20261205000000_family_init.sql`](supabase/migrations/20261205000000_family_init.sql) and click **Run**.
 3. Open **Project Settings > API Keys** (or **API**) and copy the **Project URL** and the **anon / publishable** key. Never use the service role / secret key in this app.
-4. Sign-in codes: **Authentication > Emails > Templates > Magic Link**, put `{{ .Token }}` into the message (e.g. "Your Nestly code: {{ .Token }}") and save. The app signs in with this 6-digit code, because on iPhone a link opens in Safari, not in the home-screen app.
-5. Emails to people outside your Supabase team need your own SMTP sender (Authentication > Emails > SMTP Settings), e.g. a free Resend account.
+4. Sign-in uses email + password (works inside the iPhone home-screen app, needs no emails): **Authentication > Sign In / Providers > Email**, turn **Confirm email** off and save.
 
 ### 2. Vercel (hosting)
 1. At [vercel.com/new](https://vercel.com/new) import `cb1703-a11y/family-app`.
