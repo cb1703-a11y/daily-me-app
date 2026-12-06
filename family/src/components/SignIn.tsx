@@ -34,6 +34,18 @@ export function SignIn() {
     setBusy(false);
   }
 
+  async function sendLink() {
+    setError(null); setInfo(null);
+    const addr = email.trim();
+    if (!addr) { setError(t("emailFirst")); return; }
+    setBusy(true);
+    const { error } = await supabase().auth.signInWithOtp({
+      email: addr, options: { shouldCreateUser: false, emailRedirectTo: window.location.origin },
+    });
+    if (error) setError(error.message); else setInfo(t("resetSent", { email: addr }));
+    setBusy(false);
+  }
+
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-8 p-6">
       <div className="text-center">
@@ -65,6 +77,11 @@ export function SignIn() {
         </label>
         <button className="btn-primary" disabled={busy}>{busy ? t("oneMoment") : mode === "signin" ? t("signIn") : t("createAccount")}</button>
       </form>
+      {mode === "signin" && (
+        <button type="button" onClick={sendLink} disabled={busy} className="-mt-4 text-center text-sm font-semibold text-primary underline">
+          {t("forgotPassword")}
+        </button>
+      )}
       {error && <p role="alert" className="text-center text-danger">{error}</p>}
       {info && <p className="text-center text-muted">{info}</p>}
       <LanguagePicker compact />
