@@ -64,6 +64,21 @@ export default function ListsPage() {
     if (error) { items.patch(item); items.setError(error.message); }
   }
 
+  async function rename(item: ListItem, txt: string) {
+    items.patch({ ...item, text: txt });
+    const { error } = await supabase().from("list_items").update({ text: txt }).eq("id", item.id);
+    if (error) { items.patch(item); items.setError(error.message); }
+  }
+
+  async function renameList(list: List) {
+    const current = listName(list.name, list.kind, t);
+    const name = window.prompt(t("renameList"), current)?.trim();
+    if (!name || name === current) return;
+    lists.patch({ ...list, name });
+    const { error } = await supabase().from("lists").update({ name }).eq("id", list.id);
+    if (error) { lists.patch(list); lists.setError(error.message); }
+  }
+
   async function del(item: ListItem) {
     items.remove(item.id);
     const { error } = await supabase().from("list_items").delete().eq("id", item.id);
@@ -159,7 +174,7 @@ export default function ListsPage() {
           ) : (
             <ul className="card flex flex-col divide-y divide-line p-0">
               {open.map((i) => (
-                <ItemRow key={i.id} item={i} who={byId(i.assigned_to ?? null)} addedBy={byId(i.added_by)} onToggle={() => toggle(i)} onPick={() => setPicking(i)} onDelete={() => del(i)} />
+                <ItemRow key={i.id} item={i} who={byId(i.assigned_to ?? null)} addedBy={byId(i.added_by)} onToggle={() => toggle(i)} onPick={() => setPicking(i)} onRename={(txt) => rename(i, txt)} onDelete={() => del(i)} />
               ))}
               {open.length === 0 && <li className="p-4 text-center text-muted">{t("allDone")}</li>}
             </ul>
@@ -173,15 +188,18 @@ export default function ListsPage() {
               </div>
               <ul className="card flex flex-col divide-y divide-line p-0 opacity-70">
                 {done.map((i) => (
-                  <ItemRow key={i.id} item={i} who={byId(i.done_by)} addedBy={undefined} onToggle={() => toggle(i)} onDelete={() => del(i)} />
+                  <ItemRow key={i.id} item={i} who={byId(i.done_by)} addedBy={undefined} onToggle={() => toggle(i)} onRename={(txt) => rename(i, txt)} onDelete={() => del(i)} />
                 ))}
               </ul>
             </div>
           )}
 
-          {active.kind === "custom" && (
-            <button className="btn-ghost self-center text-sm text-danger" onClick={() => deleteList(active)}>{t("deleteList")}</button>
-          )}
+          <div className="flex justify-center gap-2">
+            <button className="btn-ghost text-sm" onClick={() => renameList(active)}>{t("renameList")}</button>
+            {active.kind === "custom" && (
+              <button className="btn-ghost text-sm text-danger" onClick={() => deleteList(active)}>{t("deleteList")}</button>
+            )}
+          </div>
         </>
       )}
       {error && <p role="alert" className="text-danger">{error}</p>}
@@ -215,30 +233,49 @@ function PersonChip({ active, onClick, children }: { active: boolean; onClick: (
   );
 }
 
-function ItemRow({ item, who, addedBy, onToggle, onPick, onDelete }: {
+function ItemRow({ item, who, addedBy, onToggle, onPick, onRename, onDelete }: {
   item: ListItem; who: Member | undefined; addedBy: Member | undefined;
-  onToggle: () => void; onPick?: () => void; onDelete: () => void;
+  onToggle: () => void; onPick?: () => void; onRename: (text: string) => void; onDelete: () => void;
 }) {
   const { t } = useT();
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(item.text);
+
+  function finish(save: boolean) {
+    const v = draft.trim();
+    if (save && v && v !== item.text) onRename(v);
+    else setDraft(item.text);
+    setEditing(false);
+  }
+
   return (
     <li className="flex items-center gap-3 px-4 py-2">
-      <button onClick={onToggle} role="checkbox" aria-checked={item.done}
-        className="flex min-h-11 flex-1 items-center gap-3 text-left">
-        <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 ${item.done ? "border-secondary bg-secondary text-white" : "border-line"}`}>
+      <button onClick={onToggle} role="checkbox" aria-checked={item.done} aria-label={item.text}
+        className="flex h-11 w-9 shrink-0 items-center justify-center">
+        <span className={`flex h-7 w-7 items-center justify-center rounded-full border-2 ${item.done ? "border-secondary bg-secondary text-white" : "border-line"}`}>
           {item.done && "✓"}
         </span>
-        <span className="flex flex-1 flex-col">
+      </button>
+      {editing ? (
+        <form className="flex flex-1 items-center gap-2" onSubmit={(e) => { e.preventDefault(); finish(true); }}>
+          <input autoFocus className="input min-h-10 flex-1 px-3 text-lg" maxLength={200} value={draft}
+            onChange={(e) => setDraft(e.target.value)} onBlur={() => finish(true)}
+            onKeyDown={(e) => e.key === "Escape" && finish(false)} aria-label={t("edit")} enterKeyHint="done" />
+        </form>
+      ) : (
+        <button onClick={() => { setDraft(item.text); setEditing(true); }} aria-label={`${t("edit")}: ${item.text}`}
+          className="flex min-h-11 flex-1 flex-col justify-center text-left">
           <span className={`text-lg ${item.done ? "text-muted line-through" : ""}`}>{item.text}</span>
           {who && !item.done && <span className="text-xs font-semibold" style={{ color: who.colour }}>{t("forName", { name: who.display_name })}</span>}
           {!who && addedBy && <span className="text-xs text-muted">{t("addedBy", { name: addedBy.display_name })}</span>}
-        </span>
-      </button>
-      {onPick ? (
+        </button>
+      )}
+      {!editing && (onPick ? (
         <button onClick={onPick} aria-label={who ? t("forName", { name: who.display_name }) : t("assign")} className="flex h-11 w-9 items-center justify-center">
           {who ? <Avatar member={who} size={26} /> : <span className="h-6 w-6 rounded-full border-2 border-dashed border-line" />}
         </button>
-      ) : <Avatar member={who} size={24} />}
-      <button onClick={onDelete} aria-label={t("remove", { text: item.text })} className="h-11 w-9 text-xl text-muted">×</button>
+      ) : <Avatar member={who} size={24} />)}
+      {!editing && <button onClick={onDelete} aria-label={t("remove", { text: item.text })} className="h-11 w-9 text-xl text-muted">×</button>}
     </li>
   );
 }
