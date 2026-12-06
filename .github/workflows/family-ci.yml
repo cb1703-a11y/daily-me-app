@@ -49,7 +49,7 @@ jobs:
         run: |
           psql -v ON_ERROR_STOP=1 -q -f tests/00_supabase_stub.sql
           for f in migrations/*.sql; do psql -v ON_ERROR_STOP=1 -q -f "$f"; done
-          psql -q -f tests/rls_smoke.sql | tee out.txt
+          psql -q -f tests/rls_smoke.sql 2>&1 | tee out.txt
           grep -q "teen" out.txt
           grep -Eq "^ *0 \| *0 \| *0$" out.txt
           grep -q "permission denied for table push_config" out.txt
