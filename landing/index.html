@@ -1,43 +1,59 @@
 <!DOCTYPE html>
-<!-- Daily Me Landing build: 2026-12-03a -->
+<!-- Sanolyze Landing build: 2026-12-06a (Sanolyze redesign) -->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<meta name="description" content="Daily Me — Log your day, find the patterns behind your gut symptoms. Free to start. Not a diagnostic tool."/>
-<meta property="og:title" content="Daily Me — Find the patterns behind your symptoms"/>
-<meta property="og:description" content="Log meals, sleep, symptoms and daily habits in 30 seconds. Daily Me finds patterns across your history so you can stop guessing."/>
-<meta property="og:image" content="https://daily-me-app-rose.vercel.app/icon.png"/>
-<title>Daily Me — Find the patterns behind your symptoms</title>
+<meta name="description" content="Sanolyze — Log your day, find the patterns behind your gut symptoms. Free to start. Not a diagnostic tool."/>
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"/>
+<meta name="theme-color" content="#0f1613" media="(prefers-color-scheme: dark)"/>
+<meta name="color-scheme" content="light dark"/>
+<link rel="icon" type="image/svg+xml" href="/icon.svg"/>
+<link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
+<meta property="og:title" content="Sanolyze — Find the patterns behind your symptoms"/>
+<meta property="og:description" content="Log meals, sleep, symptoms and daily habits in 30 seconds. Sanolyze finds patterns across your history so you can stop guessing."/>
+<meta property="og:image" content="https://daily-me-app-rose.vercel.app/icon-512.png"/>
+<title>Sanolyze — Find the patterns behind your symptoms</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
 <style>
 :root{
-  --bg:#080D1A;
-  --bg2:#0D1525;
-  --card:#111827;
-  --border:#1E2D45;
-  --green:#4ADE80;
-  --amber:#FB923C;
-  --blue:#60A5FA;
-  --purple:#A78BFA;
-  --yellow:#FBBF24;
-  --pink:#F472B6;
-  --red:#F87171;
-  --text:#F2F5FF;
-  --muted:#6B82A8;
-  --serif:'DM Serif Display',serif;
-  --sans:'DM Sans',sans-serif;
+  /* Sanolyze 2026-12: light by default, dark follows the device setting */
+  --bg:#ffffff;--bg2:#f5f7f6;--card:#ffffff;--border:#e2e8e4;
+  --green:#1F6F54;--mint:#EAF3EE;--coral:#FF6B4A;
+  --amber:#e07a2f;--blue:#2f7fd6;--purple:#6d5bd0;--yellow:#c99712;--pink:#d14d7d;--red:#c0392b;
+  --text:#14201B;--muted:#5b6b64;--on-green:#ffffff;
+  --green-rgb:31,111,84;--blue-rgb:47,127,214;--amber-rgb:224,122,47;--purple-rgb:109,91,208;--yellow-rgb:201,151,18;--red-rgb:192,57,43;--bg-rgb:255,255,255;
+  --shadow:0 1px 2px rgba(20,32,27,.05),0 8px 24px -12px rgba(20,32,27,.14);
+  --serif:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --sans:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;
+  color-scheme:light;
 }
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0f1613;--bg2:#16201b;--card:#16201b;--border:#26342d;
+    --green:#5cc49b;--mint:#1a2b23;--coral:#ff7a5c;
+    --amber:#f0975a;--blue:#6aa8ee;--purple:#9d8ff0;--yellow:#e0b84a;--pink:#e57aa0;--red:#ff8a7a;
+    --text:#e9f0ec;--muted:#9fb0a8;--on-green:#0f1613;
+    --green-rgb:92,196,155;--blue-rgb:106,168,238;--amber-rgb:240,151,90;--purple-rgb:157,143,240;--yellow-rgb:224,184,74;--red-rgb:255,138,122;--bg-rgb:15,22,19;
+    --shadow:none;
+    color-scheme:dark;
+  }
+}
+.ic{width:1em;height:1em;display:inline-block;vertical-align:-.14em;flex-shrink:0;}
+.brand{display:inline-flex;align-items:center;gap:10px;font-family:var(--sans);font-weight:800;font-size:19px;letter-spacing:-.02em;color:var(--text);text-decoration:none;}
+.brand-mark{width:30px;height:30px;border-radius:9px;display:block;flex-shrink:0;}
+.icon-tile{width:44px;height:44px;border-radius:13px;background:var(--mint);color:var(--green);display:inline-flex;align-items:center;justify-content:center;margin-bottom:16px;}
+.icon-tile .ic{width:22px;height:22px;}
 *{box-sizing:border-box;margin:0;padding:0;}
 html{scroll-behavior:smooth;}
 body{background:var(--bg);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden;}
 
 /* ── NAV ── */
-nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;background:rgba(8,13,26,.8);backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,.04);}
-.nav-logo{font-family:var(--serif);font-size:20px;color:var(--green);display:flex;align-items:center;gap:8px;}
-.nav-cta{padding:9px 20px;background:var(--green);color:#040A0F;border:none;border-radius:50px;font-family:var(--sans);font-weight:700;font-size:13px;cursor:pointer;text-decoration:none;transition:opacity .2s;white-space:nowrap;}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;background:rgba(var(--bg-rgb),.86);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);}
+.nav-logo{display:flex;align-items:center;}
+.nav-cta{padding:9px 20px;background:var(--green);color:var(--on-green);border:none;border-radius:50px;font-family:var(--sans);font-weight:700;font-size:13px;cursor:pointer;text-decoration:none;transition:opacity .2s;white-space:nowrap;}
 .nav-cta:hover{opacity:.85;}
 .nav-links{display:flex;gap:20px;}
 .nav-links a{color:var(--muted);text-decoration:none;font-size:13px;font-weight:500;transition:color .2s;}
@@ -45,77 +61,81 @@ nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:18px 24px;display:fl
 @media(max-width:640px){.nav-links{display:none;}}
 
 /* ── HEALTH TAPE ── */
-.tape-wrap{overflow:hidden;width:100%;padding:10px 0;background:rgba(74,222,128,.04);border-top:1px solid rgba(74,222,128,.1);border-bottom:1px solid rgba(74,222,128,.1);}
+.tape-wrap{overflow:hidden;width:100%;padding:10px 0;background:rgba(var(--green-rgb),.04);border-top:1px solid rgba(var(--green-rgb),.1);border-bottom:1px solid rgba(var(--green-rgb),.1);}
 .tape{display:flex;gap:12px;width:max-content;animation:scroll-tape 28s linear infinite;}
 .tape:hover{animation-play-state:paused;}
-.tape-pill{flex-shrink:0;display:flex;align-items:center;gap:6px;padding:4px 12px;background:rgba(74,222,128,.06);border:1px solid rgba(74,222,128,.15);border-radius:50px;font-size:12px;font-weight:500;color:var(--muted);white-space:nowrap;}
+.tape-pill .ic{color:var(--green);}
+.tape-pill{flex-shrink:0;display:flex;align-items:center;gap:6px;padding:4px 12px;background:rgba(var(--green-rgb),.06);border:1px solid rgba(var(--green-rgb),.15);border-radius:50px;font-size:12px;font-weight:500;color:var(--muted);white-space:nowrap;}
 .tape-pill span{color:var(--text);}
 @keyframes scroll-tape{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 
 /* ── HERO ── */
 .hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:120px 24px 80px;position:relative;overflow:hidden;}
-.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 40%,rgba(74,222,128,.06) 0%,transparent 70%);pointer-events:none;}
-.hero-eyebrow{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.2);border-radius:50px;font-size:12px;font-weight:600;color:var(--green);letter-spacing:.06em;text-transform:uppercase;margin-bottom:28px;}
-.hero h1{font-family:var(--serif);font-size:clamp(42px,8vw,88px);line-height:1.0;letter-spacing:-.02em;margin-bottom:12px;}
-.hero h1 em{font-style:italic;color:var(--green);}
+.hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 70% 55% at 50% 35%,var(--mint) 0%,transparent 72%);pointer-events:none;z-index:0;}
+.hero>*{position:relative;z-index:1;}
+.hero-eyebrow{position:relative;display:inline-flex;align-items:center;gap:8px;padding:6px 14px;background:var(--card);border:1px solid var(--border);border-radius:50px;font-size:12px;font-weight:600;color:var(--green);letter-spacing:.06em;text-transform:uppercase;margin-bottom:28px;}
+.hero h1{font-family:var(--serif);font-weight:800;font-size:clamp(40px,7.4vw,80px);line-height:1.02;letter-spacing:-.035em;margin-bottom:12px;}
+.hero h1 em{font-style:normal;color:var(--green);}
 .hero-sub{font-size:clamp(16px,2.5vw,20px);color:var(--muted);max-width:520px;line-height:1.65;margin:0 auto 14px;}
 .hero-pillars{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:40px;flex-wrap:wrap;}
 .pillar{font-size:14px;font-weight:600;color:var(--text);}
 .pillar-dot{width:4px;height:4px;border-radius:50%;background:var(--border);}
 .hero-btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;}
-.btn-primary{padding:14px 32px;background:var(--green);color:#040A0F;border:none;border-radius:50px;font-family:var(--sans);font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:all .2s;}
-.btn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 30px rgba(74,222,128,.25);}
-.btn-secondary{padding:14px 32px;background:transparent;color:var(--text);border:1px solid var(--border);border-radius:50px;font-family:var(--sans);font-weight:500;font-size:15px;cursor:pointer;text-decoration:none;transition:all .2s;}
+.btn-primary{padding:14px 32px;background:var(--green);color:var(--on-green);border:none;border-radius:50px;font-family:var(--sans);font-weight:700;font-size:15px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:all .2s;}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 10px 26px -10px rgba(var(--green-rgb),.55);}
+.btn-secondary{padding:14px 32px;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:50px;font-family:var(--sans);font-weight:500;font-size:15px;cursor:pointer;text-decoration:none;transition:all .2s;}
 .btn-secondary:hover{border-color:var(--muted);}
 .hero-note{margin-top:18px;font-size:12px;color:var(--muted);}
 .hero-note strong{color:var(--text);}
 
 /* ── PHONE MOCKUP ── */
 .mockup-wrap{margin-top:64px;position:relative;display:flex;justify-content:center;}
-.phone{width:min(280px,72vw);border-radius:36px;background:#0D1525;border:2px solid #1E2D45;box-shadow:0 40px 100px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.04);overflow:hidden;position:relative;text-align:left;}
+.phone{width:min(280px,72vw);border-radius:36px;background:var(--card);border:1px solid var(--border);box-shadow:0 40px 90px -36px rgba(20,32,27,.38),0 0 0 6px var(--bg2);overflow:hidden;position:relative;text-align:left;}
 .phone-screen{padding:20px 16px 28px;}
-.phone-notch{width:60px;height:6px;background:#1E2D45;border-radius:3px;margin:0 auto 16px;}
+.phone-notch{width:60px;height:6px;background:var(--border);border-radius:3px;margin:0 auto 16px;}
 .app-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
-.app-logo{font-family:var(--serif);font-size:16px;color:var(--green);}
-.streak-badge{display:flex;align-items:center;gap:4px;padding:3px 10px;background:rgba(251,146,60,.1);border:1px solid rgba(251,146,60,.25);border-radius:50px;font-size:11px;font-weight:600;color:var(--amber);}
+.app-logo{display:flex;align-items:center;gap:7px;font-weight:800;font-size:15px;letter-spacing:-.02em;color:var(--text);}
+.app-logo .brand-mark{width:22px;height:22px;border-radius:7px;}
+.streak-badge{display:flex;align-items:center;gap:4px;padding:3px 10px;background:rgba(255,107,74,.1);border:1px solid rgba(255,107,74,.28);border-radius:50px;font-size:11px;font-weight:600;color:var(--coral);}
 .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
 .stat-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px;}
-.stat-card{background:#182030;border:1px solid #1E2D45;border-radius:12px;padding:10px;}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:10px;}
 .stat-grid3 .stat-card{padding:8px;}
 .stat-label{font-size:9px;color:var(--muted);margin-bottom:2px;}
-.stat-val{font-family:var(--serif);font-size:20px;color:var(--text);}
+.stat-val{font-family:var(--serif);font-weight:750;font-size:20px;color:var(--text);}
 .stat-grid3 .stat-val{font-size:17px;}
 .stat-unit{font-size:9px;color:var(--muted);}
-.pbar{height:3px;background:#1E2D45;border-radius:2px;margin-top:5px;overflow:hidden;}
+.pbar{height:3px;background:var(--border);border-radius:2px;margin-top:5px;overflow:hidden;}
 .pfill{height:100%;border-radius:2px;}
-.mini-macro{display:flex;align-items:center;gap:10px;background:#182030;border:1px solid #1E2D45;border-radius:12px;padding:9px 10px;margin-bottom:8px;}
-.mini-donut{width:58px;height:58px;border-radius:50%;flex-shrink:0;position:relative;background:conic-gradient(#4ADE80 0 30%,#FBBF24 30% 46%,#60A5FA 46% 100%);}
-.mini-donut-hole{position:absolute;inset:8px;border-radius:50%;background:#182030;display:flex;flex-direction:column;align-items:center;justify-content:center;}
-.mini-donut-hole strong{font-family:var(--serif);font-weight:400;font-size:12px;line-height:1;color:var(--text);}
+.mini-macro{display:flex;align-items:center;gap:10px;background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:9px 10px;margin-bottom:8px;}
+.mini-donut{width:58px;height:58px;border-radius:50%;flex-shrink:0;position:relative;background:conic-gradient(#1f9d6a 0 30%,#d4a017 30% 46%,#2f7fd6 46% 100%);}
+.mini-donut-hole{position:absolute;inset:8px;border-radius:50%;background:var(--bg2);display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.mini-donut-hole strong{font-family:var(--serif);font-weight:750;font-weight:400;font-size:12px;line-height:1;color:var(--text);}
 .mini-donut-hole span{font-size:7px;color:var(--muted);margin-top:1px;}
 .mini-legend{flex:1;display:flex;flex-direction:column;gap:4px;min-width:0;}
 .mini-row{display:flex;align-items:center;gap:5px;font-size:9.5px;color:var(--muted);}
 .mini-row i{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
 .mini-row b{margin-left:auto;color:var(--text);font-weight:700;}
 .mini-row em{font-style:normal;width:24px;text-align:right;}
-.log-item{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #1E2D45;}
+.log-item{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);}
 .log-item:last-child{border:none;}
 .log-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
 .log-text{font-size:10px;color:var(--muted);}
 .log-text strong{color:var(--text);display:block;font-size:11px;}
-.log-time{margin-left:auto;font-size:9px;color:#3D5070;}
+.log-time{margin-left:auto;font-size:9px;color:var(--muted);}
 
 /* ── SECTION COMMON ── */
 section{padding:100px 24px;}
 .section-wrap{max-width:1100px;margin:0 auto;}
-.section-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--green);margin-bottom:16px;}
-.section-h{font-family:var(--serif);font-size:clamp(32px,5vw,52px);line-height:1.1;letter-spacing:-.02em;margin-bottom:16px;}
+.section-label{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--green);margin-bottom:16px;}
+.section-label::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--coral);}
+.section-h{font-family:var(--serif);font-weight:800;font-size:clamp(30px,4.6vw,48px);line-height:1.08;letter-spacing:-.03em;margin-bottom:16px;}
 .section-sub{font-size:17px;color:var(--muted);line-height:1.7;max-width:520px;}
 
 /* ── LOOP DIAGRAM ── */
 .loop-wrap{position:relative;max-width:640px;margin:48px auto 8px;}
 .loop-svg{width:100%;height:auto;display:block;}
-.loop-node-label{font-family:var(--serif);font-size:19px;font-weight:400;}
+.loop-node-label{font-family:var(--serif);font-size:15px;font-weight:700;}
 .loop-node-num{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;}
 .loop-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;width:150px;}
 .loop-center-icon{font-size:26px;margin-bottom:4px;}
@@ -127,9 +147,9 @@ section{padding:100px 24px;}
   .loop-wrap{display:none;}
   .loop-mobile{display:block;max-width:400px;margin:44px auto 0;}
   .loop-mobile-node{display:flex;align-items:center;gap:14px;background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:16px 18px;}
-  .loop-mobile-node .num{font-family:var(--serif);font-size:26px;width:30px;text-align:center;flex-shrink:0;}
+  .loop-mobile-node .num{font-family:var(--serif);font-weight:750;font-size:26px;width:30px;text-align:center;flex-shrink:0;}
   .loop-mobile-node .icn{width:26px;height:26px;flex-shrink:0;}
-  .loop-mobile-node .label{font-family:var(--serif);font-size:19px;color:var(--text);}
+  .loop-mobile-node .label{font-family:var(--serif);font-weight:750;font-size:19px;color:var(--text);}
   .n1 .num{color:var(--green);} .n1 .icn{stroke:var(--green);}
   .n2 .num{color:var(--blue);} .n2 .icn{stroke:var(--blue);}
   .n3 .num{color:var(--amber);} .n3 .icn{stroke:var(--amber);}
@@ -138,13 +158,13 @@ section{padding:100px 24px;}
 }
 
 /* ── THREE PILLARS ── */
-.pillars-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:2px;margin-top:56px;border-radius:20px;overflow:hidden;}
-.pillar-card{background:var(--card);padding:40px 36px;position:relative;overflow:hidden;}
+.pillars-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:56px;}
+.pillar-card{background:var(--card);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow);padding:40px 36px;position:relative;overflow:hidden;}
 .pillar-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
 .pillar-card.p1::before{background:var(--green);}
 .pillar-card.p2::before{background:var(--blue);}
 .pillar-card.p3::before{background:var(--amber);}
-.pillar-num{font-family:var(--serif);font-size:64px;line-height:1;opacity:.32;position:absolute;top:22px;right:26px;font-weight:400;}
+.pillar-num{font-family:var(--serif);font-weight:800;font-size:60px;line-height:1;opacity:.14;position:absolute;top:22px;right:26px;font-weight:400;}
 .p1 .pillar-num{color:var(--green);}
 .p2 .pillar-num{color:var(--blue);}
 .p3 .pillar-num{color:var(--amber);}
@@ -152,7 +172,7 @@ section{padding:100px 24px;}
 .p1 .pillar-icon{stroke:var(--green);}
 .p2 .pillar-icon{stroke:var(--blue);}
 .p3 .pillar-icon{stroke:var(--amber);}
-.pillar-title{font-family:var(--serif);font-size:26px;margin-bottom:10px;}
+.pillar-title{font-family:var(--serif);font-weight:750;font-size:26px;margin-bottom:10px;}
 .pillar-desc{font-size:14px;color:var(--muted);line-height:1.7;}
 .pillar-features{margin-top:20px;display:flex;flex-direction:column;gap:7px;}
 .pf{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);}
@@ -163,32 +183,35 @@ section{padding:100px 24px;}
 
 /* ── FEATURES BENTO ── */
 .bento{display:grid;grid-template-columns:repeat(12,1fr);gap:12px;margin-top:56px;}
-.bento-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px 24px;overflow:hidden;}
+.bento-card{background:var(--card);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow);padding:28px 24px;overflow:hidden;}
 .bc-wide{grid-column:span 7;}
 .bc-narrow{grid-column:span 5;}
 .bc-third{grid-column:span 4;}
 .bc-full{grid-column:span 12;}
-.bento-card h3{font-family:var(--serif);font-size:20px;margin-bottom:8px;}
+.bento-card h3{font-family:var(--serif);font-weight:750;font-size:20px;margin-bottom:8px;}
 .bento-card p{font-size:13px;color:var(--muted);line-height:1.6;}
-.bento-icon{font-size:28px;margin-bottom:16px;display:block;}
-.ai-preview{margin-top:16px;padding:14px;background:#0D1525;border:1px solid var(--border);border-radius:12px;}
+.bento-icon{width:44px;height:44px;border-radius:13px;background:var(--mint);color:var(--green);display:flex;align-items:center;justify-content:center;margin-bottom:16px;}
+.bento-icon .ic{width:22px;height:22px;}
+.ai-preview{margin-top:16px;padding:14px;background:var(--bg2);border:1px solid var(--border);border-radius:12px;}
 .ai-line{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px;font-size:12px;color:var(--muted);}
 .ai-line:last-child{margin-bottom:0;}
 .ai-tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:50px;font-size:10px;font-weight:600;flex-shrink:0;margin-top:1px;}
-.ai-tag.g{background:rgba(74,222,128,.1);color:var(--green);}
-.ai-tag.b{background:rgba(96,165,250,.1);color:var(--blue);}
-.ai-tag.o{background:rgba(251,146,60,.1);color:var(--amber);}
-.ai-tag.p{background:rgba(167,139,250,.1);color:var(--purple);}
+.ai-tag.g{background:rgba(var(--green-rgb),.1);color:var(--green);}
+.ai-tag.b{background:rgba(var(--blue-rgb),.1);color:var(--blue);}
+.ai-tag.o{background:rgba(var(--amber-rgb),.1);color:var(--amber);}
+.ai-tag.p{background:rgba(var(--purple-rgb),.1);color:var(--purple);}
 .scale-preview{display:flex;flex-direction:column;gap:5px;margin-top:14px;}
-.scale-row{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#0D1525;border-radius:8px;border:1px solid var(--border);font-size:11px;}
-.scale-row.active{border-color:var(--green);background:rgba(74,222,128,.05);}
+.scale-row{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--bg2);border-radius:8px;border:1px solid var(--border);font-size:11px;}
+.scale-row.active{border-color:var(--green);background:rgba(var(--green-rgb),.05);}
 .scale-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
-.badge-premium{display:inline-block;padding:2px 7px;background:rgba(251,146,60,.1);border:1px solid rgba(251,146,60,.25);border-radius:50px;font-size:9px;font-weight:700;color:var(--amber);letter-spacing:.05em;text-transform:uppercase;margin-left:6px;}
+.badge-plus{display:inline-block;padding:2px 8px;background:var(--mint);border-radius:50px;font-size:10px;font-weight:700;color:var(--green);letter-spacing:.04em;margin-left:6px;vertical-align:middle;}
+.badge-premium{display:inline-block;padding:2px 7px;background:rgba(var(--amber-rgb),.1);border:1px solid rgba(var(--amber-rgb),.25);border-radius:50px;font-size:9px;font-weight:700;color:var(--amber);letter-spacing:.05em;text-transform:uppercase;margin-left:6px;}
 
 /* ── TRACK GRID ── */
 .track-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:40px;}
-.track-item{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:20px 16px;text-align:center;}
-.track-item-icon{font-size:28px;margin-bottom:8px;}
+.track-item{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px 16px;text-align:center;box-shadow:var(--shadow);}
+.track-item-icon{width:40px;height:40px;border-radius:12px;background:var(--mint);color:var(--green);display:flex;align-items:center;justify-content:center;margin:0 auto 10px;}
+.track-item-icon .ic{width:20px;height:20px;}
 .track-item-name{font-size:12px;font-weight:600;color:var(--text);margin-bottom:4px;}
 .track-item-desc{font-size:11px;color:var(--muted);line-height:1.4;}
 
@@ -203,50 +226,63 @@ section{padding:100px 24px;}
 .stars{color:var(--amber);font-size:12px;margin-bottom:10px;}
 
 /* ── AUDIENCE CATCHER ── */
-.audience-section{background:linear-gradient(135deg,rgba(74,222,128,.05) 0%,rgba(167,139,250,.05) 100%);border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+.audience-section{padding:0;background:var(--mint);border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
 .audience-inner{max-width:760px;margin:0 auto;text-align:center;padding:90px 24px;}
-.audience-eyebrow{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;background:rgba(167,139,250,.1);border:1px solid rgba(167,139,250,.25);border-radius:50px;font-size:12px;font-weight:600;color:var(--purple);letter-spacing:.06em;text-transform:uppercase;margin-bottom:24px;}
-.audience-inner h2{font-family:var(--serif);font-size:clamp(28px,4.5vw,44px);line-height:1.2;letter-spacing:-.01em;margin-bottom:18px;}
-.audience-inner h2 em{font-style:italic;color:var(--green);}
+.audience-eyebrow{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;background:var(--card);border:1px solid var(--border);border-radius:50px;font-size:12px;font-weight:600;color:var(--green);letter-spacing:.06em;text-transform:uppercase;margin-bottom:24px;}
+.audience-inner h2{font-family:var(--serif);font-weight:750;font-size:clamp(28px,4.5vw,44px);line-height:1.2;letter-spacing:-.01em;margin-bottom:18px;}
+.audience-inner h2 em{font-style:normal;color:var(--green);}
 .audience-inner p{font-size:16px;color:var(--muted);line-height:1.75;max-width:600px;margin:0 auto;}
 .pain-tags{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:32px;}
 .pain-tag{padding:8px 16px;background:var(--card);border:1px solid var(--border);border-radius:50px;font-size:13px;color:var(--text);}
 
 /* ── STATS BAR ── */
-.stats-bar{background:var(--card);border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
+.stats-bar{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);}
 .stats-inner{max-width:1100px;margin:0 auto;padding:48px 24px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:32px;}
 .stat-item{text-align:center;}
-.stat-big{font-family:var(--serif);font-size:48px;color:var(--green);line-height:1;}
+.stat-big{font-family:var(--serif);font-weight:750;font-size:48px;color:var(--green);line-height:1;}
 .stat-lbl{font-size:13px;color:var(--muted);margin-top:4px;}
 
 /* ── CTA ── */
-.cta-section{background:radial-gradient(ellipse 100% 80% at 50% 50%,rgba(74,222,128,.07) 0%,transparent 70%);}
+.cta-section{background:radial-gradient(ellipse 90% 80% at 50% 50%,var(--mint) 0%,transparent 72%);}
 .cta-inner{max-width:640px;margin:0 auto;text-align:center;padding:100px 24px;}
-.cta-inner h2{font-family:var(--serif);font-size:clamp(36px,6vw,60px);line-height:1.05;margin-bottom:16px;}
+.cta-inner h2{font-family:var(--serif);font-weight:750;font-size:clamp(36px,6vw,60px);line-height:1.05;margin-bottom:16px;}
 .cta-inner p{font-size:16px;color:var(--muted);line-height:1.7;margin-bottom:36px;}
 .cta-tags{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px;}
-.cta-tag{padding:5px 14px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:50px;font-size:12px;color:var(--muted);}
+.cta-tag{padding:5px 14px;background:var(--card);border:1px solid var(--border);border-radius:50px;font-size:12px;color:var(--muted);}
+
+/* ── PRICING ── */
+.price-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:32px;}
+.price-card{background:var(--card);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow);padding:28px 24px;}
+.price-card.plus{background:var(--mint);border-color:transparent;box-shadow:none;}
+.price-name{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--green);margin-bottom:4px;}
+.price-sub{font-size:13px;color:var(--muted);margin-bottom:16px;}
+.checks{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px;font-size:14px;color:var(--text);}
+.checks li{display:flex;gap:10px;align-items:flex-start;line-height:1.45;}
+.checks li::before{content:'';flex-shrink:0;width:18px;height:18px;margin-top:1px;border-radius:50%;background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat;}
+.price-card.plus .checks li::before{background-color:var(--coral);}
 
 /* ── FOOTER ── */
 footer{padding:40px 24px;border-top:1px solid var(--border);text-align:center;}
 footer p{font-size:12px;color:var(--muted);}
 footer a{color:var(--green);text-decoration:none;}
+footer .brand{font-size:16px;margin-bottom:10px;}
+footer .brand-mark{width:24px;height:24px;border-radius:7px;}
 
 /* ── SAMPLE: SHELL ── */
-.sample-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;background:rgba(96,165,250,.08);border:1px solid rgba(96,165,250,.2);border-radius:50px;font-size:12px;font-weight:600;color:var(--blue);margin-bottom:16px;}
-.sample-report{margin-top:48px;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:32px;}
+.sample-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;background:var(--mint);border:1px solid transparent;border-radius:50px;font-size:12px;font-weight:600;color:var(--green);margin-bottom:16px;}
+.sample-report{margin-top:48px;background:var(--card);border:1px solid var(--border);border-radius:24px;box-shadow:var(--shadow);padding:32px;}
 .sample-report-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid var(--border);}
 .sample-report-user{display:flex;align-items:center;gap:10px;}
-.sample-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--blue));display:flex;align-items:center;justify-content:center;font-size:16px;}
+.sample-avatar{width:38px;height:38px;border-radius:50%;background:var(--green);color:var(--on-green);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;}
 .sample-report-name{font-weight:700;font-size:14px;}
 .sample-report-meta{font-size:12px;color:var(--muted);}
 .sample-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:28px;}
 .sample-stat{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:12px;text-align:center;}
-.sample-stat-val{font-family:var(--serif);font-size:22px;color:var(--text);}
+.sample-stat-val{font-family:var(--serif);font-weight:750;font-size:22px;color:var(--text);}
 .sample-stat-lbl{font-size:10px;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:.05em;}
 .sample-tabbar{display:flex;gap:6px;background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:5px;margin-bottom:22px;overflow-x:auto;}
-.sample-tab-btn{flex:1;white-space:nowrap;padding:9px 14px;background:transparent;border:none;border-radius:10px;color:var(--muted);font-family:var(--sans);font-size:12.5px;font-weight:600;cursor:pointer;transition:all .15s;}
-.sample-tab-btn.active{background:var(--card);color:var(--text);box-shadow:0 0 0 1px var(--border);}
+.sample-tab-btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;padding:9px 14px;background:transparent;border:none;border-radius:10px;color:var(--muted);font-family:var(--sans);font-size:12.5px;font-weight:600;cursor:pointer;transition:all .15s;}
+.sample-tab-btn.active{background:var(--card);color:var(--green);box-shadow:0 0 0 1px var(--border),0 2px 6px -3px rgba(20,32,27,.2);}
 .sample-panel{display:none;}
 .sample-panel.active{display:block;animation:fadeIn .25s ease;}
 @keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
@@ -258,7 +294,7 @@ footer a{color:var(--green);text-decoration:none;}
 .demo-card-title span{font-size:11px;font-weight:500;color:var(--muted);}
 .chip{padding:6px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:50px;font-size:11.5px;font-weight:600;color:var(--muted);cursor:pointer;font-family:var(--sans);transition:all .15s;}
 .chip:hover{border-color:var(--muted);}
-.chip.active{background:var(--green);border-color:var(--green);color:#040A0F;}
+.chip.active{background:var(--green);border-color:var(--green);color:var(--on-green);}
 .chip-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
 
 /* ── SAMPLE: TODAY ── */
@@ -266,13 +302,13 @@ footer a{color:var(--green);text-decoration:none;}
 .demo-nav-btn{width:34px;height:34px;border-radius:10px;background:var(--bg2);border:1px solid var(--border);color:var(--text);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
 .demo-nav-btn:disabled{opacity:.35;cursor:not-allowed;}
 .demo-nav-btn:hover:not(:disabled){border-color:var(--blue);}
-.demo-day-label{font-family:var(--serif);font-size:15px;color:var(--text);text-align:center;}
+.demo-day-label{font-family:var(--serif);font-weight:750;font-size:15px;color:var(--text);text-align:center;}
 .demo-day-sub{font-size:11px;color:var(--muted);text-align:center;margin-top:2px;}
 .today-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start;}
 .demo-sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}
 .demo-sc{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:13px;}
 .demo-sc-lbl{font-size:10px;color:var(--muted);}
-.demo-sc-num{font-family:var(--serif);font-size:26px;line-height:1;margin-top:3px;}
+.demo-sc-num{font-family:var(--serif);font-weight:750;font-size:26px;line-height:1;margin-top:3px;}
 .demo-sc-unit{font-size:11px;color:var(--muted);}
 .demo-sc-range{font-size:11px;font-weight:600;color:var(--amber);margin-top:3px;}
 .demo-pbar{height:5px;background:var(--border);border-radius:3px;overflow:hidden;margin-top:6px;}
@@ -280,7 +316,7 @@ footer a{color:var(--green);text-decoration:none;}
 .macro-wrap{display:flex;align-items:center;gap:18px;}
 .macro-donut{position:relative;width:128px;height:128px;flex-shrink:0;}
 .macro-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;}
-.macro-kcal{font-family:var(--serif);font-size:24px;line-height:1;color:var(--text);}
+.macro-kcal{font-family:var(--serif);font-weight:750;font-size:24px;line-height:1;color:var(--text);}
 .macro-kcal-unit{font-size:10px;color:var(--muted);margin-top:3px;}
 .macro-legend-rows{flex:1;display:flex;flex-direction:column;gap:9px;min-width:0;}
 .mrow{display:flex;align-items:center;gap:8px;}
@@ -291,16 +327,16 @@ footer a{color:var(--green);text-decoration:none;}
 .mrow-bar{height:3px;background:var(--border);border-radius:2px;overflow:hidden;margin-top:4px;}
 .mrow-bar div{height:100%;border-radius:2px;}
 .macro-foot{font-size:10.5px;color:var(--muted);margin-top:10px;padding-top:9px;border-top:1px solid var(--border);}
-.pattern-card{background:rgba(74,222,128,.05);border:1px solid rgba(74,222,128,.25);border-radius:14px;padding:14px 16px;margin-bottom:12px;}
-.pattern-card.none{background:rgba(96,165,250,.05);border-color:rgba(96,165,250,.2);}
+.pattern-card{background:rgba(var(--green-rgb),.05);border:1px solid rgba(var(--green-rgb),.25);border-radius:14px;padding:14px 16px;margin-bottom:12px;}
+.pattern-card.none{background:rgba(var(--blue-rgb),.05);border-color:rgba(var(--blue-rgb),.2);}
 .pattern-title{font-size:12px;font-weight:600;color:var(--green);margin-bottom:3px;}
 .pattern-text{font-size:13px;line-height:1.55;}
 .pattern-links{display:flex;gap:14px;margin-top:8px;flex-wrap:wrap;}
 .pattern-links a{font-size:11px;font-weight:600;text-decoration:none;cursor:pointer;}
 .pattern-why{display:none;margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);line-height:1.7;}
-.demo-alert{padding:9px 12px;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.2);border-radius:10px;margin-bottom:8px;}
+.demo-alert{padding:9px 12px;background:rgba(var(--amber-rgb),.08);border:1px solid rgba(var(--amber-rgb),.25);border-radius:10px;margin-bottom:8px;}
 .demo-alert:last-child{margin-bottom:0;}
-.demo-alert-t{font-weight:600;color:var(--red);font-size:12px;}
+.demo-alert-t{font-weight:600;color:var(--amber);font-size:12px;}
 .demo-alert-b{font-size:11px;color:var(--muted);margin-top:1px;}
 .demo-alert-empty{font-size:12px;color:var(--muted);text-align:center;padding:4px 0;}
 .demo-entry{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);}
@@ -319,22 +355,22 @@ footer a{color:var(--green);text-decoration:none;}
 .macro-subtoggle{display:none;justify-content:center;gap:8px;margin:-2px 0 12px;}
 .sum-row{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;padding:6px 0;}
 .sum-item{text-align:center;min-width:80px;}
-.sum-val{font-family:var(--serif);font-size:23px;}
+.sum-val{font-family:var(--serif);font-weight:750;font-size:23px;}
 .sum-lbl{font-size:10.5px;color:var(--muted);}
 .sum-note{font-size:11px;color:var(--muted);text-align:center;padding:4px 0 2px;}
 .q-chip{padding:7px 12px;background:var(--card);border:1px solid var(--border);border-radius:50px;font-size:11.5px;color:var(--muted);cursor:pointer;font-family:var(--sans);text-align:left;transition:all .15s;}
 .q-chip:hover{border-color:var(--muted);color:var(--text);}
-.q-chip.active{border-color:var(--green);color:var(--green);background:rgba(74,222,128,.06);}
+.q-chip.active{border-color:var(--green);color:var(--green);background:rgba(var(--green-rgb),.06);}
 .insight-box{display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);font-size:13px;line-height:1.65;}
 
 /* ── SAMPLE: REPORT ── */
 .rmodes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px;}
 .rmode{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:12px 14px;background:var(--bg2);border:1.5px solid var(--border);border-radius:14px;cursor:pointer;text-align:left;color:var(--text);font-family:var(--sans);transition:all .15s;}
 .rmode:hover{border-color:var(--muted);}
-.rmode.active{border-color:var(--green);background:rgba(74,222,128,.06);}
+.rmode.active{border-color:var(--green);background:rgba(var(--green-rgb),.06);}
 .rmode-t{font-weight:600;font-size:12.5px;display:flex;align-items:center;gap:6px;}
 .rmode-s{font-size:10.5px;color:var(--muted);line-height:1.35;}
-.disclaimer{background:rgba(251,146,60,.08);border:1px solid rgba(251,146,60,.25);border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:11px;color:var(--amber);line-height:1.6;}
+.disclaimer{background:rgba(var(--amber-rgb),.08);border:1px solid rgba(var(--amber-rgb),.25);border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:11px;color:var(--amber);line-height:1.6;}
 .ai-report{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:6px 18px 16px;font-size:13px;line-height:1.7;}
 .ai-sec-h{font-size:14px;font-weight:700;color:var(--green);margin:14px 0 4px;}
 .ai-sec p{color:var(--text);}
@@ -343,28 +379,29 @@ footer a{color:var(--green);text-decoration:none;}
 .why-body{display:none;margin-top:8px;padding:10px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;font-size:11px;color:var(--muted);line-height:1.7;}
 .ov-scroll{overflow-x:auto;border:1px solid var(--border);border-radius:12px;}
 .ov-table{border-collapse:collapse;width:100%;min-width:820px;font-size:11.5px;}
-.ov-table th{background:#1E3C5A;color:#fff;font-weight:700;padding:8px;text-align:left;white-space:nowrap;}
+.ov-table th{background:var(--green);color:var(--on-green);font-weight:700;padding:8px;text-align:left;white-space:nowrap;}
 .ov-table td{padding:8px;border-top:1px solid var(--border);color:var(--text);vertical-align:top;line-height:1.4;}
-.ov-table tr:nth-child(even) td{background:rgba(96,165,250,.04);}
-.ov-table td:first-child{font-weight:700;white-space:nowrap;background:rgba(30,60,90,.35);}
-.ov-table td.empty{color:#3D5070;}
+.ov-table tr:nth-child(even) td{background:rgba(var(--blue-rgb),.04);}
+.ov-table td:first-child{font-weight:700;white-space:nowrap;background:var(--bg2);}
+.ov-table td.empty{color:var(--muted);}
 .dl-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;}
+.dl-btn .ic{color:var(--green);}
 .dl-btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:11px;background:var(--bg2);border:1px solid var(--border);border-radius:12px;font-size:12px;font-weight:600;color:var(--text);cursor:default;}
 .ov-note{font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.6;}
 .chrono-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
 .chrono-col{background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
-.chrono-head{background:#2EA66E;color:#fff;font-weight:700;font-size:12px;padding:8px 10px;}
+.chrono-head{background:var(--green);color:var(--on-green);font-weight:700;font-size:12px;padding:8px 10px;}
 .chrono-item{padding:7px 10px;border-top:1px solid var(--border);font-size:11.5px;line-height:1.45;}
-.chrono-item:nth-child(odd){background:rgba(96,165,250,.04);}
+.chrono-item:nth-child(odd){background:rgba(var(--blue-rgb),.04);}
 .chrono-item b{display:block;font-size:10.5px;color:var(--muted);font-weight:600;}
 .chat-box{background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden;}
 .chat-msgs{padding:14px;display:flex;flex-direction:column;gap:10px;}
 .chat-bubble{max-width:82%;padding:9px 13px;border-radius:12px;font-size:12.5px;line-height:1.55;}
-.chat-bubble.user{align-self:flex-end;background:var(--green);color:#040A0F;}
+.chat-bubble.user{align-self:flex-end;background:var(--green);color:var(--on-green);}
 .chat-bubble.ai{align-self:flex-start;background:var(--card);border:1px solid var(--border);color:var(--text);}
 .chat-input-row{display:flex;gap:8px;padding:12px;border-top:1px solid var(--border);}
 .chat-fake-input{flex:1;padding:10px 12px;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:12.5px;color:var(--muted);}
-.chat-fake-send{padding:10px 16px;background:var(--green);color:#040A0F;border-radius:10px;font-weight:700;}
+.chat-fake-send{padding:10px 16px;background:var(--green);color:var(--on-green);border-radius:10px;font-weight:700;}
 
 @media(max-width:860px){
   .today-layout{grid-template-columns:1fr;}
@@ -386,16 +423,54 @@ footer a{color:var(--green);text-decoration:none;}
   .pillar-card{padding:28px 24px;}
   section{padding:72px 20px;}
 }
+@media(max-width:640px){.stats-inner{grid-template-columns:1fr 1fr;gap:24px;}.stat-big{font-size:38px;}}
 @media(prefers-reduced-motion:reduce){
   .tape,.btn-primary{animation:none;transition:none;}
 }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="logo" viewBox="0 0 1024 1024"><rect width="1024" height="1024" rx="232" fill="#1F6F54"/><g transform="translate(512 520) scale(36) translate(-12 -12)" fill="none" stroke="#fff" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 5.5h-7.75a3.25 3.25 0 0 0 0 6.5h6.5a3.25 3.25 0 0 1 0 6.5H7.5"/></g><circle cx="800" cy="286" r="56" fill="#FF6B4A"/></symbol>
+<symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3c3.5 4.6 6 8 6 11a6 6 0 0 1-12 0c0-3 2.5-6.4 6-11z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-plate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-gut" viewBox="0 0 24 24"><path d="M7 5h8a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2"/></symbol>
+<symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-mood" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.5 14c1 1.4 2.1 2 3.5 2s2.5-.6 3.5-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9" cy="10" r="1.2" fill="currentColor"/><circle cx="15" cy="10" r="1.2" fill="currentColor"/></symbol>
+<symbol id="i-move" viewBox="0 0 24 24"><path d="M3 12h4l2-5 4 10 2-5h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-sleep" viewBox="0 0 24 24"><path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-pill" viewBox="0 0 24 24"><rect x="3.5" y="8.5" width="17" height="7" rx="3.5" transform="rotate(-35 12 12)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 8.2l4 7.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-scale" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 10a3 3 0 0 1 6 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 19V11M12 19V5M19 19v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"/></symbol>
+<symbol id="i-trend" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 20l-4.2-4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.5 5.4 3.5 8.5s-1 5.9-3.5 8.5c-2.5-2.6-3.5-5.4-3.5-8.5s1-5.9 3.5-8.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 21a6 6 0 0 0 6-6c0-4-3-6-4-10-2 1.5-3 3.5-3 5.5-1-.5-1.8-1.5-2-2.5C7.5 9.5 6 11.8 6 15a6 6 0 0 0 6 6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 3v5h5M9 13h6M9 17h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M2.5 20c.8-3.6 3.4-5 6.5-5s5.7 1.4 6.5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.6M18 15.2c1.8.6 3 2 3.5 4.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.1A8 8 0 1 1 20 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 16v4M17 18h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 21h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 16H3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 10v4M12 17v.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 10h16M9 3v4M15 3v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-pie" viewBox="0 0 24 24"><path d="M12 3.5v8.5h8.5A8.5 8.5 0 1 1 12 3.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M15 3.8A8.5 8.5 0 0 1 20.2 9H15z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-cross" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 8v8M8 12h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-cup" viewBox="0 0 24 24"><path d="M6 4h12l-1.5 15a2 2 0 0 1-2 1.8h-5a2 2 0 0 1-2-1.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.5 9h11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 18.5h2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-laptop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 19h18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-thermo" viewBox="0 0 24 24"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs></svg>
 
 <!-- NAV -->
 <nav>
-  <div class="nav-logo">🌿 Daily Me</div>
+  <a class="nav-logo brand" href="#" aria-label="Sanolyze"><svg class="brand-mark" aria-hidden="true"><use href="#logo"/></svg>Sanolyze</a>
   <div style="display:flex;align-items:center;gap:24px;">
     <div class="nav-links">
       <a href="#how">How it works</a>
@@ -409,48 +484,48 @@ footer a{color:var(--green);text-decoration:none;}
 <div style="margin-top:64px;">
   <div class="tape-wrap">
     <div class="tape">
-      <div class="tape-pill">💩 <span>Bristol Type 4</span> · Normal</div>
-      <div class="tape-pill">🍽️ <span>1,840 kcal</span> · Mon</div>
-      <div class="tape-pill">🥩 <span>P 115g · F 61g · C 208g</span> · Macros</div>
-      <div class="tape-pill">💧 <span>1,750 ml</span> · Water</div>
-      <div class="tape-pill">😴 <span>7.5 hrs</span> · Sleep</div>
-      <div class="tape-pill">🏃 <span>45 min</span> · Run</div>
-      <div class="tape-pill">😊 <span>Great</span> · Mood</div>
-      <div class="tape-pill">💊 <span>Taken</span> · Meds</div>
-      <div class="tape-pill">🔥 <span>14 day</span> · Streak</div>
-      <div class="tape-pill">💩 <span>Bristol Type 3</span> · Normal</div>
-      <div class="tape-pill">🍽️ <span>620 kcal</span> · Lunch</div>
-      <div class="tape-pill">☕ <span>200 ml</span> · Coffee</div>
-      <div class="tape-pill">⚖️ <span>74.2 kg</span> · Weight</div>
-      <div class="tape-pill">😴 <span>6.5 hrs</span> · Sleep</div>
-      <div class="tape-pill">🧘 <span>30 min</span> · Yoga</div>
-      <div class="tape-pill">🤖 <span>AI Report</span> · Ready</div>
+      <div class="tape-pill"><svg class="ic"><use href="#i-gut"/></svg> <span>Bristol Type 4</span> · Normal</div>
+      <div class="tape-pill"><svg class="ic"><use href="#i-plate"/></svg> <span>1,840 kcal</span> · Mon</div>
+      <div class="tape-pill"><svg class="ic"><use href="#i-pie"/></svg> <span>P 115g · F 61g · C 208g</span> · Macros</div>
+      <div class="tape-pill"><svg class="ic"><use href="#i-drop"/></svg> <span>1,750 ml</span> · Water</div>
+      <div class="tape-pill"><svg class="ic"><use href="#i-sleep"/></svg> <span>7.5 hrs</span> · Sleep</div>
+      <div class="tape-pill"><svg class="ic"><use href="#i-move"/></svg> <span>45 min</span> · Run</div>
+      <div class="tape-pill"><svg class="ic"><use href="#i-mood"/></svg> <span>Great</span> · Mood</div>
+      <div class="tape-pill"><svg class="ic"><use href="#i-pill"/></svg> <span>Taken</span> · Meds</div>
+      <div class="tape-pill"><svg class="ic"><use href="#i-flame"/></svg> <span>14 day</span> · Streak</div>
+      <div class="tape-pill"><svg class="ic"><use href="#i-gut"/></svg> <span>Bristol Type 3</span> · Normal</div>
+      <div class="tape-pill"><svg class="ic"><use href="#i-plate"/></svg> <span>620 kcal</span> · Lunch</div>
+      <div class="tape-pill"><svg class="ic"><use href="#i-cup"/></svg> <span>200 ml</span> · Coffee</div>
+      <div class="tape-pill"><svg class="ic"><use href="#i-scale"/></svg> <span>74.2 kg</span> · Weight</div>
+      <div class="tape-pill"><svg class="ic"><use href="#i-sleep"/></svg> <span>6.5 hrs</span> · Sleep</div>
+      <div class="tape-pill"><svg class="ic"><use href="#i-move"/></svg> <span>30 min</span> · Yoga</div>
+      <div class="tape-pill"><svg class="ic"><use href="#i-spark"/></svg> <span>AI Report</span> · Ready</div>
       <!-- Duplicate for seamless loop -->
-      <div class="tape-pill">💩 <span>Bristol Type 4</span> · Normal</div>
-      <div class="tape-pill">🍽️ <span>1,840 kcal</span> · Mon</div>
-      <div class="tape-pill">🥩 <span>P 115g · F 61g · C 208g</span> · Macros</div>
-      <div class="tape-pill">💧 <span>1,750 ml</span> · Water</div>
-      <div class="tape-pill">😴 <span>7.5 hrs</span> · Sleep</div>
-      <div class="tape-pill">🏃 <span>45 min</span> · Run</div>
-      <div class="tape-pill">😊 <span>Great</span> · Mood</div>
-      <div class="tape-pill">💊 <span>Taken</span> · Meds</div>
-      <div class="tape-pill">🔥 <span>14 day</span> · Streak</div>
-      <div class="tape-pill">💩 <span>Bristol Type 3</span> · Normal</div>
-      <div class="tape-pill">🍽️ <span>620 kcal</span> · Lunch</div>
-      <div class="tape-pill">☕ <span>200 ml</span> · Coffee</div>
-      <div class="tape-pill">⚖️ <span>74.2 kg</span> · Weight</div>
-      <div class="tape-pill">😴 <span>6.5 hrs</span> · Sleep</div>
-      <div class="tape-pill">🧘 <span>30 min</span> · Yoga</div>
-      <div class="tape-pill">🤖 <span>AI Report</span> · Ready</div>
+      <div class="tape-pill"><svg class="ic"><use href="#i-gut"/></svg> <span>Bristol Type 4</span> · Normal</div>
+      <div class="tape-pill"><svg class="ic"><use href="#i-plate"/></svg> <span>1,840 kcal</span> · Mon</div>
+      <div class="tape-pill"><svg class="ic"><use href="#i-pie"/></svg> <span>P 115g · F 61g · C 208g</span> · Macros</div>
+      <div class="tape-pill"><svg class="ic"><use href="#i-drop"/></svg> <span>1,750 ml</span> · Water</div>
+      <div class="tape-pill"><svg class="ic"><use href="#i-sleep"/></svg> <span>7.5 hrs</span> · Sleep</div>
+      <div class="tape-pill"><svg class="ic"><use href="#i-move"/></svg> <span>45 min</span> · Run</div>
+      <div class="tape-pill"><svg class="ic"><use href="#i-mood"/></svg> <span>Great</span> · Mood</div>
+      <div class="tape-pill"><svg class="ic"><use href="#i-pill"/></svg> <span>Taken</span> · Meds</div>
+      <div class="tape-pill"><svg class="ic"><use href="#i-flame"/></svg> <span>14 day</span> · Streak</div>
+      <div class="tape-pill"><svg class="ic"><use href="#i-gut"/></svg> <span>Bristol Type 3</span> · Normal</div>
+      <div class="tape-pill"><svg class="ic"><use href="#i-plate"/></svg> <span>620 kcal</span> · Lunch</div>
+      <div class="tape-pill"><svg class="ic"><use href="#i-cup"/></svg> <span>200 ml</span> · Coffee</div>
+      <div class="tape-pill"><svg class="ic"><use href="#i-scale"/></svg> <span>74.2 kg</span> · Weight</div>
+      <div class="tape-pill"><svg class="ic"><use href="#i-sleep"/></svg> <span>6.5 hrs</span> · Sleep</div>
+      <div class="tape-pill"><svg class="ic"><use href="#i-move"/></svg> <span>30 min</span> · Yoga</div>
+      <div class="tape-pill"><svg class="ic"><use href="#i-spark"/></svg> <span>AI Report</span> · Ready</div>
     </div>
   </div>
 </div>
 
 <!-- HERO -->
 <section class="hero">
-  <div class="hero-eyebrow">🌿 Gut symptoms &amp; pattern discovery</div>
+  <div class="hero-eyebrow"><span style="width:7px;height:7px;border-radius:50%;background:var(--coral);display:inline-block;"></span>Gut symptoms &amp; pattern discovery</div>
   <h1>Finally see what<br/><em>may be behind</em><br/>your gut symptoms.</h1>
-  <p class="hero-sub">Log meals, sleep, symptoms and daily habits in about 30 seconds. Daily Me finds patterns across your history so you can stop guessing and start learning from your own data.</p>
+  <p class="hero-sub">Log meals, sleep, symptoms and daily habits in about 30 seconds. Sanolyze finds patterns across your history so you can stop guessing and start learning from your own data.</p>
   <div class="hero-btns">
     <a href="https://daily-me-app-rose.vercel.app" class="btn-primary">Start tracking free →</a>
     <a href="#sample" class="btn-secondary">See an example report</a>
@@ -463,15 +538,15 @@ footer a{color:var(--green);text-decoration:none;}
       <div class="phone-screen">
         <div class="phone-notch"></div>
         <div class="app-header">
-          <div class="app-logo">🌿 Daily Me</div>
-          <div class="streak-badge">🔥 14d</div>
+          <div class="app-logo"><svg class="brand-mark" aria-hidden="true"><use href="#logo"/></svg>Sanolyze</div>
+          <div class="streak-badge"><svg class="ic"><use href="#i-flame"/></svg> 14d</div>
         </div>
         <div class="stat-grid3">
           <div class="stat-card">
             <div class="stat-label">Water</div>
             <div class="stat-val">1,750</div>
             <div class="stat-unit">ml</div>
-            <div class="pbar"><div class="pfill" style="width:87%;background:#60A5FA;"></div></div>
+            <div class="pbar"><div class="pfill" style="width:87%;background:#2f7fd6;"></div></div>
           </div>
           <div class="stat-card">
             <div class="stat-label">Sport</div>
@@ -487,23 +562,23 @@ footer a{color:var(--green);text-decoration:none;}
         <div class="mini-macro">
           <div class="mini-donut"><div class="mini-donut-hole"><strong>1,840</strong><span>kcal</span></div></div>
           <div class="mini-legend">
-            <div class="mini-row"><i style="background:#4ADE80;"></i>Protein<b>115g</b><em>30%</em></div>
-            <div class="mini-row"><i style="background:#FBBF24;"></i>Fat<b>61g</b><em>16%</em></div>
-            <div class="mini-row"><i style="background:#60A5FA;"></i>Carbs<b>208g</b><em>54%</em></div>
+            <div class="mini-row"><i style="background:#1f9d6a;"></i>Protein<b>115g</b><em>30%</em></div>
+            <div class="mini-row"><i style="background:#d4a017;"></i>Fat<b>61g</b><em>16%</em></div>
+            <div class="mini-row"><i style="background:#2f7fd6;"></i>Carbs<b>208g</b><em>54%</em></div>
           </div>
         </div>
         <div class="log-item">
-          <div class="log-dot" style="background:#4ADE80;"></div>
+          <div class="log-dot" style="background:#1f9d6a;"></div>
           <div class="log-text"><strong>Breakfast</strong>Pho Bo · 380 kcal · P24 F9 C48g</div>
           <div class="log-time">08:14</div>
         </div>
         <div class="log-item">
-          <div class="log-dot" style="background:#FB923C;"></div>
+          <div class="log-dot" style="background:var(--amber);"></div>
           <div class="log-text"><strong>Stool</strong>Bristol Type 4 — Normal</div>
           <div class="log-time">09:30</div>
         </div>
         <div class="log-item">
-          <div class="log-dot" style="background:#60A5FA;"></div>
+          <div class="log-dot" style="background:#2f7fd6;"></div>
           <div class="log-text"><strong>Water</strong>500 ml</div>
           <div class="log-time">11:00</div>
         </div>
@@ -536,15 +611,15 @@ footer a{color:var(--green);text-decoration:none;}
 <!-- AUDIENCE CATCHER -->
 <section class="audience-section">
   <div class="audience-inner">
-    <div class="audience-eyebrow">💜 Built for gut health</div>
+    <div class="audience-eyebrow"><svg class="ic"><use href="#i-gut"/></svg> Built for gut health</div>
     <h2>Symptoms rarely happen in isolation.</h2>
-    <p>Food, sleep, hydration, stress and activity all feed into how your gut feels — but it's hard to see the connections day to day. Daily Me is built for people living with bloating, IBS, unpredictable flare-ups and food sensitivities: log what you eat, how you sleep, move and feel, day after day, and Daily Me looks across your history for patterns worth paying attention to — so you can stop guessing and start learning from your own data.</p>
+    <p>Food, sleep, hydration, stress and activity all feed into how your gut feels — but it's hard to see the connections day to day. Sanolyze is built for people living with bloating, IBS, unpredictable flare-ups and food sensitivities: log what you eat, how you sleep, move and feel, day after day, and Sanolyze looks across your history for patterns worth paying attention to — so you can stop guessing and start learning from your own data.</p>
     <div class="pain-tags">
-      <span class="pain-tag">🎈 Bloating</span>
-      <span class="pain-tag">🌀 IBS</span>
-      <span class="pain-tag">🍽️ Food sensitivities</span>
-      <span class="pain-tag">⚡ Unpredictable flare-ups</span>
-      <span class="pain-tag">😴 Fatigue tied to digestion</span>
+      <span class="pain-tag">Bloating</span>
+      <span class="pain-tag">IBS</span>
+      <span class="pain-tag">Food sensitivities</span>
+      <span class="pain-tag">Unpredictable flare-ups</span>
+      <span class="pain-tag">Fatigue tied to digestion</span>
     </div>
   </div>
 </section>
@@ -552,11 +627,11 @@ footer a{color:var(--green);text-decoration:none;}
 <!-- THE MAGIC: concrete example -->
 <section style="padding-top:60px;padding-bottom:60px;">
   <div class="section-wrap" style="max-width:640px;">
-    <div class="section-label">🔍 What Daily Me actually finds</div>
-    <h2 class="section-h" style="font-size:clamp(24px,4vw,34px);">Not "AI finds patterns." <em style="color:var(--green);font-style:italic;">This kind of pattern.</em></h2>
-    <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:28px 24px;margin-top:24px;">
+    <div class="section-label">What Sanolyze actually finds</div>
+    <h2 class="section-h" style="font-size:clamp(24px,4vw,34px);">Not "AI finds patterns." <em style="color:var(--green);font-style:normal;">This kind of pattern.</em></h2>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow);padding:28px 24px;margin-top:24px;">
       <div style="display:flex;align-items:flex-start;gap:12px;">
-        <div style="font-size:22px;line-height:1;">🔍</div>
+        <div class="icon-tile" style="margin:0;flex-shrink:0;width:40px;height:40px;"><svg class="ic"><use href="#i-search"/></svg></div>
         <p style="font-size:17px;line-height:1.6;color:var(--text);margin:0;">On <strong style="color:var(--green);">7 of 9 days</strong> when sleep was below <strong style="color:var(--green);">6.5 hours</strong>, bloating was rated <strong style="color:var(--green);">6/10 or higher.</strong></p>
       </div>
       <p style="font-size:13px;color:var(--muted);margin-top:14px;padding-top:14px;border-top:1px solid var(--border);">This is a correlation found in your own logged history — not proof that poor sleep causes bloating, and not a diagnosis. It's a pattern worth paying attention to, and something to bring up with a healthcare professional if it persists.</p>
@@ -569,7 +644,7 @@ footer a{color:var(--green);text-decoration:none;}
   <div class="section-wrap">
     <div class="section-label">How it works</div>
     <h2 class="section-h">Three steps.<br/>One habit.</h2>
-    <p class="section-sub">Most health apps drown you in features. Daily Me gives you a simple loop you can actually stick to — and it's designed to repeat.</p>
+    <p class="section-sub">Most health apps drown you in features. Sanolyze gives you a simple loop you can actually stick to — and it's designed to repeat.</p>
 
     <div class="loop-wrap">
       <svg class="loop-svg" viewBox="-40 -30 720 480" xmlns="http://www.w3.org/2000/svg">
@@ -607,7 +682,7 @@ footer a{color:var(--green);text-decoration:none;}
         <text x="172.8" y="310" text-anchor="middle" style="fill:var(--text)" class="loop-node-label">Act</text>
       </svg>
       <div class="loop-center">
-        <div class="loop-center-icon">📈</div>
+        <div class="loop-center-icon" style="color:var(--green);"><svg class="ic"><use href="#i-trend"/></svg></div>
         <div class="loop-center-text">More cycles.<br/>More data.<br/>Sharper patterns.</div>
       </div>
     </div>
@@ -630,7 +705,7 @@ footer a{color:var(--green);text-decoration:none;}
         <svg class="icn" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.5.4.8 1 .8 1.6v.5h5.4v-.5c0-.6.3-1.2.8-1.6A6 6 0 0 0 12 3z"/></svg>
         <span class="label">Act</span>
       </div>
-      <div class="loop-mobile-repeat">↻ Repeat — more cycles, more data, sharper patterns</div>
+      <div class="loop-mobile-repeat">Repeat — more cycles, more data, sharper patterns</div>
     </div>
     <p class="loop-caption">This isn't a one-time check-in — it's a loop that gets smarter the longer you run it. Every cycle adds more chronological history, and <strong>the more health data the AI has to work with, the sharper the patterns and the more precise your next action becomes.</strong></p>
 
@@ -652,7 +727,7 @@ footer a{color:var(--green);text-decoration:none;}
         <div class="pillar-num">2</div>
         <svg class="pillar-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20V10M9 20V4M15 20v-7M21 20v-3"/></svg>
         <h3 class="pillar-title">Understand</h3>
-        <p class="pillar-desc">See your health over time. Trends for weight, sleep, calories, macros, hydration, mood and gut consistency — plus a daily macro split at a glance. Generate a PDF report ready to share with your doctor.</p>
+        <p class="pillar-desc">See your health over time. Trends for weight, sleep, calories, macros, hydration, mood and gut consistency — plus a daily macro split at a glance. Generate a free PDF report ready to share with your doctor.</p>
         <div class="pillar-features">
           <div class="pf">Trend charts — 7, 14, 30 days or custom</div>
           <div class="pf">Macro split over time, in grams or %</div>
@@ -681,28 +756,28 @@ footer a{color:var(--green);text-decoration:none;}
 <!-- SAMPLE: interactive 30-day demo, mirrors the current app (Today · Trends · Report) -->
 <section id="sample" style="padding-top:0;">
   <div class="section-wrap">
-    <div class="sample-badge">👀 Try it interactively</div>
+    <div class="sample-badge"><svg class="ic"><use href="#i-eye"/></svg> Try it interactively</div>
     <h2 class="section-h">30 days of tracking.<br/>This is what it looks like.</h2>
-    <p class="section-sub">A realistic simulated account — click through Today, Trends and Report exactly as they look in the app after a month of logging, macros included.</p>
+    <p class="section-sub">A realistic simulated account — click through a month of logging: your day, your trends and the reports you can share, macros included.</p>
 
     <div class="sample-report">
       <div class="sample-report-head">
         <div class="sample-report-user">
-          <div class="sample-avatar">🙂</div>
+          <div class="sample-avatar">DA</div>
           <div>
             <div class="sample-report-name">Demo Account</div>
-            <div class="sample-report-meta">Simulated data · 30-day period · Intolerance: 🥛 Lactose (suspected)</div>
+            <div class="sample-report-meta">Simulated data · 30-day period · Intolerance: Lactose (suspected)</div>
           </div>
         </div>
-        <div class="streak-badge">🏆 30 day streak</div>
+        <div class="streak-badge"><svg class="ic"><use href="#i-flame"/></svg> 30 day streak</div>
       </div>
 
       <div class="sample-stats" id="demo-stats"></div>
 
       <div class="sample-tabbar" role="tablist">
-        <button class="sample-tab-btn active" data-tab="today" onclick="switchSampleTab('today')">📅 Today</button>
-        <button class="sample-tab-btn" data-tab="trends" onclick="switchSampleTab('trends')">📈 Trends</button>
-        <button class="sample-tab-btn" data-tab="report" onclick="switchSampleTab('report')">📋 Report</button>
+        <button class="sample-tab-btn active" data-tab="today" onclick="switchSampleTab('today')"><svg class="ic"><use href="#i-calendar"/></svg> Today</button>
+        <button class="sample-tab-btn" data-tab="trends" onclick="switchSampleTab('trends')"><svg class="ic"><use href="#i-chart"/></svg> Trends</button>
+        <button class="sample-tab-btn" data-tab="report" onclick="switchSampleTab('report')"><svg class="ic"><use href="#i-file"/></svg> Report</button>
       </div>
 
       <!-- TODAY -->
@@ -730,11 +805,11 @@ footer a{color:var(--green);text-decoration:none;}
               <div class="macro-foot">Protein, fat &amp; carbs are filled in automatically by AI Estimate or the photo scanner.</div>
             </div>
             <div id="demo-pattern"></div>
-            <div class="demo-slabel">🔔 Alerts</div>
+            <div class="demo-slabel">Alerts</div>
             <div class="demo-card" id="demo-alerts"></div>
           </div>
           <div>
-            <div class="demo-slabel">📋 Entries</div>
+            <div class="demo-slabel">Entries</div>
             <div class="demo-card" id="demo-today-log" style="padding-top:4px;padding-bottom:4px;"></div>
           </div>
         </div>
@@ -749,33 +824,33 @@ footer a{color:var(--green);text-decoration:none;}
         </div>
         <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">Pick a specific metric:</div>
         <div class="chip-row" id="demo-chart-tabs">
-          <button class="chip" data-chart="weight" onclick="demoSwitchChart('weight')">⚖️ Weight</button>
-          <button class="chip" data-chart="sleep" onclick="demoSwitchChart('sleep')">😴 Sleep</button>
-          <button class="chip" data-chart="calories" onclick="demoSwitchChart('calories')">🍽️ Calories</button>
-          <button class="chip active" data-chart="macros" onclick="demoSwitchChart('macros')">🥩 Macros</button>
-          <button class="chip" data-chart="water" onclick="demoSwitchChart('water')">💧 Water</button>
-          <button class="chip" data-chart="mood" onclick="demoSwitchChart('mood')">😊 Mood</button>
-          <button class="chip" data-chart="stool" onclick="demoSwitchChart('stool')">💩 Stool</button>
+          <button class="chip" data-chart="weight" onclick="demoSwitchChart('weight')">Weight</button>
+          <button class="chip" data-chart="sleep" onclick="demoSwitchChart('sleep')">Sleep</button>
+          <button class="chip" data-chart="calories" onclick="demoSwitchChart('calories')">Calories</button>
+          <button class="chip active" data-chart="macros" onclick="demoSwitchChart('macros')">Macros</button>
+          <button class="chip" data-chart="water" onclick="demoSwitchChart('water')">Water</button>
+          <button class="chip" data-chart="mood" onclick="demoSwitchChart('mood')">Mood</button>
+          <button class="chip" data-chart="stool" onclick="demoSwitchChart('stool')">Stool</button>
         </div>
         <div class="macro-subtoggle" id="demo-macro-toggle">
-          <button class="chip active" data-mm="grams" onclick="demoSetMacroMode('grams')">📊 Grams</button>
-          <button class="chip" data-mm="percent" onclick="demoSetMacroMode('percent')">🥧 % Split</button>
+          <button class="chip active" data-mm="grams" onclick="demoSetMacroMode('grams')">Grams</button>
+          <button class="chip" data-mm="percent" onclick="demoSetMacroMode('percent')">% Split</button>
         </div>
         <div class="chart-box">
           <div class="chart-title" id="demo-chart-title"></div>
           <div class="chart-holder"><canvas id="demo-chart-canvas" role="img" aria-label="Trend chart"></canvas></div>
         </div>
-        <div class="demo-slabel">📊 Summary</div>
+        <div class="demo-slabel">Summary</div>
         <div class="demo-card" id="demo-chart-summary"></div>
         <div class="demo-card">
-          <div style="font-size:12px;font-weight:600;margin-bottom:10px;">🔍 What would you like to understand?</div>
+          <div style="font-size:12px;font-weight:600;margin-bottom:10px;">What would you like to understand?</div>
           <div class="chip-row" style="margin-bottom:0;" id="demo-questions">
-            <button class="q-chip" data-q="sleep-gut" onclick="demoAnswer('sleep-gut')">😴 How does sleep relate to my gut?</button>
-            <button class="q-chip" data-q="before-symptoms" onclick="demoAnswer('before-symptoms')">⚠️ What happens before my symptoms?</button>
-            <button class="q-chip" data-q="best-worst" onclick="demoAnswer('best-worst')">📅 Which days are my best/worst?</button>
-            <button class="q-chip" data-q="what-changed" onclick="demoAnswer('what-changed')">📈 What changed?</button>
-            <button class="q-chip" data-q="foods-symptom-days" onclick="demoAnswer('foods-symptom-days')">🍽️ What foods appear on symptom days?</button>
-            <button class="q-chip" data-q="attention" onclick="demoAnswer('attention')">💡 What should I pay attention to?</button>
+            <button class="q-chip" data-q="sleep-gut" onclick="demoAnswer('sleep-gut')">How does sleep relate to my gut?</button>
+            <button class="q-chip" data-q="before-symptoms" onclick="demoAnswer('before-symptoms')">What happens before my symptoms?</button>
+            <button class="q-chip" data-q="best-worst" onclick="demoAnswer('best-worst')">Which days are my best/worst?</button>
+            <button class="q-chip" data-q="what-changed" onclick="demoAnswer('what-changed')">What changed?</button>
+            <button class="q-chip" data-q="foods-symptom-days" onclick="demoAnswer('foods-symptom-days')">What foods appear on symptom days?</button>
+            <button class="q-chip" data-q="attention" onclick="demoAnswer('attention')">What should I pay attention to?</button>
           </div>
           <div class="insight-box" id="demo-insight"></div>
         </div>
@@ -784,10 +859,10 @@ footer a{color:var(--green);text-decoration:none;}
       <!-- REPORT -->
       <div class="sample-panel" id="sample-panel-report">
         <div class="rmodes" id="demo-rmodes">
-          <button class="rmode" data-mode="overview" onclick="demoReportMode('overview')"><span class="rmode-t">📋 Overview <span class="badge-premium" style="margin:0;">Premium</span></span><span class="rmode-s">One row per day · PDF &amp; Excel</span></button>
-          <button class="rmode" data-mode="chrono" onclick="demoReportMode('chrono')"><span class="rmode-t">🕐 Chronological <span class="badge-premium" style="margin:0;">Premium</span></span><span class="rmode-s">Daily flow of entries · PDF &amp; Excel</span></button>
-          <button class="rmode active" data-mode="ai" onclick="demoReportMode('ai')"><span class="rmode-t">🤖 AI Analysis <span class="badge-premium" style="margin:0;">Premium</span></span><span class="rmode-s">Patterns &amp; questions for your doctor · PDF</span></button>
-          <button class="rmode" data-mode="chat" onclick="demoReportMode('chat')"><span class="rmode-t">💬 Chat <span class="badge-premium" style="margin:0;">Premium</span></span><span class="rmode-s">Ask questions, get answers from your log</span></button>
+          <button class="rmode" data-mode="overview" onclick="demoReportMode('overview')"><span class="rmode-t">Overview <span class="badge-plus" style="margin:0;">Free</span></span><span class="rmode-s">One row per day · PDF &amp; Excel</span></button>
+          <button class="rmode" data-mode="chrono" onclick="demoReportMode('chrono')"><span class="rmode-t">Chronological <span class="badge-plus" style="margin:0;">Free</span></span><span class="rmode-s">Daily flow of entries · PDF &amp; Excel</span></button>
+          <button class="rmode active" data-mode="ai" onclick="demoReportMode('ai')"><span class="rmode-t">AI Analysis</span><span class="rmode-s">Patterns &amp; questions for your doctor · PDF</span></button>
+          <button class="rmode" data-mode="chat" onclick="demoReportMode('chat')"><span class="rmode-t">Chat</span><span class="rmode-s">Ask questions, get answers from your log</span></button>
         </div>
         <div id="demo-report-body"></div>
       </div>
@@ -807,15 +882,15 @@ footer a{color:var(--green);text-decoration:none;}
     <h2 class="section-h">Context that makes<br/>the pattern clearer.</h2>
     <p class="section-sub">Every signal below feeds the same insight engine — more context means sharper patterns behind your gut symptoms.</p>
     <div class="track-grid">
-      <div class="track-item"><div class="track-item-icon">💩</div><div class="track-item-name">Gut Health</div><div class="track-item-desc">Bristol Stool Scale with clinical color coding</div></div>
-      <div class="track-item"><div class="track-item-icon">💧</div><div class="track-item-name">Urine</div><div class="track-item-desc">Armstrong 8-point hydration scale</div></div>
-      <div class="track-item"><div class="track-item-icon">🍽️</div><div class="track-item-name">Nutrition</div><div class="track-item-desc">AI food scanner — calories, protein, fat &amp; carbs</div></div>
-      <div class="track-item"><div class="track-item-icon">🥤</div><div class="track-item-name">Hydration</div><div class="track-item-desc">Any drink, with AI-estimated calories</div></div>
-      <div class="track-item"><div class="track-item-icon">🏃</div><div class="track-item-name">Activity</div><div class="track-item-desc">10 sport types with duration &amp; voice notes</div></div>
-      <div class="track-item"><div class="track-item-icon">😴</div><div class="track-item-name">Sleep</div><div class="track-item-desc">Hours logged with wellbeing mood</div></div>
-      <div class="track-item"><div class="track-item-icon">⚖️</div><div class="track-item-name">Weight</div><div class="track-item-desc">Daily weight with trend chart</div></div>
-      <div class="track-item"><div class="track-item-icon">💊</div><div class="track-item-name">Medication</div><div class="track-item-desc">Custom checklist with daily notes</div></div>
-      <div class="track-item"><div class="track-item-icon">🩺</div><div class="track-item-name">Symptoms</div><div class="track-item-desc">20+ symptoms — gut, general, skin &amp; more</div></div>
+      <div class="track-item"><div class="track-item-icon"><svg class="ic"><use href="#i-gut"/></svg></div><div class="track-item-name">Gut Health</div><div class="track-item-desc">Bristol Stool Scale with clinical color coding</div></div>
+      <div class="track-item"><div class="track-item-icon"><svg class="ic"><use href="#i-flask"/></svg></div><div class="track-item-name">Urine</div><div class="track-item-desc">Armstrong 8-point hydration scale</div></div>
+      <div class="track-item"><div class="track-item-icon"><svg class="ic"><use href="#i-plate"/></svg></div><div class="track-item-name">Nutrition</div><div class="track-item-desc">AI food scanner — calories, protein, fat &amp; carbs</div></div>
+      <div class="track-item"><div class="track-item-icon"><svg class="ic"><use href="#i-drop"/></svg></div><div class="track-item-name">Hydration</div><div class="track-item-desc">Any drink, with AI-estimated calories</div></div>
+      <div class="track-item"><div class="track-item-icon"><svg class="ic"><use href="#i-move"/></svg></div><div class="track-item-name">Activity</div><div class="track-item-desc">10 sport types with duration &amp; voice notes</div></div>
+      <div class="track-item"><div class="track-item-icon"><svg class="ic"><use href="#i-sleep"/></svg></div><div class="track-item-name">Sleep</div><div class="track-item-desc">Hours logged with wellbeing mood</div></div>
+      <div class="track-item"><div class="track-item-icon"><svg class="ic"><use href="#i-scale"/></svg></div><div class="track-item-name">Weight</div><div class="track-item-desc">Daily weight with trend chart</div></div>
+      <div class="track-item"><div class="track-item-icon"><svg class="ic"><use href="#i-pill"/></svg></div><div class="track-item-name">Medication</div><div class="track-item-desc">Custom checklist with daily notes</div></div>
+      <div class="track-item"><div class="track-item-icon"><svg class="ic"><use href="#i-cross"/></svg></div><div class="track-item-name">Symptoms</div><div class="track-item-desc">20+ symptoms — gut, general, skin &amp; more</div></div>
     </div>
   </div>
 </section>
@@ -829,22 +904,22 @@ footer a{color:var(--green);text-decoration:none;}
     <div class="bento">
 
       <div class="bento-card bc-wide">
-        <span class="bento-icon">🤖</span>
-        <h3>AI Health Analysis <span class="badge-premium">Premium</span></h3>
+        <span class="bento-icon"><svg class="ic"><use href="#i-spark"/></svg></span>
+        <h3>AI Health Analysis</h3>
         <p>Pick any period — AI reads your full health picture and writes a six-part report, framed around your own logged history.</p>
         <div class="ai-preview">
-          <div class="ai-line"><span class="ai-tag g">📋 Logged</span>30 of 30 days, every category covered.</div>
-          <div class="ai-line"><span class="ai-tag b">📈 Changed</span>Sleep up from 6.6h to 7.1h in the second half.</div>
-          <div class="ai-line"><span class="ai-tag b">🔍 Patterns</span>Bloating often followed dairy-heavy dinners.</div>
-          <div class="ai-line"><span class="ai-tag o">⚠️ Watch</span>Fat share rises to ~40% on those evenings.</div>
-          <div class="ai-line"><span class="ai-tag p">🩺 Ask</span>Is a supervised lactose test worth considering?</div>
-          <div class="ai-line"><span class="ai-tag g">🧪 Next</span>Log dinners in detail for 7 more days.</div>
+          <div class="ai-line"><span class="ai-tag g">Logged</span>30 of 30 days, every category covered.</div>
+          <div class="ai-line"><span class="ai-tag b">Changed</span>Sleep up from 6.6h to 7.1h in the second half.</div>
+          <div class="ai-line"><span class="ai-tag b">Patterns</span>Bloating often followed dairy-heavy dinners.</div>
+          <div class="ai-line"><span class="ai-tag o">Watch</span>Fat share rises to ~40% on those evenings.</div>
+          <div class="ai-line"><span class="ai-tag p">Ask</span>Is a supervised lactose test worth considering?</div>
+          <div class="ai-line"><span class="ai-tag g">Next</span>Log dinners in detail for 7 more days.</div>
         </div>
       </div>
 
       <div class="bento-card bc-narrow">
-        <span class="bento-icon">💬</span>
-        <h3>Chat with Your Data <span class="badge-premium">Premium</span></h3>
+        <span class="bento-icon"><svg class="ic"><use href="#i-chat"/></svg></span>
+        <h3>Chat with Your Data</h3>
         <p>Ask anything about your log in plain language — answers grounded in your own data, not generic advice.</p>
         <div class="ai-preview">
           <div class="ai-line"><span class="ai-tag b">You</span>How's my sleep been this week?</div>
@@ -853,74 +928,74 @@ footer a{color:var(--green);text-decoration:none;}
       </div>
 
       <div class="bento-card bc-narrow">
-        <span class="bento-icon">📷</span>
-        <h3>AI Calories &amp; Macros <span class="badge-premium">Premium</span></h3>
+        <span class="bento-icon"><svg class="ic"><use href="#i-camera"/></svg></span>
+        <h3>AI Calories &amp; Macros</h3>
         <p>Photo-scan a meal or just type it in — AI identifies foods and estimates calories plus protein, fat and carbs. Already have old meals? Backfill their macros in one tap.</p>
         <div style="margin-top:14px;display:flex;gap:6px;flex-wrap:wrap;">
-          <div style="padding:4px 10px;background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.2);border-radius:50px;font-size:11px;color:var(--green);">🍜 Pho Bo — 420 kcal</div>
-          <div style="padding:4px 10px;background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.2);border-radius:50px;font-size:11px;color:var(--green);">P 26g · F 9g · C 56g</div>
+          <div style="padding:4px 10px;background:rgba(var(--green-rgb),.08);border:1px solid rgba(var(--green-rgb),.2);border-radius:50px;font-size:11px;color:var(--green);">Pho Bo — 420 kcal</div>
+          <div style="padding:4px 10px;background:rgba(var(--green-rgb),.08);border:1px solid rgba(var(--green-rgb),.2);border-radius:50px;font-size:11px;color:var(--green);">P 26g · F 9g · C 56g</div>
         </div>
       </div>
 
       <div class="bento-card bc-wide">
-        <span class="bento-icon">🥧</span>
+        <span class="bento-icon"><svg class="ic"><use href="#i-pie"/></svg></span>
         <h3>Your macro split, day by day</h3>
-        <p>A donut on your Today screen shows how the day's calories split between protein, fat and carbs. In Trends, switch between grams and % split to see whether the balance is drifting — Daily Me flags shifts of 3+ percentage points.</p>
+        <p>A donut on your Today screen shows how the day's calories split between protein, fat and carbs. In Trends, switch between grams and % split to see whether the balance is drifting — Sanolyze flags shifts of 3+ percentage points.</p>
         <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;">
-          <div style="padding:6px 12px;background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.2);border-radius:50px;font-size:12px;color:var(--green);">● Protein</div>
-          <div style="padding:6px 12px;background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.25);border-radius:50px;font-size:12px;color:var(--yellow);">● Fat</div>
-          <div style="padding:6px 12px;background:rgba(96,165,250,.08);border:1px solid rgba(96,165,250,.2);border-radius:50px;font-size:12px;color:var(--blue);">● Carbs</div>
+          <div style="padding:6px 12px;background:rgba(var(--green-rgb),.08);border:1px solid rgba(var(--green-rgb),.2);border-radius:50px;font-size:12px;color:var(--green);">● Protein</div>
+          <div style="padding:6px 12px;background:rgba(var(--yellow-rgb),.08);border:1px solid rgba(var(--yellow-rgb),.25);border-radius:50px;font-size:12px;color:var(--yellow);">● Fat</div>
+          <div style="padding:6px 12px;background:rgba(var(--blue-rgb),.08);border:1px solid rgba(var(--blue-rgb),.2);border-radius:50px;font-size:12px;color:var(--blue);">● Carbs</div>
         </div>
       </div>
 
       <div class="bento-card bc-full">
-        <span class="bento-icon">👥</span>
+        <span class="bento-icon"><svg class="ic"><use href="#i-users"/></svg></span>
         <h3>Circle — optional accountability</h3>
         <p>Invite friends for a lightweight nudge to keep showing up — not to compare symptoms. Only your streak and name are visible; your health entries always stay private.</p>
         <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;">
-          <div style="padding:6px 12px;background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.2);border-radius:50px;font-size:12px;color:var(--green);">🔥 Streaks</div>
-          <div style="padding:6px 12px;background:rgba(251,146,60,.08);border:1px solid rgba(251,146,60,.2);border-radius:50px;font-size:12px;color:var(--amber);">🏆 Challenges</div>
-          <div style="padding:6px 12px;background:rgba(167,139,250,.08);border:1px solid rgba(167,139,250,.2);border-radius:50px;font-size:12px;color:var(--purple);">🔒 Zero health data shared</div>
+          <div style="padding:6px 12px;background:rgba(var(--green-rgb),.08);border:1px solid rgba(var(--green-rgb),.2);border-radius:50px;font-size:12px;color:var(--green);">Streaks</div>
+          <div style="padding:6px 12px;background:rgba(var(--amber-rgb),.08);border:1px solid rgba(var(--amber-rgb),.2);border-radius:50px;font-size:12px;color:var(--amber);">Challenges</div>
+          <div style="padding:6px 12px;background:rgba(var(--purple-rgb),.08);border:1px solid rgba(var(--purple-rgb),.2);border-radius:50px;font-size:12px;color:var(--purple);">Zero health data shared</div>
         </div>
       </div>
 
       <div class="bento-card bc-third">
-        <span class="bento-icon">💩</span>
+        <span class="bento-icon"><svg class="ic"><use href="#i-gut"/></svg></span>
         <h3>Bristol Scale</h3>
         <p>Tracked using the Bristol Stool Scale, a standardized clinical classification — not a symptom checker, a pattern builder.</p>
         <div class="scale-preview">
           <div class="scale-row"><div class="scale-dot" style="background:#8B4513;"></div>Type 1–2 · Constipation</div>
-          <div class="scale-row active"><div class="scale-dot" style="background:#CD853F;"></div>Type 3–4 · Normal ✅</div>
+          <div class="scale-row active"><div class="scale-dot" style="background:#CD853F;"></div>Type 3–4 · Normal</div>
           <div class="scale-row"><div class="scale-dot" style="background:#C8A882;"></div>Type 6–7 · Loose</div>
         </div>
       </div>
 
       <div class="bento-card bc-third">
-        <span class="bento-icon">🔥</span>
+        <span class="bento-icon"><svg class="ic"><use href="#i-flame"/></svg></span>
         <h3>Streak Counter</h3>
-        <p>Build the habit. Log every day and watch your streak grow — Duolingo-style motivation for your health.</p>
+        <p>Build the habit. Log every day and watch your streak grow — a gentle nudge to keep showing up.</p>
         <div style="margin-top:16px;display:flex;gap:6px;justify-content:center;">
-          <div style="width:32px;height:32px;border-radius:50%;background:var(--amber);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#040A0F;">M</div>
-          <div style="width:32px;height:32px;border-radius:50%;background:var(--amber);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#040A0F;">T</div>
-          <div style="width:32px;height:32px;border-radius:50%;background:var(--amber);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#040A0F;">W</div>
-          <div style="width:32px;height:32px;border-radius:50%;background:var(--amber);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#040A0F;">T</div>
-          <div style="width:32px;height:32px;border-radius:50%;background:var(--amber);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#040A0F;">F</div>
+          <div style="width:32px;height:32px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--on-green);">M</div>
+          <div style="width:32px;height:32px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--on-green);">T</div>
+          <div style="width:32px;height:32px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--on-green);">W</div>
+          <div style="width:32px;height:32px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--on-green);">T</div>
+          <div style="width:32px;height:32px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--on-green);">F</div>
           <div style="width:32px;height:32px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--muted);">S</div>
           <div style="width:32px;height:32px;border-radius:50%;background:var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--muted);">S</div>
         </div>
       </div>
 
       <div class="bento-card bc-third">
-        <span class="bento-icon">🌍</span>
+        <span class="bento-icon"><svg class="ic"><use href="#i-globe"/></svg></span>
         <h3>5 Languages</h3>
         <p>Reports, AI chat and the whole app adapt instantly to your language of choice.</p>
-        <div style="margin-top:14px;font-size:22px;letter-spacing:2px;">🇬🇧 🇩🇪 🇪🇸 🇫🇷 🇻🇳</div>
+        <div style="margin-top:14px;display:flex;gap:6px;flex-wrap:wrap;"><span style="padding:4px 10px;border-radius:50px;background:var(--mint);color:var(--green);font-size:12px;font-weight:700;">EN</span><span style="padding:4px 10px;border-radius:50px;background:var(--mint);color:var(--green);font-size:12px;font-weight:700;">DE</span><span style="padding:4px 10px;border-radius:50px;background:var(--mint);color:var(--green);font-size:12px;font-weight:700;">ES</span><span style="padding:4px 10px;border-radius:50px;background:var(--mint);color:var(--green);font-size:12px;font-weight:700;">FR</span><span style="padding:4px 10px;border-radius:50px;background:var(--mint);color:var(--green);font-size:12px;font-weight:700;">VI</span></div>
       </div>
 
       <div class="bento-card bc-full">
-        <span class="bento-icon">📄</span>
-        <h3>Doctor-Ready Reports <span class="badge-premium">Premium</span></h3>
-        <p>Export an overview (one row per day), a chronological timeline, or your AI analysis as PDF or Excel — ready to bring to an appointment.</p>
+        <span class="bento-icon"><svg class="ic"><use href="#i-file"/></svg></span>
+        <h3>Doctor-Ready Reports <span class="badge-plus">Free</span></h3>
+        <p>Export an overview (one row per day) or a chronological timeline as PDF or Excel, free — ready to bring to an appointment. Add your AI analysis as a PDF too.</p>
       </div>
 
     </div>
@@ -930,75 +1005,52 @@ footer a{color:var(--green);text-decoration:none;}
 <!-- TRUST: PRICING + PRIVACY -->
 <section style="padding-top:0;">
   <div class="section-wrap">
-    <div class="section-label">🔒 Trust &amp; Pricing</div>
+    <div class="section-label">Trust &amp; Pricing</div>
     <h2 class="section-h">Know exactly what<br/>you're getting.</h2>
 
-    <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px 28px;margin:32px 0;">
-      <p style="font-size:16px;line-height:1.7;color:var(--text);margin:0;">"Daily Me helps you spot patterns in your own health history. Its insights are not diagnoses and do not prove that one behavior causes a symptom. Use them as a starting point for your own decisions and conversations with a healthcare professional."</p>
+    <div style="background:var(--mint);border-radius:20px;padding:24px 28px;margin:32px 0;">
+      <p style="font-size:16px;line-height:1.7;color:var(--text);margin:0;">"Sanolyze helps you spot patterns in your own health history. Its insights are not diagnoses and do not prove that one behavior causes a symptom. Use them as a starting point for your own decisions and conversations with a healthcare professional."</p>
     </div>
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:2px;border-radius:16px;overflow:hidden;margin-bottom:32px;">
-      <div style="background:var(--card);padding:28px 24px;">
-        <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--green);margin-bottom:12px;">Free</div>
-        <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px;font-size:14px;color:var(--muted);">
-          <li>✅ Unlimited daily logging (gut, food, drink, sleep, activity, mood, meds, weight)</li>
-          <li>✅ Manual calorie &amp; macro entry</li>
-          <li>✅ Today dashboard with macro donut, pattern teaser &amp; alerts</li>
-          <li>✅ Trend charts &amp; guided questions</li>
-          <li>✅ Streaks &amp; Circle (social accountability)</li>
-          <li>✅ A few free AI messages to try it out</li>
-          <li>✅ 5 languages</li>
+    <div class="price-grid">
+      <div class="price-card">
+        <div class="price-name">Free</div>
+        <div class="price-sub">Everything you need to track and understand your day.</div>
+        <ul class="checks">
+          <li>Unlimited daily logging (gut, food, drink, sleep, activity, mood, meds, weight)</li>
+          <li>Manual calorie &amp; macro entry</li>
+          <li>Today dashboard with macro donut, pattern teaser &amp; alerts</li>
+          <li>Trend charts &amp; guided questions</li>
+          <li>Doctor-ready PDF &amp; Excel reports</li>
+          <li>15 AI uses a month to try photo scans, analysis &amp; chat</li>
+          <li>Streaks &amp; Circle (social accountability)</li>
+          <li>5 languages</li>
         </ul>
       </div>
-      <div style="background:var(--card);padding:28px 24px;">
-        <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--amber);margin-bottom:12px;">Premium</div>
-        <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px;font-size:14px;color:var(--muted);">
-          <li>⭐ Unlimited AI</li>
-          <li>⭐ AI health analysis for any period</li>
-          <li>⭐ Chat with your data</li>
-          <li>⭐ AI photo scanning — calories &amp; macros</li>
-          <li>⭐ Macro backfill for past meals</li>
-          <li>⭐ Doctor-ready PDF/Excel report exports</li>
+      <div class="price-card plus">
+        <div class="price-name">Sanolyze Plus</div>
+        <div class="price-sub">For people who lean on the AI every day.</div>
+        <ul class="checks">
+          <li>Unlimited photo meal scans</li>
+          <li>Unlimited AI calorie &amp; macro estimates</li>
+          <li>AI health analysis for any period</li>
+          <li>Chat with your data</li>
+          <li>Macro backfill for past meals</li>
         </ul>
       </div>
     </div>
 
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:32px;align-items:start;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:32px;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:32px;align-items:start;background:var(--card);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow);padding:32px;">
       <div>
-        <span class="bento-icon" style="display:block;font-size:26px;margin-bottom:8px;">🔒</span>
-        <h3 style="font-family:var(--serif);font-size:20px;margin-bottom:8px;">Private by design</h3>
-        <p style="font-size:14px;color:var(--muted);line-height:1.7;">Your health data is stored in your own Firebase account, tied to your login. It is never sold, never shared with advertisers, and never used to profile you.</p>
+        <span class="bento-icon"><svg class="ic"><use href="#i-lock"/></svg></span>
+        <h3 style="font-family:var(--serif);font-weight:750;font-size:20px;margin-bottom:8px;">Private by design</h3>
+        <p style="font-size:14px;color:var(--muted);line-height:1.7;">Your health data is stored securely in your own account, tied to your login. It is never sold, never shared with advertisers, and never used to profile you.</p>
       </div>
       <div style="font-size:13px;color:var(--muted);line-height:2;">
         <div><strong style="color:var(--text);">What's stored:</strong> everything you log — meals, symptoms, sleep, etc.</div>
         <div><strong style="color:var(--text);">What's sent to the AI:</strong> only the data needed to answer your specific question or generate your report, sent on-demand.</div>
         <div><strong style="color:var(--text);">Retention:</strong> AI requests are not used to train models.</div>
-        <div><strong style="color:var(--text);">Deletion:</strong> you can delete any entry, or your whole account and data, at any time from Profile.</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- SOCIAL PROOF -->
-<section style="padding-top:0;">
-  <div class="section-wrap">
-    <div class="section-label">Early users</div>
-    <h2 class="section-h">Finally connecting<br/>the dots.</h2>
-    <div class="proof-grid">
-      <div class="proof-card">
-        <div class="stars">★★★★★</div>
-        <p class="proof-quote">"I never realised my fatigue was linked to my gut health until I saw it in the weekly AI report. Three months of data told me what years of googling couldn't."</p>
-        <div class="proof-author"><div class="proof-avatar">👩</div><div><div class="proof-name">Sarah K.</div><div class="proof-meta">IBS, using Daily Me 3 months</div></div></div>
-      </div>
-      <div class="proof-card">
-        <div class="stars">★★★★★</div>
-        <p class="proof-quote">"My gastroenterologist was impressed with the PDF report. She said it was the most useful patient self-report she'd seen. She could see the Bristol patterns immediately."</p>
-        <div class="proof-author"><div class="proof-avatar">👨</div><div><div class="proof-name">Marcus B.</div><div class="proof-meta">Crohn's disease, Ho Chi Minh City</div></div></div>
-      </div>
-      <div class="proof-card">
-        <div class="stars">★★★★★</div>
-        <p class="proof-quote">"The streak feature is everything. I've logged every day for 47 days. I finally understand how coffee affects my sleep and what foods keep my energy stable."</p>
-        <div class="proof-author"><div class="proof-avatar">🧑</div><div><div class="proof-name">Linh T.</div><div class="proof-meta">47-day streak, Vietnam</div></div></div>
+        <div><strong style="color:var(--text);">Deletion:</strong> you can delete any entry, or your whole account and data, at any time from the You tab.</div>
       </div>
     </div>
   </div>
@@ -1007,14 +1059,14 @@ footer a{color:var(--green);text-decoration:none;}
 <!-- TRY THE AI -->
 <section id="try-ai" style="padding:80px 24px;">
   <div class="section-wrap" style="max-width:640px;">
-    <div class="section-label">🤖 Try it now</div>
+    <div class="section-label">Try it now</div>
     <h2 class="section-h">Ask the AI anything<br/>about gut health.</h2>
-    <p class="section-sub">No signup needed. Describe a symptom, a meal, or a pattern you've noticed — see what Daily Me's AI can tell you. <strong id="trial-remaining-note" style="color:var(--text);"></strong></p>
-    <div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin-top:24px;">
+    <p class="section-sub">No signup needed. Describe a symptom, a meal, or a pattern you've noticed — see what Sanolyze's AI can tell you. <strong id="trial-remaining-note" style="color:var(--text);"></strong></p>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow);padding:20px;margin-top:24px;">
       <div id="trial-messages" style="display:flex;flex-direction:column;gap:10px;max-height:320px;overflow-y:auto;margin-bottom:14px;"></div>
       <div style="display:flex;gap:8px;">
         <input id="trial-input" type="text" placeholder="e.g. Why might I feel bloated after eating dairy?" style="flex:1;min-width:0;padding:12px 14px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:var(--sans);font-size:14px;outline:none;"/>
-        <button id="trial-send-btn" onclick="sendTrialMessage()" style="padding:12px 20px;background:var(--green);color:#040A0F;border:none;border-radius:10px;font-family:var(--sans);font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap;">Ask →</button>
+        <button id="trial-send-btn" onclick="sendTrialMessage()" style="padding:12px 20px;background:var(--green);color:var(--on-green);border:none;border-radius:10px;font-family:var(--sans);font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap;">Ask →</button>
       </div>
     </div>
   </div>
@@ -1027,20 +1079,21 @@ footer a{color:var(--green);text-decoration:none;}
     <p>Free to start, no credit card. Works on any phone or laptop — add to your home screen for the full app experience.</p>
     <a href="https://daily-me-app-rose.vercel.app" class="btn-primary" style="font-size:16px;padding:16px 40px;">Start tracking free →</a>
     <div class="cta-tags">
-      <span class="cta-tag">🌿 Free to start</span>
-      <span class="cta-tag">📱 Works on iPhone &amp; Android</span>
-      <span class="cta-tag">💻 Also on desktop</span>
-      <span class="cta-tag">🔒 Private &amp; secure</span>
-      <span class="cta-tag">🩺 Not a diagnostic tool</span>
-      <span class="cta-tag">🌍 5 languages</span>
+      <span class="cta-tag">Free to start</span>
+      <span class="cta-tag">Works on iPhone &amp; Android</span>
+      <span class="cta-tag">Also on desktop</span>
+      <span class="cta-tag">Private &amp; secure</span>
+      <span class="cta-tag">Not a diagnostic tool</span>
+      <span class="cta-tag">5 languages</span>
     </div>
   </div>
 </section>
 
 <!-- FOOTER -->
 <footer>
-  <p style="margin-bottom:8px;">🌿 <strong style="color:var(--text)">Daily Me</strong> — Your personal health diary</p>
-  <p><a href="https://daily-me-app-rose.vercel.app">daily-me-app-rose.vercel.app</a> · Built with ❤️ and AI · Not a medical device</p>
+  <div><span class="brand"><svg class="brand-mark" aria-hidden="true"><use href="#logo"/></svg>Sanolyze</span></div>
+  <p style="margin-bottom:8px;">Your personal health diary</p>
+  <p><a href="https://daily-me-app-rose.vercel.app">Open the app</a> · Built with care · Not a medical device</p>
 </footer>
 
 <script>
@@ -1051,11 +1104,11 @@ footer a{color:var(--green);text-decoration:none;}
    (period chips, grams/% macro split, summary, 6 guided questions) and
    Report (Overview, Chronological, 6-section AI Analysis, Chat).
    ===================================================================== */
-var MACRO_COL={protein:'#4ade80',fat:'#fbbf24',carbs:'#60a5fa'};
-var MOOD_SCORE={'😊 Great':5,'😐 OK':3,'😔 Low':2,'😰 Anxious':2,'🤒 Sick':1,'😴 Tired':2};
+var MACRO_COL={protein:'#1f9d6a',fat:'#d4a017',carbs:'#2f7fd6'};
+var MOOD_SCORE={'Great':5,'OK':3,'Low':2,'Anxious':2,'Sick':1,'Tired':2};
 var STOOL_LBL={1:'Hard lumps',2:'Lumpy sausage',3:'Cracked sausage',4:'Smooth sausage',5:'Soft blobs',6:'Mushy',7:'Liquid'};
 var URINE_LBL={1:'Pale straw',2:'Pale yellow',3:'Yellow',4:'Dark yellow',5:'Amber',6:'Honey',7:'Brown',8:'Dark brown'};
-var META={stool:{lbl:'Stool',col:'#fb923c',ic:'💩'},urine:{lbl:'Urine',col:'#fbbf24',ic:'💧'},meal:{lbl:'Meal',col:'#4ade80',ic:'🍽️'},drink:{lbl:'Drink',col:'#60a5fa',ic:'🥤'},sport:{lbl:'Sport',col:'#a78bfa',ic:'🏃'},feeling:{lbl:'Wellbeing',col:'#f472b6',ic:'💬'},meds:{lbl:'Meds',col:'#60a5fa',ic:'💊'}};
+var META={stool:{lbl:'Stool',col:'#9a5b34',ic:'<svg class="ic"><use href="#i-gut"/></svg>'},urine:{lbl:'Urine',col:'#c9a227',ic:'<svg class="ic"><use href="#i-flask"/></svg>'},meal:{lbl:'Meal',col:'#c98a1a',ic:'<svg class="ic"><use href="#i-plate"/></svg>'},drink:{lbl:'Drink',col:'#2f7fd6',ic:'<svg class="ic"><use href="#i-drop"/></svg>'},sport:{lbl:'Sport',col:'#1f9d6a',ic:'<svg class="ic"><use href="#i-move"/></svg>'},feeling:{lbl:'Wellbeing',col:'#d14d7d',ic:'<svg class="ic"><use href="#i-mood"/></svg>'},meds:{lbl:'Meds',col:'#1f6f54',ic:'<svg class="ic"><use href="#i-pill"/></svg>'}};
 
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 var demoRand=mulberry32(2609);
@@ -1102,7 +1155,7 @@ var demoData=(function(){
     if(lowSleep&&demoRand()<0.6)symptoms.push('Fatigue');
     var e=[];
     // Weight & sleep & mood (wellbeing entry)
-    var mood=symptoms.indexOf('Bloating')!==-1?dpick(['😔 Low','😴 Tired','😐 OK']):(lowSleep?'😴 Tired':dpick(['😊 Great','😊 Great','😐 OK']));
+    var mood=symptoms.indexOf('Bloating')!==-1?dpick(['Low','Tired','OK']):(lowSleep?'Tired':dpick(['Great','Great','OK']));
     e.push({type:'feeling',dt:isoAt(d,7,10+(i%7)),mood:mood,sleep:sleep,weight:Math.round(weight*10)/10,weightUnit:'kg',symptoms:symptoms,text:afterDairy&&symptoms.indexOf('Bloating')!==-1?'Rough morning after last night\'s dinner':(lowSleep?'Short night':'')});
     // Meals
     e.push(mealEntry(isoAt(d,8,5+(i%20)),'breakfast',dpick(FOOD.breakfast)));
@@ -1150,7 +1203,8 @@ var demoData=(function(){
 function macroPct(p,f,c){var t=p+f+c;if(!t)return [0,0,0];var pp=Math.round(p/t*100),pf=Math.round(f/t*100);return [pp,pf,100-pp-pf];}
 function dayRange(n){return demoData.slice(DEMO_DAYS-n);}
 function hasChart(){return typeof Chart!=='undefined';}
-var DEMO_GRID='rgba(107,130,168,.14)',DEMO_MUTED='#6B82A8';
+var DEMO_DARK=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;
+var DEMO_GRID=DEMO_DARK?'rgba(159,176,168,.14)':'rgba(20,32,27,.07)',DEMO_MUTED=DEMO_DARK?'#9fb0a8':'#5b6b64';
 
 function renderDemoStats(){
   var s=avg(demoData.map(function(d){return d.sleep;})).toFixed(1);
@@ -1179,7 +1233,7 @@ function entryDetail(e){
   if(e.type==='meal')return e.mealType.charAt(0).toUpperCase()+e.mealType.slice(1)+': '+esc(e.text)+' · '+e.kcal+' kcal · <span class="mac">P'+e.protein+' F'+e.fat+' C'+e.carbs+'g</span>';
   if(e.type==='drink')return e.drinkType+' · '+e.ml+' ml'+(e.kcal?' · '+e.kcal+' kcal':'');
   if(e.type==='sport')return e.sportType+' · '+e.min+' min';
-  if(e.type==='feeling')return e.mood+(e.text?' · '+esc(e.text):'')+' · ⚖️ '+e.weight+'kg · 😴 '+e.sleep+'h'+(e.symptoms.length?' · 🩺 '+e.symptoms.join(', '):'');
+  if(e.type==='feeling')return e.mood+(e.text?' · '+esc(e.text):'')+' · '+e.weight+' kg · '+e.sleep+'h sleep'+(e.symptoms.length?' · Symptoms: '+e.symptoms.join(', '):'');
   if(e.type==='meds')return e.meds.join(', ');
   return '';
 }
@@ -1227,11 +1281,11 @@ function renderDemoToday(idx){
 
   // Alerts (same rules as the app)
   var alerts=[];
-  if(d.water<1500)alerts.push({t:'💧 Low hydration',b:'Only '+d.water.toLocaleString('en-US')+'ml. Target: 2000ml'});
-  if(d.looseStool)alerts.push({t:'⚠️ Loose stool',b:'Bristol Type 6-7 detected.'});
+  if(d.water<1500)alerts.push({t:'Low hydration',b:'Only '+d.water.toLocaleString('en-US')+'ml. Target: 2000ml'});
+  if(d.looseStool)alerts.push({t:'Loose stool',b:'Bristol Type 6-7 detected.'});
   var dark=d.entries.filter(function(e){return e.type==='urine'&&e.color>=4;})[0];
-  if(dark)alerts.push({t:'🌡️ Dark urine',b:'Armstrong '+dark.color+'/8 — drink water.'});
-  document.getElementById('demo-alerts').innerHTML=alerts.length?alerts.map(function(a){return '<div class="demo-alert"><div class="demo-alert-t">'+a.t+'</div><div class="demo-alert-b">'+a.b+'</div></div>';}).join(''):'<div class="demo-alert-empty">✅ No alerts — all clear!</div>';
+  if(dark)alerts.push({t:'Dark urine',b:'Armstrong '+dark.color+'/8 — drink water.'});
+  document.getElementById('demo-alerts').innerHTML=alerts.length?alerts.map(function(a){return '<div class="demo-alert"><div class="demo-alert-t">'+a.t+'</div><div class="demo-alert-b">'+a.b+'</div></div>';}).join(''):'<div class="demo-alert-empty">No alerts — all clear.</div>';
 
   // Entries — newest first, like the app
   document.getElementById('demo-today-log').innerHTML=d.entries.slice().reverse().map(function(e){
@@ -1259,8 +1313,8 @@ function findTopPattern(days){
 }
 function renderDemoPattern(){
   var p=findTopPattern(demoData),wrap=document.getElementById('demo-pattern');
-  if(!p){wrap.innerHTML='<div class="pattern-card none"><div class="pattern-text" style="font-size:12px;color:var(--muted)">🔍 <strong style="color:var(--text)">No strong pattern yet.</strong> Keep logging — patterns typically emerge after a couple of weeks.</div></div>';return;}
-  wrap.innerHTML='<div class="pattern-card"><div style="display:flex;gap:8px;align-items:flex-start;"><div style="font-size:16px;">🔍</div><div style="flex:1;min-width:0;">'+
+  if(!p){wrap.innerHTML='<div class="pattern-card none"><div class="pattern-text" style="font-size:12px;color:var(--muted)"><strong style="color:var(--text)">No strong pattern yet.</strong> Keep logging — patterns typically emerge after a couple of weeks.</div></div>';return;}
+  wrap.innerHTML='<div class="pattern-card"><div style="display:flex;gap:8px;align-items:flex-start;"><div style="color:var(--green);font-size:18px;line-height:1;"><svg class="ic"><use href="#i-search"/></svg></div><div style="flex:1;min-width:0;">'+
     '<div class="pattern-title">Pattern to watch</div>'+
     '<div class="pattern-text">You logged <strong>'+esc(p.outcome)+'</strong> on <strong>'+p.match+' of '+p.n+' days</strong> when '+p.cond.label+'.</div>'+
     '<div class="pattern-links"><a style="color:var(--blue)" onclick="switchSampleTab(\'trends\');demoSwitchChart(\''+(p.cond.name==='lowSleep'?'sleep':'water')+'\')">Explore in Trends →</a><a style="color:var(--muted)" onclick="var w=document.getElementById(\'demo-pattern-why\');w.style.display=w.style.display===\'block\'?\'none\':\'block\'">Why am I seeing this?</a></div>'+
@@ -1304,28 +1358,28 @@ function demoSwitchChart(type){
     if(demoMacroMode==='percent'){
       var pp=[],pf=[],pc=[];
       days.forEach(function(d){var t=d.protein+d.fat+d.carbs;var a=Math.round(d.protein/t*1000)/10,b=Math.round(d.fat/t*1000)/10;pp.push(a);pf.push(b);pc.push(Math.round((100-a-b)*10)/10);});
-      title.innerHTML='<strong>🥩 Macro split</strong><span>% of each day\'s macros</span>';
+      title.innerHTML='<strong>Macro split</strong><span>% of each day\'s macros</span>';
       cfg={type:'bar',data:{labels:labels,datasets:[{label:'Protein',data:pp,backgroundColor:MACRO_COL.protein,stack:'m'},{label:'Fat',data:pf,backgroundColor:MACRO_COL.fat,stack:'m'},{label:'Carbs',data:pc,backgroundColor:MACRO_COL.carbs,stack:'m'}]},
         options:{responsive:true,maintainAspectRatio:false,plugins:{legend:legend,tooltip:{callbacks:{label:function(c){return c.dataset.label+': '+c.raw+'%';}}}},scales:{x:Object.assign({stacked:true},xScale),y:Object.assign({stacked:true,min:0,max:100},yScale,{ticks:{color:DEMO_MUTED,font:{size:10},callback:function(v){return v+'%';}}})}}};
       summary.innerHTML='<div class="sum-row">'+sumItem(Math.round(avg(pp))+'%','Protein'+halfTrend(pp),MACRO_COL.protein)+sumItem(Math.round(avg(pf))+'%','Fat'+halfTrend(pf),MACRO_COL.fat)+sumItem(Math.round(avg(pc))+'%','Carbs'+halfTrend(pc),MACRO_COL.carbs)+'</div><div class="sum-note">Comparing the first half vs. second half of this period · ↑/↓ = shift of 3+ percentage points</div>';
     }else{
       var ap=Math.round(avg(P)),af=Math.round(avg(F)),ac=Math.round(avg(C)),pct=macroPct(ap,af,ac);
-      title.innerHTML='<strong>🥩 Macros</strong><span>grams per day · stacked</span>';
+      title.innerHTML='<strong>Macros</strong><span>grams per day · stacked</span>';
       cfg={type:'bar',data:{labels:labels,datasets:[{label:'Protein',data:P,backgroundColor:MACRO_COL.protein,stack:'m'},{label:'Fat',data:F,backgroundColor:MACRO_COL.fat,stack:'m'},{label:'Carbs',data:C,backgroundColor:MACRO_COL.carbs,stack:'m'}]},
         options:{responsive:true,maintainAspectRatio:false,plugins:{legend:legend},scales:{x:Object.assign({stacked:true},xScale),y:Object.assign({stacked:true,min:0},yScale)}}};
       summary.innerHTML='<div class="sum-row">'+sumItem(ap+'g','Avg Protein · '+pct[0]+'%',MACRO_COL.protein)+sumItem(af+'g','Avg Fat · '+pct[1]+'%',MACRO_COL.fat)+sumItem(ac+'g','Avg Carbs · '+pct[2]+'%',MACRO_COL.carbs)+'</div>';
     }
   }else if(type==='stool'){
     var cnt=days.map(function(d){return d.stoolCount;}),av=days.map(function(d){return d.stoolAvg;});
-    title.innerHTML='<strong>💩 Stool</strong><span>count per day · avg Bristol type</span>';
+    title.innerHTML='<strong>Stool</strong><span>count per day · avg Bristol type</span>';
     cfg={type:'bar',data:{labels:labels,datasets:[
-      {type:'bar',label:'# Stools',data:cnt,backgroundColor:'rgba(251,146,60,.5)',borderColor:'#fb923c',borderWidth:1.5,yAxisID:'y'},
-      {type:'line',label:'Avg Bristol Type',data:av,borderColor:'#a78bfa',tension:.35,fill:false,pointRadius:3,yAxisID:'y2'}]},
+      {type:'bar',label:'# Stools',data:cnt,backgroundColor:'rgba(224,122,47,.45)',borderColor:'#e07a2f',borderWidth:1.5,yAxisID:'y'},
+      {type:'line',label:'Avg Bristol Type',data:av,borderColor:'#6d5bd0',tension:.35,fill:false,pointRadius:3,yAxisID:'y2'}]},
       options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,labels:{color:DEMO_MUTED,font:{size:11},boxWidth:12}}},
-        scales:{x:xScale,y:Object.assign({},yScale,{position:'left',min:0,ticks:{color:'#fb923c',stepSize:1,font:{size:10}}}),y2:{position:'right',min:1,max:7,ticks:{color:'#a78bfa',font:{size:10}},grid:{drawOnChartArea:false}}}}};
-    summary.innerHTML='<div class="sum-row">'+sumItem(sum(cnt),'Total Entries','var(--amber)')+sumItem((Math.round(avg(av)*10)/10),'Avg Bristol Type','var(--purple)')+sumItem(days.length,'Days logged','var(--blue)')+'</div><div class="sum-note">1–2 Constipation · 3–4 Normal ✅ · 5–7 Loose/Diarrhea</div>';
+        scales:{x:xScale,y:Object.assign({},yScale,{position:'left',min:0,ticks:{color:'#e07a2f',stepSize:1,font:{size:10}}}),y2:{position:'right',min:1,max:7,ticks:{color:'#6d5bd0',font:{size:10}},grid:{drawOnChartArea:false}}}}};
+    summary.innerHTML='<div class="sum-row">'+sumItem(sum(cnt),'Total Entries','var(--amber)')+sumItem((Math.round(avg(av)*10)/10),'Avg Bristol Type','var(--purple)')+sumItem(days.length,'Days logged','var(--blue)')+'</div><div class="sum-note">1–2 Constipation · 3–4 Normal · 5–7 Loose/Diarrhea</div>';
   }else{
-    var map={weight:['⚖️ Weight','kg','#4ade80',function(d){return d.weight;}],sleep:['😴 Sleep','hours','#a78bfa',function(d){return d.sleep;}],calories:['🍽️ Calories','kcal','#fb923c',function(d){return d.kcal;}],water:['💧 Water','ml','#60a5fa',function(d){return d.water;}],mood:['😊 Mood','score 1–5','#f472b6',function(d){return d.moodScore;}]};
+    var map={weight:['Weight','kg','#1f9d6a',function(d){return d.weight;}],sleep:['Sleep','hours','#6d5bd0',function(d){return d.sleep;}],calories:['Calories','kcal','#e07a2f',function(d){return d.kcal;}],water:['Water','ml','#2f7fd6',function(d){return d.water;}],mood:['Mood','score 1–5','#d14d7d',function(d){return d.moodScore;}]};
     var m=map[type],vals=days.map(m[3]);
     title.innerHTML='<strong>'+m[0]+'</strong><span>'+m[1]+'</span>';
     var y=Object.assign({},yScale);
@@ -1400,7 +1454,7 @@ function renderOverview(){
   });
   return '<div class="ov-scroll"><table class="ov-table"><thead><tr>'+cols.map(function(c){return '<th>'+c+'</th>';}).join('')+'</tr></thead><tbody>'+
     rows.map(function(r){return '<tr>'+r.map(function(v){return '<td'+(v==='–'?' class="empty"':'')+'>'+v+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table></div>'+
-    '<div class="dl-row"><div class="dl-btn">📄 Download PDF</div><div class="dl-btn">📊 Download Excel</div></div>'+
+    '<div class="dl-row"><div class="dl-btn"><svg class="ic"><use href="#i-file"/></svg> Download PDF</div><div class="dl-btn"><svg class="ic"><use href="#i-chart"/></svg> Download Excel</div></div>'+
     '<div class="ov-note">Last 7 days shown — the export covers any period you pick, one row per day, in your language.</div>';
 }
 function renderChrono(){
@@ -1410,7 +1464,7 @@ function renderChrono(){
       return '<div class="chrono-item"><b>'+e.dt.slice(11,16)+' '+META[e.type].ic+'</b>'+txt+'</div>';
     }).join('')+'</div>';
   }).join('');
-  return '<div class="chrono-grid">'+cols+'</div><div class="dl-row"><div class="dl-btn">📄 Download PDF</div><div class="dl-btn">📊 Download Excel</div></div>'+
+  return '<div class="chrono-grid">'+cols+'</div><div class="dl-row"><div class="dl-btn"><svg class="ic"><use href="#i-file"/></svg> Download PDF</div><div class="dl-btn"><svg class="ic"><use href="#i-chart"/></svg> Download Excel</div></div>'+
     '<div class="ov-note">One column per day with every entry and its time — the same flow as your Today screen, ready to print.</div>';
 }
 function renderAI(){
@@ -1429,28 +1483,28 @@ function renderAI(){
   var from=fmtShort(d[0].date),to=fmtShort(d[DEMO_DAYS-1].date);
   function sec(h,body){return '<div class="ai-sec"><div class="ai-sec-h">'+h+'</div>'+body+'</div>';}
   function bl(t){return '<div class="ai-bullet">'+t+'</div>';}
-  return '<div class="disclaimer">⚕️ <strong>Medical Disclaimer:</strong> This AI analysis is for informational purposes only. Not a medical certificate. Always consult a qualified healthcare professional.</div>'+
+  return '<div class="disclaimer"><strong>Medical Disclaimer:</strong> This AI analysis is for informational purposes only. Not a medical certificate. Always consult a qualified healthcare professional.</div>'+
   '<div class="ai-report">'+
-    sec('📋 What I logged','<p>All <strong>30 of 30 days</strong> ('+from+' – '+to+') have entries across every category — meals with macros, drinks, stool, urine, sleep, weight, mood and meds. That\'s a complete picture to work with.</p>')+
-    sec('📈 What changed','<p>Comparing the first and second half of the period:</p>'+
+    sec('What I logged','<p>All <strong>30 of 30 days</strong> ('+from+' – '+to+') have entries across every category — meals with macros, drinks, stool, urine, sleep, weight, mood and meds. That\'s a complete picture to work with.</p>')+
+    sec('What changed','<p>Comparing the first and second half of the period:</p>'+
       bl('Sleep: '+f(a,'sleep').toFixed(1)+'h → '+f(b,'sleep').toFixed(1)+'h')+
       bl('Weight: '+f(a,'weight').toFixed(1)+'kg → '+f(b,'weight').toFixed(1)+'kg')+
       bl('Calories: '+Math.round(f(a,'kcal')).toLocaleString('en-US')+' → '+Math.round(f(b,'kcal')).toLocaleString('en-US')+' kcal/day · average macro split P'+pct[0]+' / F'+pct[1]+' / C'+pct[2]+'%'))+
-    sec('🔍 Patterns in my data',
+    sec('Patterns in my data',
       bl('Bloating was logged the day after a dairy-heavy dinner on <strong>'+afterDairyBloat+' of '+afterDairy.length+'</strong> occasions, vs <strong>'+otherBloat+' of '+other.length+'</strong> other days — often alongside Bristol Type 5–6 stool.')+
       bl('On dairy-dinner days, fat made up about <strong>'+fatDairy+'%</strong> of macros, compared with <strong>'+fatOther+'%</strong> on other days.')+
       bl('Short nights (under 6.5h) tend to coincide with a "Tired" mood and more fatigue.'))+
-    sec('⚠️ Things worth watching',
+    sec('Things worth watching',
       bl('The link between rich, dairy-based dinners and next-day bloating is consistent enough to keep an eye on — it\'s an association, not proof of cause.')+
       bl('Water was below 1,500ml on '+lowWater+' days, usually with darker urine (Armstrong 4–5).'))+
-    sec('🩺 Questions to discuss with a professional',
+    sec('Questions to discuss with a professional',
       bl('Could a supervised lactose-intolerance test help clarify the pattern after dairy-heavy dinners?')+
       bl('Is the fat content of a meal, rather than dairy itself, worth considering as a factor?'))+
-    sec('🧪 My next tracking experiment','<p>For the next 7 days, swap creamy or cheesy dinners for lactose-free alternatives and keep logging stool and symptoms the following morning — then compare.</p>')+
+    sec('My next tracking experiment','<p>For the next 7 days, swap creamy or cheesy dinners for lactose-free alternatives and keep logging stool and symptoms the following morning — then compare.</p>')+
   '</div>'+
   '<a class="why-link" onclick="var w=document.getElementById(\'demo-ai-why\');w.style.display=w.style.display===\'block\'?\'none\':\'block\'">Why am I seeing this? →</a>'+
   '<div class="why-body" id="demo-ai-why">This report was generated from the logged entries between <strong>'+from+'</strong> and <strong>'+to+'</strong> — 30 day(s) with at least one entry. It reflects only what was logged. It is not a diagnosis and does not prove that one behavior causes another.</div>'+
-  '<div class="dl-row" style="grid-template-columns:1fr;"><div class="dl-btn">📄 Download AI Report PDF</div></div>';
+  '<div class="dl-row" style="grid-template-columns:1fr;"><div class="dl-btn"><svg class="ic"><use href="#i-file"/></svg> Download AI Report PDF</div></div>';
 }
 function renderChat(){
   var last7=dayRange(7),prev7=demoData.slice(DEMO_DAYS-14,DEMO_DAYS-7);
@@ -1465,7 +1519,7 @@ function renderChat(){
     ['ai','This week your split was roughly <strong>P'+pct[0]+' / F'+pct[1]+' / C'+pct[2]+'%</strong>, with about '+ap+'g of protein a day. Fat jumps on the evenings you had creamy or cheesy dinners — the same evenings that come before most of your bloating entries. That\'s worth watching, not a diagnosis.']
   ];
   return '<div class="chat-box"><div class="chat-msgs">'+msgs.map(function(m){return '<div class="chat-bubble '+m[0]+'">'+m[1]+'</div>';}).join('')+'</div>'+
-    '<div class="chat-input-row"><div class="chat-fake-input">Ask about your data…</div><div class="chat-fake-send">➤</div></div></div>'+
+    '<div class="chat-input-row"><div class="chat-fake-input">Ask about your data…</div><div class="chat-fake-send"><svg class="ic"><use href="#i-send"/></svg></div></div></div>'+
     '<div class="ov-note">Answers come only from the logged data, cite dates and numbers, and work in all 5 languages.</div>';
 }
 
@@ -1488,7 +1542,7 @@ function appendTrialMsg(role,text){
   var box=document.getElementById('trial-messages');
   var div=document.createElement('div');
   var isUser=role==='user';
-  div.style.cssText='align-self:'+(isUser?'flex-end':'flex-start')+';max-width:85%;padding:10px 14px;border-radius:12px;font-size:14px;line-height:1.5;white-space:pre-wrap;background:'+(isUser?'var(--green)':'var(--bg2)')+';color:'+(isUser?'#040A0F':'var(--text)')+';border:'+(isUser?'none':'1px solid var(--border)')+';';
+  div.style.cssText='align-self:'+(isUser?'flex-end':'flex-start')+';max-width:85%;padding:10px 14px;border-radius:12px;font-size:14px;line-height:1.5;white-space:pre-wrap;background:'+(isUser?'var(--green)':'var(--bg2)')+';color:'+(isUser?'var(--on-green)':'var(--text)')+';border:'+(isUser?'none':'1px solid var(--border)')+';';
   div.textContent=text;
   box.appendChild(div);
   box.scrollTop=box.scrollHeight;
@@ -1512,14 +1566,14 @@ async function sendTrialMessage(){
         sessionId:trialSessionId(),
         model:'claude-haiku-4-5-20251001',
         max_tokens:400,
-        system:'You are the AI inside Daily Me, a personal gut-health and lifestyle tracking app. A visitor is trying you out on the marketing landing page, before signing up. Answer their health/nutrition/gut-health question helpfully and concisely (2-4 sentences). This is not medical advice; add a brief note to consult a professional for anything serious. At the end, briefly mention that logging their own data in the app would let you give a much more personalised answer.',
+        system:'You are the AI inside Sanolyze, a personal gut-health and lifestyle tracking app. A visitor is trying you out on the marketing landing page, before signing up. Answer their health/nutrition/gut-health question helpfully and concisely (2-4 sentences). This is not medical advice; add a brief note to consult a professional for anything serious. At the end, briefly mention that logging their own data in the app would let you give a much more personalised answer.',
         messages:trialHistory
       })
     });
     if(resp.status===402){
       var err=await resp.json().catch(function(){return {};});
       thinkingEl.remove();
-      appendTrialMsg('assistant',(err.message||'Free trial limit reached.')+' Open the app to keep going — sign up for more free AI messages, or upgrade to Premium for unlimited access.');
+      appendTrialMsg('assistant',(err.message||'Free trial limit reached.')+' Open the app to keep going — sign up for more free AI messages, or upgrade to Sanolyze Plus for unlimited access.');
       var note=document.getElementById('trial-remaining-note');
       if(note)note.textContent='Free trial used up — open the app to continue.';
       trialHistory.pop();
@@ -1532,7 +1586,7 @@ async function sendTrialMessage(){
     thinkingEl.textContent=text;
     trialHistory.push({role:'assistant',content:text});
   }catch(err){
-    thinkingEl.textContent='⚠️ Something went wrong — please try again.';
+    thinkingEl.textContent='Something went wrong — please try again.';
     trialHistory.pop();
   }finally{
     btn.disabled=false;
