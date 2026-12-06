@@ -13,6 +13,15 @@ export default function FamilyPage() {
   const [error, setError] = useState<string | null>(null);
   const isParent = me?.role === "parent";
   const { t } = useT();
+  const [pw, setPw] = useState("");
+  const [pwMsg, setPwMsg] = useState<string | null>(null);
+
+  async function savePassword(e: React.FormEvent) {
+    e.preventDefault();
+    setPwMsg(null);
+    const { error } = await supabase().auth.updateUser({ password: pw });
+    if (error) setPwMsg(error.message); else { setPw(""); setPwMsg(t("passwordSaved")); }
+  }
 
   async function makeInvite(role: Role) {
     if (!family) return;
@@ -59,6 +68,15 @@ export default function FamilyPage() {
           {error && <p role="alert" className="text-danger">{error}</p>}
         </div>
       )}
+
+      <form onSubmit={savePassword} className="card flex flex-col gap-3">
+        <h2 className="font-bold">{t("setPassword")}</h2>
+        <p className="text-sm text-muted">{t("setPasswordHelp")}</p>
+        <input type="password" required minLength={6} autoComplete="new-password" className="input"
+          value={pw} onChange={(e) => setPw(e.target.value)} aria-label={t("password")} placeholder={t("password")} />
+        <button className="btn-secondary">{t("save")}</button>
+        {pwMsg && <p className="text-sm text-muted">{pwMsg}</p>}
+      </form>
 
       <div className="card flex flex-col gap-3">
         <h2 className="font-bold">{t("language")}</h2>
