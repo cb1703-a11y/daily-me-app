@@ -5,14 +5,19 @@ import { supabase } from "@/lib/supabase";
 import { useT } from "@/lib/i18n";
 import { LanguagePicker } from "./LanguagePicker";
 
+/**
+ * Email sign-in with a one-time code typed into the app. A link alone doesn't work for the
+ * home-screen app on iPhone: links open in Safari, which keeps its own separate sign-in.
+ */
 export function SignIn() {
   const [email, setEmail] = useState("");
+  const [code, setCode] = useState("");
   const [sent, setSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const { t } = useT();
 
-  async function sendLink(e: FormEvent) {
+  async function sendCode(e: FormEvent) {
     e.preventDefault();
     setBusy(true); setError(null);
     const { error } = await supabase().auth.signInWithOtp({
@@ -23,13 +28,12 @@ export function SignIn() {
     if (error) setError(error.message); else setSent(true);
   }
 
-  async function google() {
-    setError(null);
-    const { error } = await supabase().auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: window.location.origin },
-    });
-    if (error) setError(error.message);
+  async function verify(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true); setError(null);
+    const { error } = await supabase().auth.verifyOtp({ email: email.trim(), token: code.replace(/\s/g, ""), type: "email" });
+    setBusy(false);
+    if (error) setError(t("codeWrong"));
   }
 
   return (
@@ -41,29 +45,23 @@ export function SignIn() {
       </div>
 
       {sent ? (
-        <div className="card text-center">
+        <form onSubmit={verify} className="card flex flex-col gap-3">
           <p className="font-semibold">{t("checkEmail")}</p>
-          <p className="mt-1 text-muted">{t("linkSent", { email })}</p>
-          <button className="btn-ghost mt-4" onClick={() => setSent(false)}>{t("otherEmail")}</button>
-        </div>
+          <p className="text-muted">{t("codeSent", { email })}</p>
+          <input className="input text-center text-2xl tracking-[0.4em]" required inputMode="numeric" autoComplete="one-time-code"
+            maxLength={10} value={code} onChange={(e) => setCode(e.target.value)} placeholder="123456" aria-label={t("code")} autoFocus />
+          <button className="btn-primary" disabled={busy}>{busy ? t("oneMoment") : t("signIn")}</button>
+          <button type="button" className="btn-ghost" onClick={() => { setSent(false); setCode(""); }}>{t("otherEmail")}</button>
+        </form>
       ) : (
-        <div className="flex flex-col gap-4">
-          <form onSubmit={sendLink} className="flex flex-col gap-3">
-            <label className="flex flex-col gap-1">
-              <span className="text-sm font-semibold">{t("email")}</span>
-              <input
-                type="email" required autoComplete="email" inputMode="email"
-                value={email} onChange={(e) => setEmail(e.target.value)}
-                className="input" placeholder={t("emailPlaceholder")}
-              />
-            </label>
-            <button className="btn-primary" disabled={busy}>{busy ? t("sending") : t("sendLink")}</button>
-          </form>
-          <div className="flex items-center gap-3 text-sm text-muted">
-            <span className="h-px flex-1 bg-line" /> {t("or")} <span className="h-px flex-1 bg-line" />
-          </div>
-          <button className="btn-secondary" onClick={google}>{t("continueGoogle")}</button>
-        </div>
+        <form onSubmit={sendCode} className="flex flex-col gap-3">
+          <label className="flex flex-col gap-1">
+            <span className="text-sm font-semibold">{t("email")}</span>
+            <input type="email" required autoComplete="email" inputMode="email" value={email}
+              onChange={(e) => setEmail(e.target.value)} className="input" placeholder={t("emailPlaceholder")} />
+          </label>
+          <button className="btn-primary" disabled={busy}>{busy ? t("sending") : t("sendCode")}</button>
+        </form>
       )}
       {error && <p role="alert" className="text-center text-danger">{error}</p>}
       <LanguagePicker compact />
