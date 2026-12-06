@@ -74,3 +74,21 @@ describe("chores", () => {
     expect(choreStatus({ ...chore, rotation: ["gone", "b"] }, [], members, now).turn?.id).toBe("b");
   });
 });
+
+import { exdates, withExdate, withRule, occurrenceId } from "../events";
+
+describe("series exceptions", () => {
+  it("skips occurrences listed as removed", () => {
+    const base = ev({ recurrence: "FREQ=WEEKLY" });
+    const second = new Date(2026, 11, 8, 17);
+    const e = { ...base, recurrence: withExdate("FREQ=WEEKLY", occurrenceId(base, second)) };
+    expect(exdates(e)).toHaveLength(1);
+    const o = occurrences([e], new Date(2026, 11, 1), new Date(2026, 11, 22));
+    expect(o.map((x) => x.start.getDate())).toEqual([1, 15]);
+  });
+  it("keeps removed occurrences when the rule changes, drops them when repeat is turned off", () => {
+    const r = withExdate("FREQ=WEEKLY", "2026-12-08");
+    expect(withRule(r, "FREQ=DAILY")).toBe("FREQ=DAILY\nEXDATE:2026-12-08");
+    expect(withRule(r, null)).toBeNull();
+  });
+});

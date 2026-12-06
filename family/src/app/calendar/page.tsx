@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useFamily } from "@/lib/family";
 import { useLiveRows, useNow, uuid } from "@/lib/live";
 import { supabase } from "@/lib/supabase";
-import { addDays, allDayRange, allDayValue, dateKey, eventColour, eventRepeat, fromDateKey, occurrences, onDay, sameDay, startOfDay, type EventRepeat } from "@/lib/events";
+import { addDays, allDayRange, allDayValue, dateKey, eventColour, eventRepeat, exdates, fromDateKey, occurrenceId, occurrences, onDay, sameDay, startOfDay, withExdate, withRule, type EventRepeat, type Occurrence } from "@/lib/events";
 import { useT } from "@/lib/i18n";
 import { FAMILY_COLOUR, type CalEvent } from "@/lib/types";
 import { Avatar } from "@/components/Avatar";
@@ -21,7 +21,7 @@ export default function CalendarPage() {
   const now = useNow();
   const [selected, setSelected] = useState<Date | null>(null);
   const [filter, setFilter] = useState<string | null>(null); // member id, "family", or null = everyone
-  const [editing, setEditing] = useState<{ event: CalEvent | null; day: Date } | null>(null);
+  const [editing, setEditing] = useState<{ event: CalEvent | null; day: Date; occ?: Occurrence } | null>(null);
   const { t, locale } = useT();
 
   const day = selected ?? startOfDay(now);
@@ -86,7 +86,7 @@ export default function CalendarPage() {
         <button className="card py-6 text-center text-muted" onClick={() => setEditing({ event: null, day })}>{t("nothingPlanned")}</button>
       ) : (
         <ul className="flex flex-col gap-2">
-          {dayOcc.map((o) => <li key={o.key}><EventItem o={o} members={members} onClick={() => setEditing({ event: o.event, day })} /></li>)}
+          {dayOcc.map((o) => <li key={o.key}><EventItem o={o} members={members} onClick={() => setEditing({ event: o.event, day, occ: o })} /></li>)}
         </ul>
       )}
 
@@ -101,7 +101,7 @@ export default function CalendarPage() {
                     {o.start.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "short" })}
                   </p>
                 )}
-                <EventItem o={o} members={members} onClick={() => setEditing({ event: o.event, day: startOfDay(o.start) })} />
+                <EventItem o={o} members={members} onClick={() => setEditing({ event: o.event, day: startOfDay(o.start), occ: o })} />
               </li>
             ))}
           </ul>
@@ -110,7 +110,7 @@ export default function CalendarPage() {
       {events.error && <p role="alert" className="text-danger">{events.error}</p>}
 
       {editing && family && (
-        <EventSheet familyId={family.id} event={editing.event} day={editing.day} onClose={() => setEditing(null)}
+        <EventSheet familyId={family.id} event={editing.event} day={editing.day} occ={editing.occ} onClose={() => setEditing(null)}
           onSaved={events.patch} onDeleted={events.remove} />
       )}
     </section>
@@ -136,13 +136,21 @@ const toDate = (date: string, time: string) => {
   return d;
 };
 
-function EventSheet({ familyId, event, day, onClose, onSaved, onDeleted }: {
-  familyId: string; event: CalEvent | null; day: Date; onClose: () => void;
+function EventSheet({ familyId, event, day, occ, onClose, onSaved, onDeleted }: {
+  familyId: string; event: CalEvent | null; day: Date; occ?: Occurrence; onClose: () => void;
   onSaved: (e: CalEvent) => void; onDeleted: (id: string) => void;
 }) {
   const { me, members } = useFamily();
   const { t } = useT();
+  const isSeries = Boolean(event && occ && eventRepeat(event) !== "none");
+  const [scope, setScope] = useState<"one" | "all">("one");
   const initial = (() => {
+    if (event && occ) {
+      // Start from the occurrence that was tapped (for a series that's not the first one).
+      if (event.all_day) return { startDate: dateKey(occ.start), endDate: dateKey(addDays(occ.end, -1)), from: "17:00", to: "18:00" };
+      const en = occ.end > occ.start ? occ.end : new Date(occ.start.getTime() + 3600_000);
+      return { startDate: dateKey(occ.start), endDate: dateKey(en), from: timeValue(occ.start), to: timeValue(en) };
+    }
     if (event?.all_day) {
       const { first, last } = allDayRange(event);
       return { startDate: dateKey(first), endDate: dateKey(last), from: "17:00", to: "18:00" };
@@ -186,20 +194,66 @@ function EventSheet({ familyId, event, day, onClose, onSaved, onDeleted }: {
       starts = s.toISOString();
       ends = en.toISOString();
     }
-    const row: CalEvent = {
-      id: event?.id ?? uuid(), family_id: familyId, title: title.trim(),
-      starts_at: starts, ends_at: ends, all_day: allDay,
-      location: location.trim() || null, notes: notes.trim() || null,
-      recurrence: repeat === "daily" ? "FREQ=DAILY" : repeat === "weekly" ? "FREQ=WEEKLY" : null,
-      member_ids: who, created_by: event?.created_by ?? me?.id ?? null, created_at: event?.created_at ?? new Date().toISOString(),
+    const rule = repeat === "daily" ? "FREQ=DAILY" : repeat === "weekly" ? "FREQ=WEEKLY" : null;
+    const fields = {
+      family_id: familyId, title: title.trim(), all_day: allDay,
+      location: location.trim() || null, notes: notes.trim() || null, member_ids: who,
     };
-    const { error } = await supabase().from("events").upsert(row);
+    const db = supabase().from("events");
+
+    if (event && occ && isSeries && scope === "one") {
+      // Take this one occurrence out of the series and save it as its own event.
+      const parent: CalEvent = { ...event, recurrence: withExdate(event.recurrence!, occurrenceId(event, occ.start)) };
+      const single: CalEvent = {
+        ...fields, id: uuid(), starts_at: starts, ends_at: ends, recurrence: null,
+        created_by: me?.id ?? null, created_at: new Date().toISOString(),
+      };
+      const { error } = await db.upsert([parent, single]);
+      if (error) return setError(error.message);
+      onSaved(parent); onSaved(single); onClose();
+      return;
+    }
+
+    let recurrence = withRule(event?.recurrence ?? null, rule);
+    if (event && occ && isSeries && allDay === event.all_day) {
+      // Whole series: apply the same shift (e.g. one hour later) to every occurrence.
+      if (allDay) {
+        const shift = Math.round((fromDateKey(startDate).getTime() - startOfDay(occ.start).getTime()) / 864e5);
+        const len = Math.round((fromDateKey(end).getTime() - fromDateKey(startDate).getTime()) / 864e5);
+        const first = addDays(allDayRange(event).first, shift);
+        starts = allDayValue(dateKey(first));
+        ends = allDayValue(dateKey(addDays(first, len)));
+        const ex = exdates(event).map((k) => dateKey(addDays(fromDateKey(k), shift)));
+        recurrence = withRule(ex.length ? `x\nEXDATE:${ex.join(",")}` : null, rule);
+      } else {
+        const delta = new Date(starts).getTime() - occ.start.getTime();
+        const dur = new Date(ends!).getTime() - new Date(starts).getTime();
+        const s = new Date(new Date(event.starts_at).getTime() + delta);
+        starts = s.toISOString();
+        ends = new Date(s.getTime() + dur).toISOString();
+        const ex = exdates(event).map((k) => new Date(new Date(k).getTime() + delta).toISOString());
+        recurrence = withRule(ex.length ? `x\nEXDATE:${ex.join(",")}` : null, rule);
+      }
+    }
+    const row: CalEvent = {
+      ...fields, id: event?.id ?? uuid(), starts_at: starts, ends_at: ends, recurrence,
+      created_by: event?.created_by ?? me?.id ?? null, created_at: event?.created_at ?? new Date().toISOString(),
+    };
+    const { error } = await db.upsert(row);
     if (error) return setError(error.message);
     onSaved(row); onClose();
   }
 
   async function del() {
     if (!event) return;
+    if (event && occ && isSeries && scope === "one") {
+      if (!window.confirm(t("confirmDeleteOne", { name: event.title }))) return;
+      const parent: CalEvent = { ...event, recurrence: withExdate(event.recurrence!, occurrenceId(event, occ.start)) };
+      const { error } = await supabase().from("events").update({ recurrence: parent.recurrence }).eq("id", event.id);
+      if (error) return setError(error.message);
+      onSaved(parent); onClose();
+      return;
+    }
     const msg = eventRepeat(event) === "none" ? t("confirmDelete", { name: event.title }) : t("confirmDeleteRepeats", { name: event.title });
     if (!window.confirm(msg)) return;
     const { error } = await supabase().from("events").delete().eq("id", event.id);
@@ -213,6 +267,16 @@ function EventSheet({ familyId, event, day, onClose, onSaved, onDeleted }: {
   return (
     <Sheet title={event ? t("editEvent") : t("newEvent")} onClose={onClose}>
       <form onSubmit={save} className="flex flex-col gap-4">
+        {isSeries && (
+          <div className="grid grid-cols-2 rounded-full bg-surface p-1" role="radiogroup" aria-label={t("repeat")}>
+            {(["one", "all"] as const).map((sc) => (
+              <button key={sc} type="button" role="radio" aria-checked={scope === sc} onClick={() => setScope(sc)}
+                className={`min-h-10 rounded-full text-sm font-semibold ${scope === sc ? "bg-primary text-on-primary" : "text-muted"}`}>
+                {sc === "one" ? t("onlyThis") : t("allInSeries")}
+              </button>
+            ))}
+          </div>
+        )}
         <input autoFocus className="input text-lg" required maxLength={200} placeholder={t("whatsHappening")} value={title} onChange={(e) => setTitle(e.target.value)} aria-label={t("whatsHappening")} />
 
         <div className="flex flex-col gap-2">
@@ -247,7 +311,7 @@ function EventSheet({ familyId, event, day, onClose, onSaved, onDeleted }: {
           )}
         </div>
 
-        <div className="flex flex-col gap-2">
+        {!(isSeries && scope === "one") && <div className="flex flex-col gap-2">
           <span className="text-sm font-semibold">{t("repeat")}</span>
           <div className="grid grid-cols-3 gap-2">
             {(["none", "daily", "weekly"] as const).map((r) => (
@@ -257,13 +321,13 @@ function EventSheet({ familyId, event, day, onClose, onSaved, onDeleted }: {
               </button>
             ))}
           </div>
-        </div>
+        </div>}
 
         <input className="input" maxLength={200} placeholder={t("where")} value={location} onChange={(e) => setLocation(e.target.value)} aria-label={t("where")} />
         <textarea className="input min-h-20 py-3" maxLength={1000} placeholder={t("notes")} value={notes} onChange={(e) => setNotes(e.target.value)} aria-label={t("notes")} />
 
         <button className="btn-primary">{event ? t("save") : t("saveEvent")}</button>
-        {event && <button type="button" className="btn-ghost text-danger" onClick={del}>{t("deleteEvent")}</button>}
+        {event && <button type="button" className="btn-ghost text-danger" onClick={del}>{isSeries && scope === "one" ? t("deleteThisOne") : t("deleteEvent")}</button>}
         {error && <p role="alert" className="text-danger">{error}</p>}
       </form>
     </Sheet>

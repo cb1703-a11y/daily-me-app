@@ -8,6 +8,31 @@ export function eventRepeat(e: CalEvent): EventRepeat {
   return "none";
 }
 
+/*
+ * Repeats are stored in `recurrence` as an RRULE line, optionally followed by an EXDATE line listing
+ * occurrences that were removed from the series (moved or deleted on their own), e.g.
+ *   FREQ=WEEKLY
+ *   EXDATE:2026-12-09T12:00:00.000Z,2026-12-16T12:00:00.000Z
+ * Timed occurrences are identified by their exact start time, all-day ones by their date (YYYY-MM-DD).
+ */
+export function exdates(e: Pick<CalEvent, "recurrence">): string[] {
+  const line = e.recurrence?.split("\n").find((l) => l.startsWith("EXDATE:"));
+  return line ? line.slice(7).split(",").filter(Boolean) : [];
+}
+
+export function withExdate(recurrence: string, id: string): string {
+  const rule = recurrence.split("\n").filter((l) => !l.startsWith("EXDATE:")).join("\n");
+  const list = Array.from(new Set([...exdates({ recurrence }), id]));
+  return `${rule}\nEXDATE:${list.join(",")}`;
+}
+
+/** Replace the repeat rule but keep the removed occurrences. */
+export function withRule(old: string | null, rule: string | null): string | null {
+  if (!rule) return null;
+  const ex = old ? exdates({ recurrence: old }) : [];
+  return ex.length ? `${rule}\nEXDATE:${ex.join(",")}` : rule;
+}
+
 export interface Occurrence {
   event: CalEvent;
   start: Date;
@@ -76,7 +101,9 @@ export function occurrences(events: CalEvent[], from: Date, to: Date): Occurrenc
     const dur = end.getTime() - start.getTime();
     const repeat = eventRepeat(e);
     const step = repeat === "daily" ? 1 : repeat === "weekly" ? 7 : 0;
+    const skip = new Set(exdates(e));
     const push = (s: Date, i: number) => {
+      if (skip.size && skip.has(occurrenceId(e, s))) return;
       // Keep the same wall-clock length for all-day events across daylight-saving changes.
       const en = e.all_day ? addDays(s, Math.round(dur / 864e5)) : new Date(s.getTime() + dur);
       const overlaps = s < to && (en > from || (en.getTime() === s.getTime() && s >= from));
@@ -88,6 +115,11 @@ export function occurrences(events: CalEvent[], from: Date, to: Date): Occurrenc
     for (let cur = addDays(start, i * step); cur < to; cur = addDays(start, ++i * step)) push(cur, i);
   }
   return out.sort((a, b) => Number(b.event.all_day) - Number(a.event.all_day) || a.start.getTime() - b.start.getTime());
+}
+
+/** Identifier of one occurrence of a series, as stored in EXDATE. */
+export function occurrenceId(e: Pick<CalEvent, "all_day">, start: Date): string {
+  return e.all_day ? dateKey(start) : start.toISOString();
 }
 
 /** True if the occurrence covers any part of the given local day. */
