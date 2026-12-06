@@ -16,6 +16,7 @@
 **Not included:** older versions `index (70/71/73).html` and `dailyme-landing (2)–(8).html` – all superseded by the files above.
 
 ## Key facts
+- **Redesign + rename to Sanolyze (Dec 2026, branch `claude/project-thread-d8tgrx`):** light theme by default with automatic dark mode, Figtree font, bottom bar Today / Insights / You plus a coral "+" log button. The old Track tab is now the entry screen opened from the "+" sheet (tabs hidden); Trends and Report share the Insights tab; Circle opens from You. Proposal: https://claude.ai/artifact/QNLfAXePtSgAYEzeTLLkqg
 - Stack: single `index.html`, vanilla JS, **Supabase** (Auth + Postgres with row-level security; moved from Firebase on 2026-12-03, see `SUPABASE.md`), Chart.js 4.4, jsPDF + autotable, SheetJS. supabase-js 2.49 via jsDelivr. Schema: `supabase/migrations/`. One-off Firebase import: `scripts/migrate-firebase-to-supabase.mjs`.
 - AI: Claude Haiku (`claude-haiku-4-5-20251001`) via `/api/ai-proxy` (Netlify redirects this to its function; Vercel serves it natively). Limits: 5 lifetime (anonymous), 15/month (logged in), unlimited if `profiles.is_premium`. Optional own API key in Profile bypasses the proxy.
 - Env vars needed (Vercel): `ANTHROPIC_API_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`. (The old Netlify function still uses `FIREBASE_*` until Netlify is retired.)
