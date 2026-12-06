@@ -64,13 +64,13 @@ Row-level security: a signed-in user sees only rows of families they belong to. 
 - PWA manifest, icon, splash screen, service worker.
 - GitHub Actions CI; Vercel project live from day one.
 
-### Phase 1: MVP for our household (lists, chores, calendar, Today done 5 Dec 2026; reminders next)
+### Phase 1: MVP for our household ✅ (lists, chores, calendar, Today 5 Dec 2026; reminders 6 Dec 2026)
 1. **Accounts and family:** sign in with email magic link or Google; first user creates the family; invite link for the partner and the teen; choose colours.
 2. **Lists (first, quickest win):** shopping and to-do lists, realtime sync, tick off, reorder, "who added this".
 3. **Calendar:** day/week/agenda views sized for iPhone, colour per member, recurring events, filter by person.
 4. **Chores:** recurring chores, rotation between members, tick done, weekly overview.
 5. **Today screen:** today's events, chores due, shopping list count.
-6. **Reminders:** web push for events and chores.
+6. **Reminders:** web push for events and chores. Built 6 Dec 2026: a Supabase pg_cron timer calls `/api/reminders` every 5 minutes; push keys are created automatically and kept in the database.
 
 ### Phase 2: Meal planning and polish (about 2 to 3 weeks)
 - **Meal planner** (optional module): week grid, family recipe box, "add ingredients to shopping list" with duplicates merged.

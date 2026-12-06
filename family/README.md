@@ -8,7 +8,7 @@ Our family's calendar, lists and chores in one place. An iPhone web app (PWA) bu
 
 **Phase 0 done:** sign in (email link or Google), create a family, invite a parent or teen with a code, Today screen, tab bar, app icon, "Add to Home Screen" support, database with row-level security, CI.
 **Phase 1 (5 Dec 2026):** shared lists, chores with turn rotation, calendar (week strip, colour per person, green "Whole family" colour, daily/weekly repeats, filter by person), Today screen. Everything syncs live between phones.
-**Still to do in Phase 1:** push reminders for events and chores.
+**Push reminders:** run `supabase/migrations/20261206010000_push_reminders.sql` once in the Supabase SQL editor. It sets up a 5-minute timer (pg_cron + pg_net) that calls `/api/reminders`; push keys are generated on the first run. Then turn reminders on in the Family tab of the home-screen app. Timed events: 30 min before; all-day: 7:00; open chores: 17:00 (weekly ones on Sunday).
 
 ## One-time setup (about 15 minutes)
 

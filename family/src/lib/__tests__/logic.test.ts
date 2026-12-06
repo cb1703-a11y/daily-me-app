@@ -92,3 +92,42 @@ describe("series exceptions", () => {
     expect(withRule(r, null)).toBeNull();
   });
 });
+
+import { dueReminders } from "../reminders";
+describe("reminders", () => {
+  const me = { id: "m1", family_id: "f", user_id: "u", display_name: "Chris", role: "parent" as const, colour: "#000", avatar_url: null };
+  const other = { ...me, id: "m2", display_name: "Teen" };
+  const ev = (o: Partial<import("../types").CalEvent>) => ({
+    id: "e1", family_id: "f", title: "Arzt", starts_at: new Date(2026, 11, 7, 10, 0).toISOString(), ends_at: null, all_day: false,
+    location: null, notes: null, recurrence: null, member_ids: [], created_by: null, created_at: "", ...o,
+  });
+  const base = { memberId: "m1", lang: "de" as const, chores: [], done: [], members: [me, other] };
+
+  it("reminds 30 minutes before a timed event, once", () => {
+    const r = dueReminders({ ...base, events: [ev({})], from: new Date(2026, 11, 7, 9, 25), to: new Date(2026, 11, 7, 9, 30) });
+    expect(r).toHaveLength(1);
+    expect(r[0].body).toContain("10:00");
+    expect(dueReminders({ ...base, events: [ev({})], from: new Date(2026, 11, 7, 9, 30), to: new Date(2026, 11, 7, 9, 35) })).toHaveLength(0);
+  });
+
+  it("skips events for other people and reminds all-day events at 7:00", () => {
+    const w = { from: new Date(2026, 11, 7, 6, 58), to: new Date(2026, 11, 7, 7, 3) };
+    expect(dueReminders({ ...base, ...w, events: [ev({ member_ids: ["m2"], starts_at: new Date(2026, 11, 7, 7, 30).toISOString() })] })).toHaveLength(0);
+    expect(dueReminders({ ...base, ...w, events: [ev({ all_day: true, starts_at: "2026-12-07T00:00:00.000Z" })] })).toHaveLength(1);
+  });
+
+  it("reminds the member whose turn it is about a daily chore at 17:00", () => {
+    const chore = { id: "c1", family_id: "f", title: "Spülen", recurrence: "FREQ=DAILY", rotation: ["m2", "m1"], points: 1, active: true, created_at: "" };
+    const w = { from: new Date(2026, 11, 7, 16, 58), to: new Date(2026, 11, 7, 17, 3), events: [], chores: [chore] };
+    expect(dueReminders({ ...base, ...w, memberId: "m2" })).toHaveLength(1);
+    expect(dueReminders({ ...base, ...w, memberId: "m1" })).toHaveLength(0);
+  });
+});
+
+import { inTimeZone } from "../reminders";
+it("switches time zone for reminders", () => {
+  const d = new Date("2026-12-07T09:00:00Z");
+  expect(inTimeZone("Europe/Berlin", () => d.getHours())).toBe(10);
+  expect(inTimeZone("Asia/Saigon", () => d.getHours())).toBe(16);
+  expect(d.getHours()).toBe(16);
+});

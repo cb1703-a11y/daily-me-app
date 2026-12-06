@@ -6,6 +6,7 @@ import { useFamily } from "@/lib/family";
 import type { Role } from "@/lib/types";
 import { useT } from "@/lib/i18n";
 import { LanguagePicker } from "@/components/LanguagePicker";
+import { Reminders } from "@/components/Reminders";
 
 export default function FamilyPage() {
   const { me, family, members, signOut } = useFamily();
@@ -68,6 +69,8 @@ export default function FamilyPage() {
           {error && <p role="alert" className="text-danger">{error}</p>}
         </div>
       )}
+
+      <Reminders />
 
       <form onSubmit={savePassword} className="card flex flex-col gap-3">
         <h2 className="font-bold">{t("setPassword")}</h2>

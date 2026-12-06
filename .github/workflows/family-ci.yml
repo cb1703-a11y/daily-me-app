@@ -52,3 +52,5 @@ jobs:
           psql -q -f tests/rls_smoke.sql | tee out.txt
           grep -q "teen" out.txt
           grep -Eq "^ *0 \| *0 \| *0$" out.txt
+          grep -q "permission denied for table push_config" out.txt
+          grep -q "permission denied for function push_run" out.txt

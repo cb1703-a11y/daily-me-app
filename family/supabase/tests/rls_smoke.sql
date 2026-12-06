@@ -30,3 +30,9 @@ select count(*) parent_chores from chores;
 set request.uid = '22222222-2222-2222-2222-222222222222';
 update list_items set assigned_to = (select id from members where display_name = 'Chris') where text = 'Milk';
 select count(*) as assigned_items from list_items where assigned_to is not null;
+-- push reminders: the private settings table and the server functions are closed to app users
+\set ON_ERROR_STOP 0
+select * from push_config;
+select push_run('wrong-secret');
+\set ON_ERROR_STOP 1
+select push_public_key() is null as push_key_not_set_yet;
