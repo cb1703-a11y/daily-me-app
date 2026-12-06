@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Daily Me v2.10 build: 2026-12-04a -->
+<!-- Daily Me v2.10 build: 2026-12-06a -->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -148,6 +148,8 @@ nav button svg{width:20px;height:20px;}
 .card-ic{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
 .card-title{font-weight:600;font-size:13px;}
 .card-sub{color:var(--muted);font-size:11px;}
+.plus-card{background:linear-gradient(135deg,rgba(74,222,128,.10),rgba(96,165,250,.08));border-color:rgba(74,222,128,.3);}
+.save-bottom{position:sticky;bottom:12px;z-index:5;margin-top:4px;box-shadow:0 8px 20px -8px rgba(0,0,0,.6);}
 .btn-top{padding:5px 10px;background:var(--a1);color:#0a1a0f;border:none;border-radius:50px;font-family:var(--fb);font-size:11px;font-weight:700;cursor:pointer;margin-left:auto;flex-shrink:0;}
 
 /* SCALE */
@@ -182,7 +184,7 @@ nav button svg{width:20px;height:20px;}
 .durbtn{padding:9px 11px;background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);color:var(--text);font-family:var(--fb);font-size:13px;font-weight:600;cursor:pointer;}
 
 /* MOOD */
-.mbtn{padding:8px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--rs);font-size:11px;cursor:pointer;text-align:center;width:100%;}
+.mbtn{padding:8px;background:var(--surface);color:var(--text);font-family:var(--fb);border:1.5px solid var(--border);border-radius:var(--rs);font-size:11px;cursor:pointer;text-align:center;width:100%;}
 .mbtn.sel{border-color:var(--a5);background:rgba(167,139,250,.1);}
 .unit-btn{padding:7px 11px;background:var(--surface);border:1.5px solid var(--border);border-radius:var(--rs);color:var(--muted);font-family:var(--fb);font-size:12px;font-weight:600;cursor:pointer;}
 .unit-btn.active{border-color:var(--a1);color:var(--a1);}
@@ -359,8 +361,7 @@ nav button svg{width:20px;height:20px;}
     <div class="tpanel active" id="tp-stool">
       <div class="card">
         <div class="card-hd"><div class="card-ic" style="background:rgba(251,146,60,.15)">💩</div>
-          <div style="flex:1;min-width:0"><div class="card-title" id="card-stool-t">Stool</div><div class="card-sub" id="card-stool-s">Bristol Scale (1–7)</div></div>
-          <button class="btn-top" onclick="saveEntry('stool')"><span class="save-entry-label">Save entry</span></button></div>
+          <div style="flex:1;min-width:0"><div class="card-title" id="card-stool-t">Stool</div><div class="card-sub" id="card-stool-s">Bristol Scale (1–7)</div></div></div>
         <label>Bristol Stool Scale</label>
         <div style="display:flex;flex-direction:column;gap:5px;" id="stool-scale">
 
@@ -411,13 +412,13 @@ nav button svg{width:20px;height:20px;}
         <label>Notes <span style="color:var(--muted);font-size:10px;text-transform:none;letter-spacing:0">(optional)</span></label>
         <textarea id="stool-notes" placeholder="Any observations…" style="min-height:55px;"></textarea>
       </div>
+      <button class="btn save-bottom" onclick="saveEntry('stool')"><span class="save-entry-label">Save entry</span></button>
     </div>
 
     <div class="tpanel" id="tp-urine">
       <div class="card">
         <div class="card-hd"><div class="card-ic" style="background:rgba(250,204,21,.15)">💧</div>
-          <div style="flex:1;min-width:0"><div class="card-title" id="card-urine-t">Urine</div><div class="card-sub" id="card-urine-s">Armstrong Scale (1–8)</div></div>
-          <button class="btn-top" onclick="saveEntry('urine')"><span class="save-entry-label">Save entry</span></button></div>
+          <div style="flex:1;min-width:0"><div class="card-title" id="card-urine-t">Urine</div><div class="card-sub" id="card-urine-s">Armstrong Scale (1–8)</div></div></div>
         <label>Color Assessment</label>
         <div style="display:flex;flex-direction:column;gap:5px;" id="urine-scale">
           <button class="sbtn" data-v="1" onclick="pickColor(1)" style="flex-direction:row;justify-content:flex-start;align-items:center;gap:10px;min-height:42px;padding:8px 12px;"><div style="width:28px;height:20px;border-radius:4px;background:#fefce8;border:1px solid #e5e7eb;flex-shrink:0;"></div><span class="sbtn-num" style="min-width:18px">1</span><span style="flex:1;text-align:left"><span style="font-size:12px;font-weight:600">Pale straw ✅</span><span style="font-size:10px;color:var(--muted);display:block">Well hydrated</span></span></button>
@@ -431,13 +432,13 @@ nav button svg{width:20px;height:20px;}
         </div>
         <div class="uhint" id="uhint"></div>
       </div>
+      <button class="btn save-bottom" onclick="saveEntry('urine')"><span class="save-entry-label">Save entry</span></button>
     </div>
 
     <div class="tpanel" id="tp-meal">
       <div class="card">
         <div class="card-hd"><div class="card-ic" style="background:rgba(74,222,128,.15)">🍽️</div>
-          <div style="flex:1;min-width:0"><div class="card-title" id="card-meal-t">Meal</div><div class="card-sub" id="card-meal-s">AI food scanner</div></div>
-          <button class="btn-top" onclick="saveEntry('meal')"><span class="save-entry-label">Save entry</span></button></div>
+          <div style="flex:1;min-width:0"><div class="card-title" id="card-meal-t">Meal</div><div class="card-sub" id="card-meal-s">AI food scanner</div></div></div>
         <label style="margin-top:0">Meal Type</label>
         <select id="meal-type" style="margin-bottom:10px">
           <option value="breakfast">🌅 Breakfast</option>
@@ -448,7 +449,7 @@ nav button svg{width:20px;height:20px;}
         <input type="file" id="cam-input" accept="image/*" style="display:none" onchange="onImageSelected(event)"/>
         <div onclick="document.getElementById('cam-input').click()" style="border:2px dashed var(--border);border-radius:var(--rs);padding:16px;text-align:center;cursor:pointer;background:rgba(74,222,128,.03);display:flex;flex-direction:column;align-items:center;gap:5px;margin-bottom:8px;">
           <div style="font-size:28px">📷</div>
-          <div style="font-weight:600;font-size:12px;color:var(--a1)">Take / Upload Photo <span style="background:var(--a4);color:#0a1a0f;font-size:9px;font-weight:700;padding:2px 6px;border-radius:50px;margin-left:4px">PREMIUM</span></div>
+          <div style="font-weight:600;font-size:12px;color:var(--a1)">Take / Upload Photo</div>
           <div style="font-size:11px;color:var(--muted)">AI detects foods &amp; estimates calories</div>
         </div>
         <div id="cam-preview-wrap" style="display:none;margin-bottom:8px;">
@@ -468,7 +469,7 @@ nav button svg{width:20px;height:20px;}
         <label>Description</label>
         <textarea id="meal-text" placeholder="e.g. Oatmeal with berries…"></textarea>
         <button onclick="estimateFromText()" style="width:100%;margin-top:6px;padding:9px;background:rgba(74,222,128,.08);border:1.5px solid rgba(74,222,128,.3);border-radius:var(--rs);color:var(--a1);font-family:var(--fb);font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;">
-          <span id="ebi">🤖</span><span id="ebl">AI Estimate Calories</span> <span style="background:var(--a4);color:#0a1a0f;font-size:9px;font-weight:700;padding:2px 6px;border-radius:50px;">PREMIUM</span>
+          <span id="ebi">🤖</span><span id="ebl">AI Estimate Calories</span>
         </button>
         <div id="text-estimate-result" style="display:none;margin-top:6px;"></div>
         <label>Calories (kcal)</label>
@@ -479,13 +480,13 @@ nav button svg{width:20px;height:20px;}
           <div><label>Carbs (g)</label><input type="number" id="meal-carbs" placeholder="0" min="0"/></div>
         </div>
       </div>
+      <button class="btn save-bottom" onclick="saveEntry('meal')"><span class="save-entry-label">Save entry</span></button>
     </div>
 
     <div class="tpanel" id="tp-drink">
       <div class="card">
         <div class="card-hd"><div class="card-ic" style="background:rgba(96,165,250,.15)">🥤</div>
-          <div style="flex:1;min-width:0"><div class="card-title" id="card-drink-t">Drink</div><div class="card-sub" id="card-drink-s">Hydration tracking</div></div>
-          <button class="btn-top" onclick="saveEntry('drink')"><span class="save-entry-label">Save entry</span></button></div>
+          <div style="flex:1;min-width:0"><div class="card-title" id="card-drink-t">Drink</div><div class="card-sub" id="card-drink-s">Hydration tracking</div></div></div>
         <div class="qdrow">
           <button class="qdbtn" onclick="quickDrink(event,'Water',250)">💧<span>250ml</span></button>
           <button class="qdbtn" onclick="quickDrink(event,'Water',500)">💧<span>500ml</span></button>
@@ -504,7 +505,7 @@ nav button svg{width:20px;height:20px;}
           <label style="margin-top:0">Describe your drink</label>
           <input type="text" id="drink-other-text" placeholder="e.g. Matcha latte, Kombucha…" oninput="clearDrinkOtherEstimate()"/>
           <button onclick="estimateDrinkKcal()" style="width:100%;margin-top:6px;padding:9px;background:rgba(74,222,128,.08);border:1.5px solid rgba(74,222,128,.3);border-radius:var(--rs);color:var(--a1);font-family:var(--fb);font-size:12px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;">
-            <span id="dbi">🤖</span><span id="dbl">AI Estimate Calories</span> <span style="background:var(--a4);color:#0a1a0f;font-size:9px;font-weight:700;padding:2px 6px;border-radius:50px;">PREMIUM</span>
+            <span id="dbi">🤖</span><span id="dbl">AI Estimate Calories</span>
           </button>
           <div id="drink-other-hint" style="display:none;margin-top:6px;font-size:11px;color:var(--muted);text-align:center;"></div>
         </div>
@@ -514,13 +515,13 @@ nav button svg{width:20px;height:20px;}
           ≈ <span id="drink-kcal-preview-val" style="color:var(--a1);font-weight:700;"></span> kcal
         </div>
       </div>
+      <button class="btn save-bottom" onclick="saveEntry('drink')"><span class="save-entry-label">Save entry</span></button>
     </div>
 
     <div class="tpanel" id="tp-sport">
       <div class="card">
         <div class="card-hd"><div class="card-ic" style="background:rgba(167,139,250,.15)">🏃</div>
-          <div style="flex:1;min-width:0"><div class="card-title" id="card-sport-t">Sport</div><div class="card-sub" id="card-sport-s">Activity log</div></div>
-          <button class="btn-top" onclick="saveEntry('sport')"><span class="save-entry-label">Save entry</span></button></div>
+          <div style="flex:1;min-width:0"><div class="card-title" id="card-sport-t">Sport</div><div class="card-sub" id="card-sport-s">Activity log</div></div></div>
         <label style="margin-top:0">Activity</label>
         <div class="agrid">
           <button class="abtn sel" data-a="Running"  onclick="pickActivity('Running')">🏃<span>Run</span></button>
@@ -548,13 +549,13 @@ nav button svg{width:20px;height:20px;}
           <button onclick="toggleSportVoice()" id="sport-voice-btn" title="Voice to text" style="position:absolute;right:8px;bottom:8px;width:32px;height:32px;border-radius:50%;background:var(--surface);border:1px solid var(--border);color:var(--muted);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;">🎤</button>
         </div>
       </div>
+      <button class="btn save-bottom" onclick="saveEntry('sport')"><span class="save-entry-label">Save entry</span></button>
     </div>
 
     <div class="tpanel" id="tp-feeling">
       <div class="card">
         <div class="card-hd"><div class="card-ic" style="background:rgba(244,114,182,.15)">💬</div>
-          <div style="flex:1;min-width:0"><div class="card-title" id="card-feeling-t">Wellbeing</div><div class="card-sub" id="card-feeling-s">How are you?</div></div>
-          <button class="btn-top" onclick="saveEntry('feeling')"><span class="save-entry-label">Save entry</span></button></div>
+          <div style="flex:1;min-width:0"><div class="card-title" id="card-feeling-t">Wellbeing</div><div class="card-sub" id="card-feeling-s">How are you?</div></div></div>
         <label style="margin-top:0">Mood</label>
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:12px;">
           <button class="mbtn" onclick="pickMood('😊 Great')">😊<br/><span style="font-size:10px">Great</span></button>
@@ -621,19 +622,20 @@ nav button svg{width:20px;height:20px;}
           </div>
         </div>
       </div>
+      <button class="btn save-bottom" onclick="saveEntry('feeling')"><span class="save-entry-label">Save entry</span></button>
     </div>
 
     <div class="tpanel" id="tp-meds">
       <div class="card">
         <div class="card-hd"><div class="card-ic" style="background:rgba(96,165,250,.15)">💊</div>
-          <div style="flex:1;min-width:0"><div class="card-title" id="card-meds-t">Medication</div><div class="card-sub" id="card-meds-s">Daily tracker</div></div>
-          <button class="btn-top" onclick="saveEntry('meds')"><span class="save-entry-label">Save entry</span></button></div>
+          <div style="flex:1;min-width:0"><div class="card-title" id="card-meds-t">Medication</div><div class="card-sub" id="card-meds-s">Daily tracker</div></div></div>
         <label style="margin-top:0">Today's Medications</label>
         <div id="med-checklist" style="margin-bottom:8px;"></div>
         <button onclick="addMedField()" style="width:100%;padding:9px;background:var(--surface);border:1.5px dashed var(--border);border-radius:var(--rs);color:var(--muted);font-family:var(--fb);font-size:12px;cursor:pointer;">+ Add Medication</button>
         <label>Notes</label>
         <textarea id="meds-notes" placeholder="Any side effects or observations…" style="min-height:55px;"></textarea>
       </div>
+      <button class="btn save-bottom" onclick="saveEntry('meds')"><span class="save-entry-label">Save entry</span></button>
     </div>
 
   </div>
@@ -751,19 +753,19 @@ nav button svg{width:20px;height:20px;}
   <div class="slabel">2. Report Type</div>
   <div style="display:flex;flex-direction:column;gap:8px;margin:0 16px 12px;">
     <button class="mode-btn active" id="mode-overview" onclick="selectMode('overview')">
-      <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:22px">📋</span><div style="font-weight:600;font-size:13px"><span id="mode-overview-t">Overview</span> <span style="background:var(--a4);color:#0a1a0f;font-size:9px;font-weight:700;padding:2px 6px;border-radius:50px">PREMIUM</span></div></div>
+      <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:22px">📋</span><div style="font-weight:600;font-size:13px"><span id="mode-overview-t">Overview</span></div></div>
       <div id="mode-overview-s" style="font-size:11px;color:var(--muted);margin-top:2px;margin-left:30px">One row per day · PDF &amp; Excel</div>
     </button>
     <button class="mode-btn" id="mode-chronological" onclick="selectMode('chronological')">
-      <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:22px">🕐</span><div style="font-weight:600;font-size:13px"><span id="mode-chrono-t">Chronological</span> <span style="background:var(--a4);color:#0a1a0f;font-size:9px;font-weight:700;padding:2px 6px;border-radius:50px">PREMIUM</span></div></div>
+      <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:22px">🕐</span><div style="font-weight:600;font-size:13px"><span id="mode-chrono-t">Chronological</span></div></div>
       <div id="mode-chrono-s" style="font-size:11px;color:var(--muted);margin-top:2px;margin-left:30px">Daily flow of entries · PDF &amp; Excel</div>
     </button>
     <button class="mode-btn" id="mode-ai" onclick="selectMode('ai')">
-      <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:22px">🤖</span><div style="font-weight:600;font-size:13px"><span id="mode-ai-t">AI Health Analysis</span> <span style="background:var(--a4);color:#0a1a0f;font-size:9px;font-weight:700;padding:2px 6px;border-radius:50px">PREMIUM</span></div></div>
+      <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:22px">🤖</span><div style="font-weight:600;font-size:13px"><span id="mode-ai-t">AI Health Analysis</span></div></div>
       <div id="mode-ai-s" style="font-size:11px;color:var(--muted);margin-top:2px;margin-left:30px">AI pattern analysis &amp; recommendations · PDF</div>
     </button>
     <button class="mode-btn" id="mode-chat" onclick="selectMode('chat')">
-      <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:22px">💬</span><div style="font-weight:600;font-size:13px"><span id="mode-chat-t">Chat with Your Data</span> <span style="background:var(--a4);color:#0a1a0f;font-size:9px;font-weight:700;padding:2px 6px;border-radius:50px">PREMIUM</span></div></div>
+      <div style="display:flex;align-items:center;gap:8px;"><span style="font-size:22px">💬</span><div style="font-weight:600;font-size:13px"><span id="mode-chat-t">Chat with Your Data</span></div></div>
       <div id="mode-chat-s" style="font-size:11px;color:var(--muted);margin-top:2px;margin-left:30px">Ask questions, get answers from your log</div>
     </button>
   </div>
@@ -779,7 +781,7 @@ nav button svg{width:20px;height:20px;}
     </div>
   </div>
   <div id="std-report-actions" style="margin:0 16px 14px;">
-    <button class="btn" onclick="genReport()" style="margin-top:0;">✨ <span id="generate-btn-label">Generate Report</span></button>
+    <button class="btn" onclick="genReport()" style="margin-top:0;"><span id="generate-btn-label">Generate Report</span></button>
   </div>
   <div id="rep-preview" style="display:none;margin-bottom:80px;">
     <div id="rep-download-btns" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 16px 12px;">
@@ -831,6 +833,10 @@ nav button svg{width:20px;height:20px;}
         <span class="settings-label" id="profile-menu-about-label">ℹ️ About Daily Me</span>
         <span class="settings-chevron">›</span>
       </div>
+    </div>
+    <div class="card plus-card" style="margin:16px 16px 0;">
+      <div style="font-weight:700;font-size:14px;margin-bottom:4px;" id="plus-title">Daily Me Plus</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.5;" id="plus-body"></div>
     </div>
     <div style="margin:20px 16px 80px;">
       <button onclick="doSignOut()" style="width:100%;padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);color:var(--danger);font-family:var(--fb);font-size:14px;font-weight:600;cursor:pointer;"><span id="profile-signout-btn">Sign Out</span></button>
@@ -1105,7 +1111,8 @@ var LANG_NAME={en:'English',de:'German',es:'Spanish',fr:'French',vi:'Vietnamese'
 function getLang(){return localStorage.getItem('dm_lang')||'en';}
 function getLocale(){return LOCALE_MAP[getLang()]||'en-US';}
 var I18N={
-  en:{col_date:'Date',col_stool:'Stool\n(Bristol 1-7)',col_urine:'Urine\n(Armstrong 1-8)',col_breakfast:'Breakfast',col_lunch:'Lunch',col_dinner:'Dinner',col_snack:'Snack',col_drinks:'Drinks',col_sport:'Sport',col_meds:'Meds',col_wellbeing:'Wellbeing',col_sleep:'Sleep',col_weight:'Weight',col_totalKcal:'Total Kcal',
+  en:{
+    today_pattern_wait:'<strong style="color:var(--text);">No strong pattern yet.</strong> Keep logging — patterns usually show up after about two weeks.',today_pattern_steady:'<strong style="color:var(--text);">No strong pattern in the last 30 days.</strong> Your days look fairly steady. Keep logging and we\'ll point out anything that stands out.',plus_title:'Daily Me Plus',plus_body:'Free accounts get 15 AI uses a month. Plus adds unlimited photo meal scans, AI calorie estimates, AI health analysis and chat with your data.',col_date:'Date',col_stool:'Stool\n(Bristol 1-7)',col_urine:'Urine\n(Armstrong 1-8)',col_breakfast:'Breakfast',col_lunch:'Lunch',col_dinner:'Dinner',col_snack:'Snack',col_drinks:'Drinks',col_sport:'Sport',col_meds:'Meds',col_wellbeing:'Wellbeing',col_sleep:'Sleep',col_weight:'Weight',col_totalKcal:'Total Kcal',
     mood_great:'Great',mood_ok:'OK',mood_low:'Low',mood_anxious:'Anxious',mood_sick:'Sick',mood_tired:'Tired',
     drink_water:'Water',drink_juice:'Juice',drink_coffee:'Coffee',drink_tea:'Tea',drink_beer:'Beer',drink_wine:'Wine',drink_soda:'Soda',drink_milk:'Milk',drink_other:'Other',
     sport_running:'Running',sport_walking:'Walking',sport_cycling:'Cycling',sport_swimming:'Swimming',sport_gym:'Gym',sport_yoga:'Yoga',sport_hiking:'Hiking',sport_football:'Football',sport_tennis:'Tennis',sport_other:'Other',
@@ -1152,7 +1159,8 @@ var I18N={
     profile_about_disclaimer:'⚕️ Not a medical device. Always consult a healthcare professional for medical decisions.',profile_signout_btn:'Sign Out',
     circle_title:'Circle',circle_subtitle:'Your health community',circle_invite_btn:'+ Invite',col_time:'Time',col_entry:'Entry'
   },
-  de:{col_date:'Datum',col_stool:'Stuhlgang\n(Bristol 1-7)',col_urine:'Urin\n(Armstrong 1-8)',col_breakfast:'Frühstück',col_lunch:'Mittagessen',col_dinner:'Abendessen',col_snack:'Snack',col_drinks:'Getränke',col_sport:'Sport',col_meds:'Medikamente',col_wellbeing:'Wohlbefinden',col_sleep:'Schlaf',col_weight:'Gewicht',col_totalKcal:'Kalorien gesamt',
+  de:{
+    today_pattern_wait:'<strong style="color:var(--text);">Noch kein klares Muster.</strong> Trag weiter ein – Muster zeigen sich meist nach etwa zwei Wochen.',today_pattern_steady:'<strong style="color:var(--text);">Kein klares Muster in den letzten 30 Tagen.</strong> Deine Tage sehen recht gleichmäßig aus. Trag weiter ein, wir zeigen dir alles, was auffällt.',plus_title:'Daily Me Plus',plus_body:'Kostenlose Konten haben 15 KI-Anfragen pro Monat. Plus bietet unbegrenzte Foto-Mahlzeitenerkennung, KI-Kalorienschätzung, KI-Gesundheitsanalyse und Chat mit deinen Daten.',col_date:'Datum',col_stool:'Stuhlgang\n(Bristol 1-7)',col_urine:'Urin\n(Armstrong 1-8)',col_breakfast:'Frühstück',col_lunch:'Mittagessen',col_dinner:'Abendessen',col_snack:'Snack',col_drinks:'Getränke',col_sport:'Sport',col_meds:'Medikamente',col_wellbeing:'Wohlbefinden',col_sleep:'Schlaf',col_weight:'Gewicht',col_totalKcal:'Kalorien gesamt',
     mood_great:'Super',mood_ok:'OK',mood_low:'Niedrig',mood_anxious:'Ängstlich',mood_sick:'Krank',mood_tired:'Müde',
     drink_water:'Wasser',drink_juice:'Saft',drink_coffee:'Kaffee',drink_tea:'Tee',drink_beer:'Bier',drink_wine:'Wein',drink_soda:'Limo',drink_milk:'Milch',drink_other:'Sonstiges',
     sport_running:'Laufen',sport_walking:'Gehen',sport_cycling:'Radfahren',sport_swimming:'Schwimmen',sport_gym:'Fitnessstudio',sport_yoga:'Yoga',sport_hiking:'Wandern',sport_football:'Fußball',sport_tennis:'Tennis',sport_other:'Sonstiges',
@@ -1199,7 +1207,8 @@ var I18N={
     profile_about_disclaimer:'⚕️ Kein medizinisches Gerät. Konsultiere bei medizinischen Entscheidungen immer eine Fachkraft.',profile_signout_btn:'Abmelden',
     circle_title:'Circle',circle_subtitle:'Deine Gesundheitscommunity',circle_invite_btn:'+ Einladen',col_time:'Zeit',col_entry:'Eintrag'
   },
-  es:{col_date:'Fecha',col_stool:'Heces\n(Bristol 1-7)',col_urine:'Orina\n(Armstrong 1-8)',col_breakfast:'Desayuno',col_lunch:'Almuerzo',col_dinner:'Cena',col_snack:'Snack',col_drinks:'Bebidas',col_sport:'Deporte',col_meds:'Medicamentos',col_wellbeing:'Bienestar',col_sleep:'Sueño',col_weight:'Peso',col_totalKcal:'Calorías totales',
+  es:{
+    today_pattern_wait:'<strong style="color:var(--text);">Aún no hay un patrón claro.</strong> Sigue registrando: los patrones suelen aparecer tras unas dos semanas.',today_pattern_steady:'<strong style="color:var(--text);">Ningún patrón claro en los últimos 30 días.</strong> Tus días parecen bastante estables. Sigue registrando y te avisaremos de lo que destaque.',plus_title:'Daily Me Plus',plus_body:'Las cuentas gratuitas tienen 15 usos de IA al mes. Plus añade escaneo ilimitado de comidas por foto, estimación de calorías con IA, análisis de salud con IA y chat con tus datos.',col_date:'Fecha',col_stool:'Heces\n(Bristol 1-7)',col_urine:'Orina\n(Armstrong 1-8)',col_breakfast:'Desayuno',col_lunch:'Almuerzo',col_dinner:'Cena',col_snack:'Snack',col_drinks:'Bebidas',col_sport:'Deporte',col_meds:'Medicamentos',col_wellbeing:'Bienestar',col_sleep:'Sueño',col_weight:'Peso',col_totalKcal:'Calorías totales',
     mood_great:'Genial',mood_ok:'Bien',mood_low:'Bajo',mood_anxious:'Ansioso',mood_sick:'Enfermo',mood_tired:'Cansado',
     drink_water:'Agua',drink_juice:'Zumo',drink_coffee:'Café',drink_tea:'Té',drink_beer:'Cerveza',drink_wine:'Vino',drink_soda:'Refresco',drink_milk:'Leche',drink_other:'Otro',
     sport_running:'Correr',sport_walking:'Caminar',sport_cycling:'Ciclismo',sport_swimming:'Natación',sport_gym:'Gimnasio',sport_yoga:'Yoga',sport_hiking:'Senderismo',sport_football:'Fútbol',sport_tennis:'Tenis',sport_other:'Otro',
@@ -1246,7 +1255,8 @@ var I18N={
     profile_about_disclaimer:'⚕️ No es un dispositivo médico. Consulta siempre a un profesional sanitario para decisiones médicas.',profile_signout_btn:'Cerrar sesión',
     circle_title:'Círculo',circle_subtitle:'Tu comunidad de salud',circle_invite_btn:'+ Invitar',col_time:'Hora',col_entry:'Entrada'
   },
-  fr:{col_date:'Date',col_stool:'Selles\n(Bristol 1-7)',col_urine:'Urine\n(Armstrong 1-8)',col_breakfast:'Petit-déj.',col_lunch:'Déjeuner',col_dinner:'Dîner',col_snack:'Collation',col_drinks:'Boissons',col_sport:'Sport',col_meds:'Médicaments',col_wellbeing:'Bien-être',col_sleep:'Sommeil',col_weight:'Poids',col_totalKcal:'Calories totales',
+  fr:{
+    today_pattern_wait:'<strong style="color:var(--text);">Pas encore de tendance claire.</strong> Continuez à noter : les tendances apparaissent en général après environ deux semaines.',today_pattern_steady:'<strong style="color:var(--text);">Aucune tendance nette sur les 30 derniers jours.</strong> Vos journées semblent plutôt régulières. Continuez à noter, nous signalerons tout ce qui ressort.',plus_title:'Daily Me Plus',plus_body:'Les comptes gratuits ont 15 utilisations de l\'IA par mois. Plus ajoute l\'analyse illimitée des repas en photo, l\'estimation des calories par IA, l\'analyse santé par IA et le chat avec vos données.',col_date:'Date',col_stool:'Selles\n(Bristol 1-7)',col_urine:'Urine\n(Armstrong 1-8)',col_breakfast:'Petit-déj.',col_lunch:'Déjeuner',col_dinner:'Dîner',col_snack:'Collation',col_drinks:'Boissons',col_sport:'Sport',col_meds:'Médicaments',col_wellbeing:'Bien-être',col_sleep:'Sommeil',col_weight:'Poids',col_totalKcal:'Calories totales',
     mood_great:'Très bien',mood_ok:'Ça va',mood_low:'Bas',mood_anxious:'Anxieux',mood_sick:'Malade',mood_tired:'Fatigué',
     drink_water:'Eau',drink_juice:'Jus',drink_coffee:'Café',drink_tea:'Thé',drink_beer:'Bière',drink_wine:'Vin',drink_soda:'Soda',drink_milk:'Lait',drink_other:'Autre',
     sport_running:'Course',sport_walking:'Marche',sport_cycling:'Vélo',sport_swimming:'Natation',sport_gym:'Salle de sport',sport_yoga:'Yoga',sport_hiking:'Randonnée',sport_football:'Football',sport_tennis:'Tennis',sport_other:'Autre',
@@ -1293,7 +1303,8 @@ var I18N={
     profile_about_disclaimer:"⚕️ Ce n'est pas un dispositif médical. Consultez toujours un professionnel de santé pour toute décision médicale.",profile_signout_btn:'Déconnexion',
     circle_title:'Cercle',circle_subtitle:'Votre communauté santé',circle_invite_btn:'+ Inviter',col_time:'Heure',col_entry:'Entrée'
   },
-  vi:{col_date:'Ngày',col_stool:'Phân\n(Bristol 1-7)',col_urine:'Nước tiểu\n(Armstrong 1-8)',col_breakfast:'Bữa sáng',col_lunch:'Bữa trưa',col_dinner:'Bữa tối',col_snack:'Ăn vặt',col_drinks:'Đồ uống',col_sport:'Thể thao',col_meds:'Thuốc',col_wellbeing:'Cảm nhận',col_sleep:'Giấc ngủ',col_weight:'Cân nặng',col_totalKcal:'Tổng kcal',
+  vi:{
+    today_pattern_wait:'<strong style="color:var(--text);">Chưa thấy quy luật rõ ràng.</strong> Hãy tiếp tục ghi – quy luật thường xuất hiện sau khoảng hai tuần.',today_pattern_steady:'<strong style="color:var(--text);">Không có quy luật rõ ràng trong 30 ngày qua.</strong> Các ngày của bạn khá ổn định. Hãy tiếp tục ghi, chúng tôi sẽ báo khi có điều gì nổi bật.',plus_title:'Daily Me Plus',plus_body:'Tài khoản miễn phí có 15 lượt dùng AI mỗi tháng. Plus có thêm quét món ăn bằng ảnh, ước tính calo bằng AI, phân tích sức khỏe bằng AI và trò chuyện với dữ liệu của bạn không giới hạn.',col_date:'Ngày',col_stool:'Phân\n(Bristol 1-7)',col_urine:'Nước tiểu\n(Armstrong 1-8)',col_breakfast:'Bữa sáng',col_lunch:'Bữa trưa',col_dinner:'Bữa tối',col_snack:'Ăn vặt',col_drinks:'Đồ uống',col_sport:'Thể thao',col_meds:'Thuốc',col_wellbeing:'Cảm nhận',col_sleep:'Giấc ngủ',col_weight:'Cân nặng',col_totalKcal:'Tổng kcal',
     mood_great:'Rất tốt',mood_ok:'Ổn',mood_low:'Kém',mood_anxious:'Lo lắng',mood_sick:'Ốm',mood_tired:'Mệt',
     drink_water:'Nước',drink_juice:'Nước ép',drink_coffee:'Cà phê',drink_tea:'Trà',drink_beer:'Bia',drink_wine:'Rượu vang',drink_soda:'Nước ngọt',drink_milk:'Sữa',drink_other:'Khác',
     sport_running:'Chạy bộ',sport_walking:'Đi bộ',sport_cycling:'Đạp xe',sport_swimming:'Bơi lội',sport_gym:'Phòng gym',sport_yoga:'Yoga',sport_hiking:'Leo núi',sport_football:'Bóng đá',sport_tennis:'Quần vợt',sport_other:'Khác',
@@ -1524,6 +1535,8 @@ function applyReportTranslations(){
   pairs.forEach(function(pr){var el=document.getElementById(pr[0]);if(el)el.textContent=t(pr[1]);});
   document.querySelectorAll('.profile-back-label').forEach(function(el){el.textContent=t('profile_back_label');});
   document.querySelectorAll('.save-entry-label').forEach(function(el){el.textContent=t('save_entry_btn');});
+  var plT=document.getElementById('plus-title');if(plT)plT.textContent=t('plus_title');
+  var plB=document.getElementById('plus-body');if(plB)plB.textContent=t('plus_body');
   document.querySelectorAll('.google-btn-label').forEach(function(el){el.textContent=t('google_btn');});
   document.querySelectorAll('.auth-email-label').forEach(function(el){el.textContent=t('auth_email_label');});
   document.querySelectorAll('.auth-password-label').forEach(function(el){el.textContent=t('auth_password_label');});
@@ -1997,7 +2010,7 @@ function renderPatternTeaser(){
   var pattern=findTopPattern(30);
   if(!pattern){
     wrap.innerHTML='<div class="card" style="margin:0 16px 12px;background:rgba(96,165,250,.05);border-color:rgba(96,165,250,.2);">'
-      +'<div style="font-size:12px;color:var(--muted);line-height:1.6;">🔍 <strong style="color:var(--text);">No strong pattern yet.</strong> Keep logging — patterns typically emerge after a couple of weeks of consistent data.</div>'
+      +'<div style="font-size:12px;color:var(--muted);line-height:1.6;">🔍 '+(totalDaysLogged>=14?t('today_pattern_steady'):t('today_pattern_wait'))+'</div>'
     +'</div>';
     return;
   }
@@ -2142,10 +2155,14 @@ function renderToday(){
   // Day strip
   var days=[];for(var i=6;i>=0;i--){var d=new Date();d.setDate(d.getDate()-i);days.push(d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()));}
   var ds=document.getElementById('daystrip');
-  if(ds)ds.innerHTML=days.map(function(d){var lbl=d===todayKey()?'Today':new Date(d+'T12:00').toLocaleDateString([],{weekday:'short',day:'numeric'});return '<div class="daychip'+(d===viewDay?' active':'')+'" onclick="setDay(\''+d+'\')">'+lbl+'</div>';}).join('');
+  if(ds)ds.innerHTML=days.map(function(d){var lbl=d===todayKey()?t('today_title'):new Date(d+'T12:00').toLocaleDateString(getLocale(),{weekday:'short',day:'numeric'});return '<div class="daychip'+(d===viewDay?' active':'')+'" onclick="setDay(\''+d+'\')">'+lbl+'</div>';}).join('');
 
+  if(ds)requestAnimationFrame(function(){scrollDayStrip(ds);});
+  // Subtitle: always the full date (the title already says "Today"), title switches to the weekday for past days.
   var tsSub=document.getElementById('today-sub');
-  if(tsSub)tsSub.textContent=viewDay===todayKey()?'Today':new Date(viewDay+'T12:00').toLocaleDateString([],{weekday:'long',month:'short',day:'numeric'});
+  if(tsSub)tsSub.textContent=new Date(viewDay+'T12:00').toLocaleDateString(getLocale(),{weekday:'long',day:'numeric',month:'long'});
+  var tTitle=document.getElementById('today-title');
+  if(tTitle)tTitle.textContent=viewDay===todayKey()?t('today_title'):new Date(viewDay+'T12:00').toLocaleDateString(getLocale(),{weekday:'long'});
 
   var day=allEntries.filter(function(e){return e.dt&&e.dt.startsWith(viewDay);}).sort(function(a,b){return a.dt.localeCompare(b.dt);});
   var kcal=0,water=0,sport=0,stool=0,protein=0,fat=0,carbs=0;
@@ -2180,6 +2197,9 @@ function renderToday(){
   if(day.some(function(e){return e.type==='stool'&&e.scale>=6;}))alerts.push({t:'⚠️ Loose stool',b:'Bristol Type 6-7 detected.'});
   if(day.some(function(e){return e.type==='urine'&&e.color>=4;}))alerts.push({t:'🌡️ Dark urine',b:'Armstrong '+day.find(function(e){return e.type==='urine'&&e.color>=4;}||{}).color+'/8 — drink water.'});
   var aw=document.getElementById('alerts-wrap');
+  var acard=document.getElementById('alerts-card'),alab=document.getElementById('today-alerts-slabel');
+  if(acard)acard.style.display=alerts.length?'':'none';
+  if(alab)alab.style.display=alerts.length?'':'none';
   if(aw)aw.innerHTML=alerts.length?alerts.map(function(a){return '<div class="alert-item"><div class="alert-title">'+a.t+'</div><div class="alert-body">'+a.b+'</div></div>';}).join(''):'<div class="alert-empty">✅ '+t('today_alerts_empty')+'</div>';
 
   // Log
@@ -2205,6 +2225,13 @@ function renderToday(){
   }).join('');
 }
 function setDay(d){viewDay=d;renderToday();}
+// Keep the selected day chip in view (Today sits at the right end of the strip and used to be cut off).
+function scrollDayStrip(ds){
+  if(!ds||!ds.clientWidth)return;
+  var a=ds.querySelector('.daychip.active');if(!a)return;
+  var dr=ds.getBoundingClientRect(),ar=a.getBoundingClientRect();
+  ds.scrollLeft+=(ar.left-dr.left)-(ds.clientWidth-ar.width)/2;
+}
 
 var macroChartInstance=null;
 function renderMacroChart(protein,fat,carbs,kcal){
@@ -2448,6 +2475,14 @@ function renderCharts(type){
   }
 
   // Standard line chart for all other types
+  // Round to 1 decimal so values like 77.80000000000001 never show up.
+  data=data.map(function(v){return v===null||v===undefined?null:Math.round(v*10)/10;});
+  var yOpts={ticks:{color:'#8899bb',font:{size:10}},grid:{color:'#2a3550'}};
+  if(type==='weight'){
+    // Keep at least a 2 kg/lb window so tiny changes don't look like a steep climb.
+    var wv=data.filter(function(v){return v!==null;});
+    if(wv.length){var wmin=Math.min.apply(null,wv),wmax=Math.max.apply(null,wv),pad=Math.max(0,(2-(wmax-wmin))/2);yOpts.suggestedMin=Math.floor(wmin-pad);yOpts.suggestedMax=Math.ceil(wmax+pad);}
+  }
   chartInstance=new Chart(ctx.getContext('2d'),{
     type:'line',
     data:{labels:labels,datasets:[{data:data,borderColor:cols[type],backgroundColor:cols[type]+'22',tension:.3,fill:true,pointRadius:3,spanGaps:true}]},
@@ -2455,7 +2490,7 @@ function renderCharts(type){
       plugins:{legend:{display:false}},
       scales:{
         x:{ticks:{color:'#8899bb',font:{size:9},maxRotation:0,maxTicksLimit:7},grid:{color:'#2a3550'}},
-        y:{ticks:{color:'#8899bb',font:{size:10}},grid:{color:'#2a3550'}}
+        y:yOpts
       }
     }
   });
