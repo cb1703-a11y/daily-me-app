@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Nunito } from "next/font/google";
 import { FamilyProvider } from "@/lib/family";
 import { Gate } from "@/components/Gate";
+import { I18nProvider } from "@/lib/i18n";
 import "./globals.css";
 
 const nunito = Nunito({ variable: "--font-nunito", subsets: ["latin"] });
@@ -28,9 +29,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${nunito.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col">
-        <FamilyProvider>
-          <Gate>{children}</Gate>
-        </FamilyProvider>
+        <I18nProvider>
+          <FamilyProvider>
+            <Gate>{children}</Gate>
+          </FamilyProvider>
+        </I18nProvider>
       </body>
     </html>
   );

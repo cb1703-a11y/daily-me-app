@@ -7,6 +7,7 @@ import { supabase } from "@/lib/supabase";
 import type { List, ListItem, Member } from "@/lib/types";
 import { Avatar } from "@/components/Avatar";
 import { Sheet } from "@/components/Sheet";
+import { listName, useT } from "@/lib/i18n";
 
 const KIND_ICON: Record<List["kind"], string> = { shopping: "🛒", todo: "✅", custom: "📝" };
 
@@ -20,6 +21,7 @@ export default function ListsPage() {
   const [assignee, setAssignee] = useState<string | null>(null); // for new items
   const [onlyMine, setOnlyMine] = useState(false);
   const [picking, setPicking] = useState<ListItem | null>(null); // item whose person is being changed
+  const { t } = useT();
 
   const sortedLists = [...lists.rows].sort((a, b) => a.position - b.position || a.created_at.localeCompare(b.created_at));
   const active = sortedLists.find((l) => l.id === chosen) ?? sortedLists[0];
@@ -31,10 +33,10 @@ export default function ListsPage() {
 
   async function addItem(e: FormEvent) {
     e.preventDefault();
-    const t = text.trim();
-    if (!t || !active || !family || !me) return;
+    const txt = text.trim();
+    if (!txt || !active || !family || !me) return;
     const row: ListItem = {
-      id: uuid(), list_id: active.id, family_id: family.id, text: t, quantity: null,
+      id: uuid(), list_id: active.id, family_id: family.id, text: txt, quantity: null,
       done: false, done_by: null, done_at: null, position: new Date().getTime(), added_by: me.id,
       created_at: new Date().toISOString(),
       ...(assignee ? { assigned_to: assignee } : {}),
@@ -91,7 +93,7 @@ export default function ListsPage() {
   }
 
   async function deleteList(list: List) {
-    if (!window.confirm(`Delete the list "${list.name}" and everything on it?`)) return;
+    if (!window.confirm(t("confirmDeleteList", { name: listName(list.name, list.kind, t) }))) return;
     lists.remove(list.id);
     setChosen(null);
     const { error } = await supabase().from("lists").delete().eq("id", list.id);
@@ -100,30 +102,30 @@ export default function ListsPage() {
 
   return (
     <section className="flex flex-col gap-4">
-      <h1 className="text-3xl font-extrabold">Lists</h1>
+      <h1 className="text-3xl font-extrabold">{t("lists")}</h1>
 
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" role="tablist" aria-label="Lists">
+      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" role="tablist" aria-label={t("lists")}>
         {sortedLists.map((l) => {
           const count = items.rows.filter((i) => i.list_id === l.id && !i.done).length;
           const isActive = l.id === active?.id;
           return (
             <button key={l.id} role="tab" aria-selected={isActive} onClick={() => setChosen(l.id)}
               className={`flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 font-semibold ${isActive ? "bg-primary text-on-primary" : "bg-surface text-text border border-line"}`}>
-              <span aria-hidden>{KIND_ICON[l.kind]}</span>{l.name}
+              <span aria-hidden>{KIND_ICON[l.kind]}</span>{listName(l.name, l.kind, t)}
               {count > 0 && <span className={`rounded-full px-1.5 text-xs ${isActive ? "bg-white/25" : "bg-bg"}`}>{count}</span>}
             </button>
           );
         })}
         <button className="shrink-0 rounded-full border border-dashed border-line px-4 py-2 font-semibold text-muted"
-          onClick={() => setNewList("")}>+ New list</button>
+          onClick={() => setNewList("")}>{t("newList")}</button>
       </div>
 
       {newList !== null && (
         <form onSubmit={createList} className="flex gap-2">
-          <input autoFocus className="input flex-1" placeholder="List name, e.g. Holiday packing" maxLength={80}
+          <input autoFocus className="input flex-1" placeholder={t("newListPh")} maxLength={80}
             value={newList} onChange={(e) => setNewList(e.target.value)} />
-          <button className="btn-primary">Add</button>
-          <button type="button" className="btn-ghost" onClick={() => setNewList(null)}>Cancel</button>
+          <button className="btn-primary">{t("add")}</button>
+          <button type="button" className="btn-ghost" onClick={() => setNewList(null)}>{t("cancel")}</button>
         </form>
       )}
 
@@ -131,43 +133,43 @@ export default function ListsPage() {
         <>
           <form onSubmit={addItem} className="flex gap-2">
             <input className="input flex-1" maxLength={200} value={text} onChange={(e) => setText(e.target.value)}
-              placeholder={active.kind === "shopping" ? "Add milk, bread…" : "Add something…"} aria-label={`Add to ${active.name}`}
+              placeholder={active.kind === "shopping" ? t("addShoppingPh") : t("addPh")} aria-label={t("addTo", { list: listName(active.name, active.kind, t) })}
               enterKeyHint="done" />
-            <button className="btn-primary w-14 text-2xl" aria-label="Add">+</button>
+            <button className="btn-primary w-14 text-2xl" aria-label={t("add")}>+</button>
           </form>
 
-          <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4" aria-label="For whom?">
-            <span className="shrink-0 text-sm font-semibold text-muted">For:</span>
-            <PersonChip active={assignee === null} onClick={() => setAssignee(null)}>Anyone</PersonChip>
+          <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4" aria-label={t("forWhom")}>
+            <span className="shrink-0 text-sm font-semibold text-muted">{t("forLabel")}</span>
+            <PersonChip active={assignee === null} onClick={() => setAssignee(null)}>{t("anyone")}</PersonChip>
             {members.map((m) => (
               <PersonChip key={m.id} active={assignee === m.id} onClick={() => setAssignee(m.id)}>
-                <Avatar member={m} size={20} />{m.id === me?.id ? "Me" : m.display_name}
+                <Avatar member={m} size={20} />{m.id === me?.id ? t("me") : m.display_name}
               </PersonChip>
             ))}
             <span className="mx-1 h-6 w-px shrink-0 bg-line" />
             <PersonChip active={onlyMine} onClick={() => setOnlyMine((v) => !v)}>
-              {onlyMine ? "✓ " : ""}Only mine
+              {onlyMine ? "✓ " : ""}{t("onlyMine")}
             </PersonChip>
           </div>
 
           {lists.loading || items.loading ? (
-            <p className="text-muted">Loading…</p>
+            <p className="text-muted">{t("loading")}</p>
           ) : open.length === 0 && done.length === 0 ? (
-            <div className="card py-8 text-center text-muted">Nothing here yet. Add the first item above.</div>
+            <div className="card py-8 text-center text-muted">{t("nothingHere")}</div>
           ) : (
             <ul className="card flex flex-col divide-y divide-line p-0">
               {open.map((i) => (
                 <ItemRow key={i.id} item={i} who={byId(i.assigned_to ?? null)} addedBy={byId(i.added_by)} onToggle={() => toggle(i)} onPick={() => setPicking(i)} onDelete={() => del(i)} />
               ))}
-              {open.length === 0 && <li className="p-4 text-center text-muted">All done 🎉</li>}
+              {open.length === 0 && <li className="p-4 text-center text-muted">{t("allDone")}</li>}
             </ul>
           )}
 
           {done.length > 0 && (
             <div className="flex flex-col gap-2">
               <div className="flex items-center justify-between px-1">
-                <h2 className="font-bold text-muted">Done ({done.length})</h2>
-                <button className="btn-ghost text-sm" onClick={clearDone}>Clear done</button>
+                <h2 className="font-bold text-muted">{t("done")} ({done.length})</h2>
+                <button className="btn-ghost text-sm" onClick={clearDone}>{t("clearDone")}</button>
               </div>
               <ul className="card flex flex-col divide-y divide-line p-0 opacity-70">
                 {done.map((i) => (
@@ -178,23 +180,23 @@ export default function ListsPage() {
           )}
 
           {active.kind === "custom" && (
-            <button className="btn-ghost self-center text-sm text-danger" onClick={() => deleteList(active)}>Delete this list</button>
+            <button className="btn-ghost self-center text-sm text-danger" onClick={() => deleteList(active)}>{t("deleteList")}</button>
           )}
         </>
       )}
       {error && <p role="alert" className="text-danger">{error}</p>}
 
       {picking && (
-        <Sheet title={`For whom? · ${picking.text}`} onClose={() => setPicking(null)}>
+        <Sheet title={`${t("forWhom")} · ${picking.text}`} onClose={() => setPicking(null)}>
           <div className="flex flex-col gap-2">
             <button className={`flex min-h-12 items-center gap-3 rounded-2xl border px-4 font-semibold ${!picking.assigned_to ? "border-text" : "border-line"}`}
               onClick={() => assign(picking, null)}>
-              <span className="h-7 w-7 rounded-full border-2 border-dashed border-line" />Anyone
+              <span className="h-7 w-7 rounded-full border-2 border-dashed border-line" />{t("anyone")}
             </button>
             {members.map((m) => (
               <button key={m.id} className={`flex min-h-12 items-center gap-3 rounded-2xl border px-4 font-semibold ${picking.assigned_to === m.id ? "border-text" : "border-line"}`}
                 onClick={() => assign(picking, m.id)}>
-                <Avatar member={m} size={28} />{m.display_name}{m.id === me?.id && <span className="text-muted">(you)</span>}
+                <Avatar member={m} size={28} />{m.display_name}{m.id === me?.id && <span className="text-muted">{t("you")}</span>}
               </button>
             ))}
           </div>
@@ -217,6 +219,7 @@ function ItemRow({ item, who, addedBy, onToggle, onPick, onDelete }: {
   item: ListItem; who: Member | undefined; addedBy: Member | undefined;
   onToggle: () => void; onPick?: () => void; onDelete: () => void;
 }) {
+  const { t } = useT();
   return (
     <li className="flex items-center gap-3 px-4 py-2">
       <button onClick={onToggle} role="checkbox" aria-checked={item.done}
@@ -226,16 +229,16 @@ function ItemRow({ item, who, addedBy, onToggle, onPick, onDelete }: {
         </span>
         <span className="flex flex-1 flex-col">
           <span className={`text-lg ${item.done ? "text-muted line-through" : ""}`}>{item.text}</span>
-          {who && !item.done && <span className="text-xs font-semibold" style={{ color: who.colour }}>for {who.display_name}</span>}
-          {!who && addedBy && <span className="text-xs text-muted">added by {addedBy.display_name}</span>}
+          {who && !item.done && <span className="text-xs font-semibold" style={{ color: who.colour }}>{t("forName", { name: who.display_name })}</span>}
+          {!who && addedBy && <span className="text-xs text-muted">{t("addedBy", { name: addedBy.display_name })}</span>}
         </span>
       </button>
       {onPick ? (
-        <button onClick={onPick} aria-label={who ? `For ${who.display_name}, change` : "Assign to someone"} className="flex h-11 w-9 items-center justify-center">
+        <button onClick={onPick} aria-label={who ? t("forName", { name: who.display_name }) : t("assign")} className="flex h-11 w-9 items-center justify-center">
           {who ? <Avatar member={who} size={26} /> : <span className="h-6 w-6 rounded-full border-2 border-dashed border-line" />}
         </button>
       ) : <Avatar member={who} size={24} />}
-      <button onClick={onDelete} aria-label={`Remove ${item.text}`} className="h-11 w-9 text-xl text-muted">×</button>
+      <button onClick={onDelete} aria-label={t("remove", { text: item.text })} className="h-11 w-9 text-xl text-muted">×</button>
     </li>
   );
 }

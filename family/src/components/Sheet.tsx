@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
+import { useT } from "@/lib/i18n";
 
 /** Bottom sheet for add/edit forms, sized for iPhone. */
 export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  const { t } = useT();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
@@ -18,7 +20,7 @@ export function Sheet({ title, onClose, children }: { title: string; onClose: ()
       >
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-xl font-extrabold">{title}</h2>
-          <button className="btn-ghost" onClick={onClose}>Close</button>
+          <button className="btn-ghost" onClick={onClose}>{t("close")}</button>
         </div>
         {children}
       </div>

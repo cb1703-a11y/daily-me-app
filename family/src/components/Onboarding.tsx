@@ -5,6 +5,8 @@ import { supabase } from "@/lib/supabase";
 import { useFamily } from "@/lib/family";
 import { MEMBER_COLOURS } from "@/lib/types";
 import { ColourPicker } from "./ColourPicker";
+import { LanguagePicker } from "./LanguagePicker";
+import { useT } from "@/lib/i18n";
 
 /** First run: create the family, or join one with an invite code. */
 export function Onboarding() {
@@ -16,6 +18,7 @@ export function Onboarding() {
   const [colour, setColour] = useState(MEMBER_COLOURS[0]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const { t } = useT();
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -31,8 +34,8 @@ export function Onboarding() {
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 p-6">
       <div>
-        <h1 className="text-3xl font-extrabold">Welcome to Nestly</h1>
-        <p className="mt-1 text-muted">Signed in as {session?.user.email}</p>
+        <h1 className="text-3xl font-extrabold">{t("welcome")}</h1>
+        <p className="mt-1 text-muted">{t("signedInAs", { email: session?.user.email ?? "" })}</p>
       </div>
 
       <div className="grid grid-cols-2 rounded-full bg-surface p-1" role="tablist">
@@ -42,7 +45,7 @@ export function Onboarding() {
             onClick={() => setMode(m)}
             className={`rounded-full py-2 font-semibold ${mode === m ? "bg-primary text-on-primary" : "text-muted"}`}
           >
-            {m === "create" ? "Start a family" : "I have a code"}
+            {m === "create" ? t("startFamily") : t("haveCode")}
           </button>
         ))}
       </div>
@@ -50,32 +53,33 @@ export function Onboarding() {
       <form onSubmit={submit} className="flex flex-col gap-4">
         {mode === "create" ? (
           <label className="flex flex-col gap-1">
-            <span className="text-sm font-semibold">Family name</span>
+            <span className="text-sm font-semibold">{t("familyName")}</span>
             <input className="input" required maxLength={80} value={familyName}
-              onChange={(e) => setFamilyName(e.target.value)} placeholder="The Smiths" />
+              onChange={(e) => setFamilyName(e.target.value)} placeholder={t("familyNamePh")} />
           </label>
         ) : (
           <label className="flex flex-col gap-1">
-            <span className="text-sm font-semibold">Invite code</span>
+            <span className="text-sm font-semibold">{t("inviteCode")}</span>
             <input className="input uppercase tracking-widest" required maxLength={12} value={code}
               onChange={(e) => setCode(e.target.value)} placeholder="AB12CD34" autoCapitalize="characters" />
           </label>
         )}
         <label className="flex flex-col gap-1">
-          <span className="text-sm font-semibold">Your name</span>
+          <span className="text-sm font-semibold">{t("yourName")}</span>
           <input className="input" required maxLength={40} value={name}
-            onChange={(e) => setName(e.target.value)} placeholder="Mum, Dad, Alex…" />
+            onChange={(e) => setName(e.target.value)} placeholder={t("yourNamePh")} />
         </label>
         <div className="flex flex-col gap-2">
-          <span className="text-sm font-semibold">Your colour</span>
+          <span className="text-sm font-semibold">{t("yourColour")}</span>
           <ColourPicker value={colour} onChange={setColour} />
         </div>
         <button className="btn-primary" disabled={busy}>
-          {busy ? "One moment…" : mode === "create" ? "Create our family" : "Join family"}
+          {busy ? t("oneMoment") : mode === "create" ? t("createFamily") : t("joinFamily")}
         </button>
         {error && <p role="alert" className="text-danger">{error}</p>}
       </form>
-      <button className="btn-ghost" onClick={signOut}>Sign out</button>
+      <LanguagePicker compact />
+      <button className="btn-ghost" onClick={signOut}>{t("signOut")}</button>
     </main>
   );
 }

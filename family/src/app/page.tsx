@@ -8,15 +8,17 @@ import { choreStatus } from "@/lib/chores";
 import type { CalEvent, Chore, ChoreDone, List, ListItem } from "@/lib/types";
 import { Avatar } from "@/components/Avatar";
 import { EventItem } from "@/components/EventItem";
+import { listName, useT, type Key } from "@/lib/i18n";
 
-function greeting(d: Date) {
+function greeting(d: Date): Key {
   const h = d.getHours();
-  return h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
+  return h < 12 ? "goodMorning" : h < 18 ? "goodAfternoon" : "goodEvening";
 }
 
 export default function TodayPage() {
   const { me, family, members } = useFamily();
   const now = useNow();
+  const { t, locale } = useT();
   const events = useLiveRows<CalEvent>("events", family?.id, "starts_at");
   const chores = useLiveRows<Chore>("chores", family?.id);
   const done = useLiveRows<ChoreDone>("chore_done", family?.id, "done_at");
@@ -25,8 +27,8 @@ export default function TodayPage() {
 
   const today = startOfDay(now);
   const todays = occurrences(events.rows, today, addDays(today, 1))
-    .filter((o) => o.event.all_day || (o.end ?? o.start) >= now);
-  const tomorrow = occurrences(events.rows, addDays(today, 1), addDays(today, 2));
+    .filter((o) => o.event.all_day || o.end >= now || o.start >= now);
+  const tomorrow = occurrences(events.rows, addDays(today, 1), addDays(today, 2)).filter((o) => o.start >= addDays(today, 1));
   const due = chores.rows.filter((c) => c.active)
     .map((c) => choreStatus(c, done.rows, members, now))
     .filter((s) => !s.doneNow);
@@ -39,26 +41,26 @@ export default function TodayPage() {
     <section className="flex flex-col gap-5">
       <header>
         <p className="text-sm font-semibold text-muted">
-          {now.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })}
+          {now.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" })}
         </p>
-        <h1 className="text-3xl font-extrabold">{greeting(now)}, {me?.display_name}</h1>
+        <h1 className="text-3xl font-extrabold">{t(greeting(now))}, {me?.display_name}</h1>
         <div className="mt-2 flex items-center gap-2">
           <span className="flex -space-x-2">{members.map((m) => <Avatar key={m.id} member={m} size={30} />)}</span>
           <span className="text-muted">{family?.name}</span>
         </div>
       </header>
 
-      <Card href="/calendar" title="📅 Today" empty={todays.length === 0 ? "Nothing else planned today." : null}>
+      <Card href="/calendar" title={`📅 ${t("today")}`} empty={todays.length === 0 ? t("nothingElseToday") : null}>
         <ul className="flex flex-col gap-2">
           {todays.map((o) => <li key={o.key}><EventItem o={o} members={members} /></li>)}
         </ul>
         {tomorrow.length > 0 && (
-          <p className="mt-3 text-sm text-muted">Tomorrow: {tomorrow.map((o) => o.event.title).join(", ")}</p>
+          <p className="mt-3 text-sm text-muted">{t("tomorrow")}: {tomorrow.map((o) => o.event.title).join(", ")}</p>
         )}
       </Card>
 
       {myTodos.length > 0 && (
-        <Card href="/lists" title={`📋 My to-dos (${myTodos.length})`} empty={null}>
+        <Card href="/lists" title={`📋 ${t("myTodos")} (${myTodos.length})`} empty={null}>
           <ul className="flex flex-col gap-2">
             {myTodos.slice(0, 6).map((i) => {
               const from = members.find((m) => m.id === i.added_by);
@@ -67,7 +69,7 @@ export default function TodayPage() {
                 <li key={i.id} className="flex items-center gap-3">
                   <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: me?.colour }} />
                   <span className="flex-1 font-semibold">{i.text}</span>
-                  <span className="text-sm text-muted">{from && from.id !== me?.id ? `from ${from.display_name}` : list?.name}</span>
+                  <span className="text-sm text-muted">{from && from.id !== me?.id ? t("from", { name: from.display_name }) : list ? listName(list.name, list.kind, t) : ""}</span>
                 </li>
               );
             })}
@@ -75,20 +77,20 @@ export default function TodayPage() {
         </Card>
       )}
 
-      <Card href="/chores" title="🧹 Chores to do" empty={due.length === 0 ? "All chores done 🎉" : null}>
+      <Card href="/chores" title={`🧹 ${t("choresToDo")}`} empty={due.length === 0 ? t("allChoresDone") : null}>
         <ul className="flex flex-col gap-2">
           {due.slice(0, 5).map((s) => (
             <li key={s.chore.id} className="flex items-center gap-3">
               <Avatar member={s.turn} size={26} />
               <span className="flex-1 font-semibold">{s.chore.title}</span>
-              <span className="text-sm text-muted">{s.turn ? (s.turn.id === me?.id ? "You" : s.turn.display_name) : "Anyone"}</span>
+              <span className="text-sm text-muted">{s.turn ? (s.turn.id === me?.id ? t("me") : s.turn.display_name) : t("anyone")}</span>
             </li>
           ))}
         </ul>
-        {myDue.length > 0 && <p className="mt-3 text-sm font-semibold text-primary">{myDue.length} for you</p>}
+        {myDue.length > 0 && <p className="mt-3 text-sm font-semibold text-primary">{t("forYou", { n: myDue.length })}</p>}
       </Card>
 
-      <Card href="/lists" title={`🛒 Shopping${toBuy.length ? ` (${toBuy.length})` : ""}`} empty={toBuy.length === 0 ? "The shopping list is empty." : null}>
+      <Card href="/lists" title={`🛒 ${t("shopping")}${toBuy.length ? ` (${toBuy.length})` : ""}`} empty={toBuy.length === 0 ? t("shoppingEmpty") : null}>
         <p className="text-lg">{toBuy.slice(0, 8).map((i) => i.text).join(" · ")}{toBuy.length > 8 && " …"}</p>
       </Card>
     </section>

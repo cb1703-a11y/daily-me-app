@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { occurrences, eventColour } from "../events";
+import { occurrences, eventColour, onDay, allDayRange, allDayValue, timeLabel } from "../events";
 import { choreStatus, periodStart } from "../chores";
 import { FAMILY_COLOUR, type CalEvent, type Chore, type ChoreDone, type Member } from "../types";
 
@@ -26,6 +26,25 @@ describe("calendar", () => {
   it("one-off events appear only in their window", () => {
     expect(occurrences([ev({})], new Date(2026, 11, 2), new Date(2026, 11, 9))).toHaveLength(0);
     expect(occurrences([ev({})], new Date(2026, 11, 1), new Date(2026, 11, 2))).toHaveLength(1);
+  });
+  it("multi-day all-day events cover every day and stay on their dates in any time zone", () => {
+    const e = ev({ all_day: true, starts_at: allDayValue("2026-12-20"), ends_at: allDayValue("2026-12-27") });
+    const o = occurrences([e], new Date(2026, 11, 22), new Date(2026, 11, 23));
+    expect(o).toHaveLength(1);
+    expect(onDay(o[0], new Date(2026, 11, 20))).toBe(true);
+    expect(onDay(o[0], new Date(2026, 11, 27))).toBe(true);
+    expect(onDay(o[0], new Date(2026, 11, 28))).toBe(false);
+    expect(allDayRange(e).first.getDate()).toBe(20);
+    expect(timeLabel(o[0], "All day", "en-GB")).toContain("27");
+  });
+  it("understands older all-day events saved as local midnight", () => {
+    const e = ev({ all_day: true, starts_at: new Date(2026, 11, 9).toISOString(), ends_at: null });
+    expect(allDayRange(e).first.getDate()).toBe(9);
+  });
+  it("timed events past midnight show on both days", () => {
+    const e = ev({ starts_at: new Date(2026, 11, 5, 22).toISOString(), ends_at: new Date(2026, 11, 6, 2).toISOString() });
+    const o = occurrences([e], new Date(2026, 11, 6), new Date(2026, 11, 7));
+    expect(o).toHaveLength(1);
   });
   it("colours by first person, or family colour when for everyone", () => {
     expect(eventColour(ev({ member_ids: ["b", "a"] }), members)).toBe("#222222");
