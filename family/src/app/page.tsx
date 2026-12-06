@@ -31,6 +31,7 @@ export default function TodayPage() {
     .map((c) => choreStatus(c, done.rows, members, now))
     .filter((s) => !s.doneNow);
   const myDue = due.filter((s) => !s.turn || s.turn.id === me?.id);
+  const myTodos = items.rows.filter((i) => !i.done && i.assigned_to === me?.id);
   const shopping = lists.rows.find((l) => l.kind === "shopping");
   const toBuy = items.rows.filter((i) => i.list_id === shopping?.id && !i.done);
 
@@ -55,6 +56,24 @@ export default function TodayPage() {
           <p className="mt-3 text-sm text-muted">Tomorrow: {tomorrow.map((o) => o.event.title).join(", ")}</p>
         )}
       </Card>
+
+      {myTodos.length > 0 && (
+        <Card href="/lists" title={`📋 My to-dos (${myTodos.length})`} empty={null}>
+          <ul className="flex flex-col gap-2">
+            {myTodos.slice(0, 6).map((i) => {
+              const from = members.find((m) => m.id === i.added_by);
+              const list = lists.rows.find((l) => l.id === i.list_id);
+              return (
+                <li key={i.id} className="flex items-center gap-3">
+                  <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: me?.colour }} />
+                  <span className="flex-1 font-semibold">{i.text}</span>
+                  <span className="text-sm text-muted">{from && from.id !== me?.id ? `from ${from.display_name}` : list?.name}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </Card>
+      )}
 
       <Card href="/chores" title="🧹 Chores to do" empty={due.length === 0 ? "All chores done 🎉" : null}>
         <ul className="flex flex-col gap-2">

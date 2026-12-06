@@ -26,3 +26,7 @@ select (select count(*) from families) f, (select count(*) from members) m, (sel
 set request.uid = '11111111-1111-1111-1111-111111111111';
 insert into chores (family_id,title,rotation) select :'fid','Dishes', array_agg(id) from members;
 select count(*) parent_chores from chores;
+-- assignment: a member can assign an item to another member of the same family
+set request.uid = '22222222-2222-2222-2222-222222222222';
+update list_items set assigned_to = (select id from members where display_name = 'Chris') where text = 'Milk';
+select count(*) as assigned_items from list_items where assigned_to is not null;

@@ -41,6 +41,7 @@ export interface ListItem {
   done_at: string | null;
   position: number;
   added_by: string | null;
+  assigned_to?: string | null;
   created_at: string;
 }
 
