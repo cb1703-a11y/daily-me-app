@@ -4513,9 +4513,17 @@ function switchCommTab(tab){
 }
 
 /* ── INVITE ── */
+// Shared links always use the Sanolyze address. The old daily-me-app-rose address keeps working
+// (installed home-screen apps, old invites), but new links shouldn't show the old name.
+// Preview deployments and local testing keep their own address.
+var SHARE_ORIGIN='https://sanolyze.vercel.app';
+function shareOrigin(){
+  var h=location.hostname;
+  return (h==='daily-me-app-rose.vercel.app'||h==='sanolyze.vercel.app')?SHARE_ORIGIN:location.origin;
+}
 function showInviteModal(){
   var uid=window.currentUser?window.currentUser.uid:'';
-  var link=location.origin+'/?invite='+uid;
+  var link=shareOrigin()+'/?invite='+uid;
   var el=document.getElementById('invite-link-text');if(el)el.textContent=link;
   document.getElementById('invite-modal').style.display='flex';
 }
@@ -4527,7 +4535,7 @@ function copyInviteLink(){
 
 function shareInviteLink(){
   var uid=window.currentUser?window.currentUser.uid:'';
-  var link=location.origin+'/?invite='+uid;
+  var link=shareOrigin()+'/?invite='+uid;
   var name=window.currentUser?window.currentUser.displayName||'Someone':'Someone';
   if(navigator.share){
     navigator.share({title:tx('Join my Health Circle on Sanolyze'),text:tx('{0} invited you to track health together on Sanolyze 🌿',name),url:link});
