@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Daily Me v2.10 build: 2026-12-07b -->
+<!-- Daily Me v2.10 build: 2026-12-07c -->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -1549,6 +1549,8 @@ Object.assign(I18N.en,{
   auth_err_generic:'Sign-in failed. Please try again.',
   ai_err_network:'No connection to the AI. Please check your internet and try again.',
   ai_err_too_big:'The photo is too large. Please try another photo.',
+  ai_limit_user:'You’ve used all free AI requests for this month. With Sanolyze Plus you can use the AI as much as you like.',
+  ai_limit_anon:'You’ve used all free AI tries. Create a free account in the app to keep using the AI.',
   ai_err_timeout:'The AI took too long to answer. Please try again.',
   ai_err_generic:'AI service error',
   ai_err_empty:'The AI returned an empty answer. Please try again.',
@@ -1573,6 +1575,8 @@ Object.assign(I18N.de,{
   auth_err_generic:'Anmeldung fehlgeschlagen. Bitte versuche es erneut.',
   ai_err_network:'Keine Verbindung zur KI. Bitte Internet prüfen und erneut versuchen.',
   ai_err_too_big:'Das Foto ist zu groß. Bitte versuche ein anderes Foto.',
+  ai_limit_user:'Du hast alle kostenlosen KI-Anfragen für diesen Monat genutzt. Mit Sanolyze Plus nutzt du die KI so oft du willst.',
+  ai_limit_anon:'Du hast alle kostenlosen KI-Versuche genutzt. Lege in der App ein kostenloses Konto an, um die KI weiter zu nutzen.',
   ai_err_timeout:'Die KI hat zu lange gebraucht. Bitte versuche es erneut.',
   ai_err_generic:'Fehler beim KI-Dienst',
   ai_err_empty:'Die KI hat keine Antwort geliefert. Bitte versuche es erneut.',
@@ -1597,6 +1601,8 @@ Object.assign(I18N.es,{
   auth_err_generic:'No se pudo iniciar sesión. Inténtalo de nuevo.',
   ai_err_network:'Sin conexión con la IA. Comprueba tu internet e inténtalo de nuevo.',
   ai_err_too_big:'La foto es demasiado grande. Prueba con otra foto.',
+  ai_limit_user:'Has usado todas las consultas de IA gratuitas de este mes. Con Sanolyze Plus puedes usar la IA sin límites.',
+  ai_limit_anon:'Has usado todos los intentos de IA gratuitos. Crea una cuenta gratuita en la app para seguir usando la IA.',
   ai_err_timeout:'La IA tardó demasiado en responder. Inténtalo de nuevo.',
   ai_err_generic:'Error del servicio de IA',
   ai_err_empty:'La IA devolvió una respuesta vacía. Inténtalo de nuevo.',
@@ -1621,6 +1627,8 @@ Object.assign(I18N.fr,{
   auth_err_generic:'La connexion a échoué. Veuillez réessayer.',
   ai_err_network:'Pas de connexion à l’IA. Vérifiez votre connexion internet et réessayez.',
   ai_err_too_big:'La photo est trop grande. Essayez une autre photo.',
+  ai_limit_user:'Vous avez utilisé toutes les requêtes IA gratuites de ce mois. Avec Sanolyze Plus, utilisez l’IA autant que vous voulez.',
+  ai_limit_anon:'Vous avez utilisé tous les essais IA gratuits. Créez un compte gratuit dans l’app pour continuer à utiliser l’IA.',
   ai_err_timeout:'L’IA a mis trop de temps à répondre. Veuillez réessayer.',
   ai_err_generic:'Erreur du service IA',
   ai_err_empty:'L’IA a renvoyé une réponse vide. Veuillez réessayer.',
@@ -1645,6 +1653,8 @@ Object.assign(I18N.vi,{
   auth_err_generic:'Đăng nhập thất bại. Vui lòng thử lại.',
   ai_err_network:'Không kết nối được với AI. Vui lòng kiểm tra internet và thử lại.',
   ai_err_too_big:'Ảnh quá lớn. Vui lòng thử ảnh khác.',
+  ai_limit_user:'Bạn đã dùng hết lượt AI miễn phí của tháng này. Với Sanolyze Plus, bạn dùng AI không giới hạn.',
+  ai_limit_anon:'Bạn đã dùng hết lượt thử AI miễn phí. Hãy tạo tài khoản miễn phí trong ứng dụng để tiếp tục dùng AI.',
   ai_err_timeout:'AI phản hồi quá lâu. Vui lòng thử lại.',
   ai_err_generic:'Lỗi dịch vụ AI',
   ai_err_empty:'AI trả về câu trả lời trống. Vui lòng thử lại.',
@@ -3975,7 +3985,8 @@ function showUpgradeModal(info){
   var existing=document.getElementById('upgrade-modal-overlay');if(existing)existing.remove();
   var used=info&&info.used!=null?info.used:'';
   var limit=info&&info.limit!=null?info.limit:'';
-  var msg=(info&&info.message)||'Free AI limit reached.';
+  // Server text is English only: show our own translated text (server sends a limit only for logged-in users as 15/month).
+  var msg=t(window.currentUser?'ai_limit_user':'ai_limit_anon');
   var html='<div id="upgrade-modal-overlay" style="position:fixed;inset:0;z-index:400;background:rgba(15,22,19,.45);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:20px;">'
     +'<div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;max-width:340px;width:100%;text-align:center;">'
     +'<div style="font-size:34px;margin-bottom:8px;">✨</div>'
