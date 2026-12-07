@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Daily Me v2.10 build: 2026-12-06d -->
+<!-- Daily Me v2.10 build: 2026-12-07a -->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -610,7 +610,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--a1);background:var(--
           <option value="snack">🍎 Snack</option>
         </select>
         <input type="file" id="cam-input" accept="image/*" style="display:none" onchange="onImageSelected(event)"/>
-        <div onclick="document.getElementById('cam-input').click()" style="border:2px dashed var(--border);border-radius:var(--rs);padding:16px;text-align:center;cursor:pointer;background:rgba(31,111,84,.03);display:flex;flex-direction:column;align-items:center;gap:5px;margin-bottom:8px;">
+        <div id="cam-drop" onclick="document.getElementById('cam-input').click()" style="border:2px dashed var(--border);border-radius:var(--rs);padding:16px;text-align:center;cursor:pointer;background:rgba(31,111,84,.03);display:flex;flex-direction:column;align-items:center;gap:5px;margin-bottom:8px;">
           <div style="font-size:28px">📷</div>
           <div style="font-weight:600;font-size:12px;color:var(--a1)">Take / Upload Photo</div>
           <div style="font-size:11px;color:var(--muted)">AI detects foods &amp; estimates calories</div>
@@ -620,7 +620,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--a1);background:var(--
             <img id="cam-img" style="width:100%;max-height:200px;object-fit:cover;display:block;"/>
             <div id="scan-overlay"><div class="scan-beam"></div><div style="color:var(--a1);font-weight:600;font-size:12px;z-index:2">Analysing…</div></div>
           </div>
-          <button onclick="document.getElementById('cam-input').click()" style="margin-top:5px;width:100%;padding:7px;background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);color:var(--muted);font-family:var(--fb);font-size:11px;cursor:pointer;">📷 Take / Upload Photo</button>
+          <button onclick="document.getElementById('cam-input').click()" style="margin-top:5px;width:100%;padding:7px;background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);color:var(--muted);font-family:var(--fb);font-size:11px;cursor:pointer;">📷 Choose another photo</button>
         </div>
         <div id="ai-results" style="display:none;margin-bottom:8px;">
           <div id="food-list"></div>
@@ -1547,6 +1547,8 @@ Object.assign(I18N.en,{
   auth_err_storage:'Your browser is blocking storage (private mode?). Turn off private browsing and try again.',
   auth_err_not_confirmed:'Please confirm your email first — check your inbox for the link.',auth_confirm_email:'Almost done! Check your inbox and tap the link to confirm your email.',auth_new_password_prompt:'Choose a new password (at least 6 characters):',auth_password_updated:'Password updated.',
   auth_err_generic:'Sign-in failed. Please try again.',
+  ai_err_network:'No connection to the AI. Please check your internet and try again.',
+  ai_err_too_big:'The photo is too large. Please try another photo.',
   ai_err_timeout:'The AI took too long to answer. Please try again.',
   ai_err_generic:'AI service error',
   ai_err_empty:'The AI returned an empty answer. Please try again.',
@@ -1569,6 +1571,8 @@ Object.assign(I18N.de,{
   auth_err_storage:'Dein Browser blockiert den Speicher (privater Modus?). Deaktiviere das private Surfen und versuche es erneut.',
   auth_err_not_confirmed:'Bitte bestätige zuerst deine E-Mail – der Link ist in deinem Posteingang.',auth_confirm_email:'Fast geschafft! Öffne den Link in deinem Posteingang, um deine E-Mail zu bestätigen.',auth_new_password_prompt:'Wähle ein neues Passwort (mindestens 6 Zeichen):',auth_password_updated:'Passwort geändert.',
   auth_err_generic:'Anmeldung fehlgeschlagen. Bitte versuche es erneut.',
+  ai_err_network:'Keine Verbindung zur KI. Bitte Internet prüfen und erneut versuchen.',
+  ai_err_too_big:'Das Foto ist zu groß. Bitte versuche ein anderes Foto.',
   ai_err_timeout:'Die KI hat zu lange gebraucht. Bitte versuche es erneut.',
   ai_err_generic:'Fehler beim KI-Dienst',
   ai_err_empty:'Die KI hat keine Antwort geliefert. Bitte versuche es erneut.',
@@ -1591,6 +1595,8 @@ Object.assign(I18N.es,{
   auth_err_storage:'Tu navegador bloquea el almacenamiento (¿modo privado?). Desactiva la navegación privada e inténtalo de nuevo.',
   auth_err_not_confirmed:'Primero confirma tu correo: revisa tu bandeja de entrada.',auth_confirm_email:'¡Casi listo! Revisa tu bandeja de entrada y pulsa el enlace para confirmar tu correo.',auth_new_password_prompt:'Elige una nueva contraseña (mínimo 6 caracteres):',auth_password_updated:'Contraseña actualizada.',
   auth_err_generic:'No se pudo iniciar sesión. Inténtalo de nuevo.',
+  ai_err_network:'Sin conexión con la IA. Comprueba tu internet e inténtalo de nuevo.',
+  ai_err_too_big:'La foto es demasiado grande. Prueba con otra foto.',
   ai_err_timeout:'La IA tardó demasiado en responder. Inténtalo de nuevo.',
   ai_err_generic:'Error del servicio de IA',
   ai_err_empty:'La IA devolvió una respuesta vacía. Inténtalo de nuevo.',
@@ -1613,6 +1619,8 @@ Object.assign(I18N.fr,{
   auth_err_storage:'Votre navigateur bloque le stockage (navigation privée ?). Désactivez-la et réessayez.',
   auth_err_not_confirmed:'Confirmez d’abord votre e-mail : le lien est dans votre boîte de réception.',auth_confirm_email:'Presque fini ! Ouvrez le lien reçu par e-mail pour confirmer votre adresse.',auth_new_password_prompt:'Choisissez un nouveau mot de passe (6 caractères minimum) :',auth_password_updated:'Mot de passe mis à jour.',
   auth_err_generic:'La connexion a échoué. Veuillez réessayer.',
+  ai_err_network:'Pas de connexion à l’IA. Vérifiez votre connexion internet et réessayez.',
+  ai_err_too_big:'La photo est trop grande. Essayez une autre photo.',
   ai_err_timeout:'L’IA a mis trop de temps à répondre. Veuillez réessayer.',
   ai_err_generic:'Erreur du service IA',
   ai_err_empty:'L’IA a renvoyé une réponse vide. Veuillez réessayer.',
@@ -1635,6 +1643,8 @@ Object.assign(I18N.vi,{
   auth_err_storage:'Trình duyệt đang chặn bộ nhớ (chế độ riêng tư?). Tắt duyệt riêng tư và thử lại.',
   auth_err_not_confirmed:'Vui lòng xác nhận email trước — kiểm tra hộp thư của bạn.',auth_confirm_email:'Sắp xong! Kiểm tra hộp thư và nhấn vào liên kết để xác nhận email.',auth_new_password_prompt:'Chọn mật khẩu mới (ít nhất 6 ký tự):',auth_password_updated:'Đã cập nhật mật khẩu.',
   auth_err_generic:'Đăng nhập thất bại. Vui lòng thử lại.',
+  ai_err_network:'Không kết nối được với AI. Vui lòng kiểm tra internet và thử lại.',
+  ai_err_too_big:'Ảnh quá lớn. Vui lòng thử ảnh khác.',
   ai_err_timeout:'AI phản hồi quá lâu. Vui lòng thử lại.',
   ai_err_generic:'Lỗi dịch vụ AI',
   ai_err_empty:'AI trả về câu trả lời trống. Vui lòng thử lại.',
@@ -1767,6 +1777,7 @@ var TX={
   "Dinner":["Abendessen","Cena","Dîner","Bữa tối"],
   "Snack":["Snack","Merienda","Collation","Bữa phụ"],
   "Take / Upload Photo":["Foto aufnehmen / hochladen","Tomar / subir foto","Prendre / importer une photo","Chụp / tải ảnh lên"],
+  "Choose another photo":["Anderes Foto wählen","Elegir otra foto","Choisir une autre photo","Chọn ảnh khác"],
   "AI detects foods & estimates calories":["KI erkennt Lebensmittel & schätzt Kalorien","La IA detecta alimentos y estima calorías","L'IA détecte les aliments et estime les calories","AI nhận diện món ăn & ước tính calo"],
   "Analysing":["Analysiere","Analizando","Analyse en cours","Đang phân tích"],
   "Total estimated":["Geschätzt gesamt","Total estimado","Total estimé","Tổng ước tính"],
@@ -2575,7 +2586,7 @@ async function saveEntry(type){
     e.carbs=parseFloat(document.getElementById('meal-carbs').value)||0;
     document.getElementById('meal-text').value='';document.getElementById('meal-kcal').value='';
     document.getElementById('meal-protein').value='';document.getElementById('meal-fat').value='';document.getElementById('meal-carbs').value='';
-    document.getElementById('cam-preview-wrap').style.display='none';document.getElementById('ai-results').style.display='none';
+    document.getElementById('cam-preview-wrap').style.display='none';document.getElementById('cam-drop').style.display='flex';document.getElementById('ai-results').style.display='none';
     document.getElementById('food-list').innerHTML='';document.getElementById('kcal-total').textContent='– kcal';
     document.getElementById('text-estimate-result').style.display='none';setDefaultMealType();
   } else if(type==='drink'){
@@ -3989,6 +4000,7 @@ function readApiJson(r){
     if(!r.ok||!data){
       var msg;
       if(r.status===502||r.status===504||(!data&&r.status>=500)||(!data&&r.ok))msg=t('ai_err_timeout');
+      else if(r.status===413)msg=t('ai_err_too_big');
       else if(data&&data.error)msg=(data.error.message||data.error.type||String(data.error));
       else msg=t('ai_err_generic')+' ('+r.status+')';
       var err=new Error(msg);err.status=r.status;
@@ -4053,6 +4065,11 @@ function apiFetch(body){
     if(sess&&sess.access_token)headers.Authorization='Bearer '+sess.access_token;
     return fetch('/api/ai-proxy',{method:'POST',headers:headers,body:JSON.stringify(payload)});
   })
+    .catch(function(e){
+      // Safari says "Load failed", Chrome "Failed to fetch": the request never got an answer.
+      if(e&&e.name==='TypeError'){var ne=new Error(t('ai_err_network'));ne.retryable=true;throw ne;}
+      throw e;
+    })
     .then(function(r){
       if(r.status===402){
         return r.json().catch(function(){return {};}).then(function(err){
@@ -4063,26 +4080,54 @@ function apiFetch(body){
       return r;
     });
 }
+// iPhone photos are often 3–6 MB; as base64 that is over Vercel's 4.5 MB request limit and Anthropic's
+// 5 MB image limit, so the scan failed with "Load failed". Shrink to max 1568 px (what the AI uses anyway) as JPEG.
+var SCAN_MAX_PX=1568;
+function shrinkPhoto(dataUrl){
+  return new Promise(function(res){
+    var img=new Image();
+    img.onload=function(){
+      try{
+        var w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;
+        if(!w||!h){res(dataUrl);return;}
+        var r=Math.min(1,SCAN_MAX_PX/Math.max(w,h));
+        var c=document.createElement('canvas');c.width=Math.round(w*r);c.height=Math.round(h*r);
+        var ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+        ctx.drawImage(img,0,0,c.width,c.height);
+        var out=c.toDataURL('image/jpeg',.82);
+        if(out.length>3500000)out=c.toDataURL('image/jpeg',.6);
+        res(out&&out.indexOf('data:image/jpeg')===0?out:dataUrl);
+      }catch(e){res(dataUrl);}
+    };
+    img.onerror=function(){res(dataUrl);};
+    img.src=dataUrl;
+  });
+}
 function onImageSelected(ev){
   var file=ev.target.files[0];if(!file)return;ev.target.value='';
   var reader=new FileReader();
   reader.onload=function(e){
-    var b64=e.target.result.split(',')[1];
     document.getElementById('cam-preview-wrap').style.display='block';
+    document.getElementById('cam-drop').style.display='none';
     document.getElementById('cam-img').src=e.target.result;
     document.getElementById('ai-results').style.display='none';
     document.getElementById('food-list').innerHTML='';
+    document.getElementById('kcal-total').textContent='– kcal';
     document.getElementById('meal-text').value='';
     document.getElementById('meal-kcal').value='';
     document.getElementById('meal-protein').value='';document.getElementById('meal-fat').value='';document.getElementById('meal-carbs').value='';
-    scanFood(b64);
+    document.getElementById('scan-overlay').classList.add('active');
+    shrinkPhoto(e.target.result).then(function(small){
+      var m=/^data:(image\/[a-z+]+);base64,/.exec(small);
+      scanFood(small.split(',')[1],m?m[1]:'image/jpeg');
+    });
   };reader.readAsDataURL(file);
 }
-function scanFood(b64){
+function scanFood(b64,mediaType){
   var ov=document.getElementById('scan-overlay');ov.classList.add('active');
   var showScanMsg=function(msg){document.getElementById('food-list').innerHTML='<div style="color:var(--danger);padding:8px;font-size:12px">⚠ '+esc(msg)+'</div>';document.getElementById('ai-results').style.display='block';};
   estimateMealJSON(
-    [{type:'image',source:{type:'base64',media_type:'image/jpeg',data:b64}},{type:'text',text:'Identify foods and estimate calories, protein, fat and carbohydrates.'}],
+    [{type:'image',source:{type:'base64',media_type:mediaType||'image/jpeg',data:b64}},{type:'text',text:'Identify foods and estimate calories, protein, fat and carbohydrates.'}],
     ' Also include "mealDescription" (short text describing the meal). If the image shows no food, respond {"error":"No food detected"}.'
   ).then(function(parsed){
     ov.classList.remove('active');
