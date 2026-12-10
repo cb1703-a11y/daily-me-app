@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Daily Me v2.10 build: 2026-12-06d -->
+<!-- Daily Me v2.10 build: 2026-12-07c -->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -610,7 +610,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--a1);background:var(--
           <option value="snack">🍎 Snack</option>
         </select>
         <input type="file" id="cam-input" accept="image/*" style="display:none" onchange="onImageSelected(event)"/>
-        <div onclick="document.getElementById('cam-input').click()" style="border:2px dashed var(--border);border-radius:var(--rs);padding:16px;text-align:center;cursor:pointer;background:rgba(31,111,84,.03);display:flex;flex-direction:column;align-items:center;gap:5px;margin-bottom:8px;">
+        <div id="cam-drop" onclick="document.getElementById('cam-input').click()" style="border:2px dashed var(--border);border-radius:var(--rs);padding:16px;text-align:center;cursor:pointer;background:rgba(31,111,84,.03);display:flex;flex-direction:column;align-items:center;gap:5px;margin-bottom:8px;">
           <div style="font-size:28px">📷</div>
           <div style="font-weight:600;font-size:12px;color:var(--a1)">Take / Upload Photo</div>
           <div style="font-size:11px;color:var(--muted)">AI detects foods &amp; estimates calories</div>
@@ -620,7 +620,7 @@ input:focus,textarea:focus,select:focus{border-color:var(--a1);background:var(--
             <img id="cam-img" style="width:100%;max-height:200px;object-fit:cover;display:block;"/>
             <div id="scan-overlay"><div class="scan-beam"></div><div style="color:var(--a1);font-weight:600;font-size:12px;z-index:2">Analysing…</div></div>
           </div>
-          <button onclick="document.getElementById('cam-input').click()" style="margin-top:5px;width:100%;padding:7px;background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);color:var(--muted);font-family:var(--fb);font-size:11px;cursor:pointer;">📷 Take / Upload Photo</button>
+          <button onclick="document.getElementById('cam-input').click()" style="margin-top:5px;width:100%;padding:7px;background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);color:var(--muted);font-family:var(--fb);font-size:11px;cursor:pointer;">📷 Choose another photo</button>
         </div>
         <div id="ai-results" style="display:none;margin-bottom:8px;">
           <div id="food-list"></div>
@@ -1281,7 +1281,7 @@ function getLang(){return localStorage.getItem('dm_lang')||'en';}
 function getLocale(){return LOCALE_MAP[getLang()]||'en-US';}
 var I18N={
   en:{
-    nav_insights:'Insights',nav_you:'You',seg_trends:'Trends',seg_reports:'Reports',sheet_title:'Log something',sheet_sub:'One tap for the things you log often',tile_drink:'Drink',tile_meal:'Meal',tile_gut:'Gut',tile_urine:'Urine',tile_mood:'Mood',tile_move:'Move',tile_sleep:'Sleep',tile_meds:'Meds',tile_weight:'Weight',back:'Back',entry_deleted:'Entry deleted',undo:'Undo',today_empty:'Nothing logged yet today.',save_changes:'Save changes',delete_entry:'Delete entry',ring_moved:'moved',ring_slept:'slept',ring_of:'of',circle_row:'Circle (friends)',quick_saved:'Saved',tl_feeling:'Wellbeing',
+    nav_insights:'Insights',nav_you:'You',seg_trends:'Trends',seg_reports:'Reports',sheet_title:'Log something',sheet_sub:'One tap for the things you log often',tile_drink:'Drink',tile_meal:'Meal',tile_gut:'Gut',tile_urine:'Urine',tile_mood:'Mood',tile_move:'Move',tile_sleep:'Sleep',tile_meds:'Meds',tile_weight:'Weight',back:'Back',entry_deleted:'Entry deleted',undo:'Undo',today_empty:'Nothing logged yet today.',save_changes:'Save changes',delete_entry:'Delete entry',ring_drank:'drank',ring_moved:'moved',ring_slept:'slept',ring_of:'of',circle_row:'Circle (friends)',quick_saved:'Saved',tl_feeling:'Wellbeing',
     today_pattern_wait:'<strong style="color:var(--text);">No strong pattern yet.</strong> Keep logging — patterns usually show up after about two weeks.',today_pattern_steady:'<strong style="color:var(--text);">No strong pattern in the last 30 days.</strong> Your days look fairly steady. Keep logging and we\'ll point out anything that stands out.',plus_title:'Sanolyze Plus',plus_body:'Free accounts get 15 AI uses a month. Plus adds unlimited photo meal scans, AI calorie estimates, AI health analysis and chat with your data.',col_date:'Date',col_stool:'Stool\n(Bristol 1-7)',col_urine:'Urine\n(Armstrong 1-8)',col_breakfast:'Breakfast',col_lunch:'Lunch',col_dinner:'Dinner',col_snack:'Snack',col_drinks:'Drinks',col_sport:'Sport',col_meds:'Meds',col_wellbeing:'Wellbeing',col_sleep:'Sleep',col_weight:'Weight',col_totalKcal:'Total Kcal',
     mood_great:'Great',mood_ok:'OK',mood_low:'Low',mood_anxious:'Anxious',mood_sick:'Sick',mood_tired:'Tired',
     drink_water:'Water',drink_juice:'Juice',drink_coffee:'Coffee',drink_tea:'Tea',drink_beer:'Beer',drink_wine:'Wine',drink_soda:'Soda',drink_milk:'Milk',drink_other:'Other',
@@ -1331,7 +1331,7 @@ var I18N={
     circle_title:'Circle',circle_subtitle:'Your health community',circle_invite_btn:'+ Invite',col_time:'Time',col_entry:'Entry'
   },
   de:{
-    nav_insights:'Einblicke',nav_you:'Ich',seg_trends:'Trends',seg_reports:'Berichte',sheet_title:'Etwas eintragen',sheet_sub:'Ein Tipp für das, was du oft einträgst',tile_drink:'Getränk',tile_meal:'Mahlzeit',tile_gut:'Verdauung',tile_urine:'Urin',tile_mood:'Stimmung',tile_move:'Bewegung',tile_sleep:'Schlaf',tile_meds:'Medikamente',tile_weight:'Gewicht',back:'Zurück',entry_deleted:'Eintrag gelöscht',undo:'Rückgängig',today_empty:'Heute noch nichts eingetragen.',save_changes:'Änderungen speichern',delete_entry:'Eintrag löschen',ring_moved:'bewegt',ring_slept:'geschlafen',ring_of:'von',circle_row:'Circle (Freunde)',quick_saved:'Gespeichert',tl_feeling:'Wohlbefinden',
+    nav_insights:'Einblicke',nav_you:'Ich',seg_trends:'Trends',seg_reports:'Berichte',sheet_title:'Etwas eintragen',sheet_sub:'Ein Tipp für das, was du oft einträgst',tile_drink:'Getränk',tile_meal:'Mahlzeit',tile_gut:'Verdauung',tile_urine:'Urin',tile_mood:'Stimmung',tile_move:'Bewegung',tile_sleep:'Schlaf',tile_meds:'Medikamente',tile_weight:'Gewicht',back:'Zurück',entry_deleted:'Eintrag gelöscht',undo:'Rückgängig',today_empty:'Heute noch nichts eingetragen.',save_changes:'Änderungen speichern',delete_entry:'Eintrag löschen',ring_drank:'getrunken',ring_moved:'bewegt',ring_slept:'geschlafen',ring_of:'von',circle_row:'Circle (Freunde)',quick_saved:'Gespeichert',tl_feeling:'Wohlbefinden',
     today_pattern_wait:'<strong style="color:var(--text);">Noch kein klares Muster.</strong> Trag weiter ein – Muster zeigen sich meist nach etwa zwei Wochen.',today_pattern_steady:'<strong style="color:var(--text);">Kein klares Muster in den letzten 30 Tagen.</strong> Deine Tage sehen recht gleichmäßig aus. Trag weiter ein, wir zeigen dir alles, was auffällt.',plus_title:'Sanolyze Plus',plus_body:'Kostenlose Konten haben 15 KI-Anfragen pro Monat. Plus bietet unbegrenzte Foto-Mahlzeitenerkennung, KI-Kalorienschätzung, KI-Gesundheitsanalyse und Chat mit deinen Daten.',col_date:'Datum',col_stool:'Stuhlgang\n(Bristol 1-7)',col_urine:'Urin\n(Armstrong 1-8)',col_breakfast:'Frühstück',col_lunch:'Mittagessen',col_dinner:'Abendessen',col_snack:'Snack',col_drinks:'Getränke',col_sport:'Sport',col_meds:'Medikamente',col_wellbeing:'Wohlbefinden',col_sleep:'Schlaf',col_weight:'Gewicht',col_totalKcal:'Kalorien gesamt',
     mood_great:'Super',mood_ok:'OK',mood_low:'Niedrig',mood_anxious:'Ängstlich',mood_sick:'Krank',mood_tired:'Müde',
     drink_water:'Wasser',drink_juice:'Saft',drink_coffee:'Kaffee',drink_tea:'Tee',drink_beer:'Bier',drink_wine:'Wein',drink_soda:'Limo',drink_milk:'Milch',drink_other:'Sonstiges',
@@ -1381,7 +1381,7 @@ var I18N={
     circle_title:'Circle',circle_subtitle:'Deine Gesundheitscommunity',circle_invite_btn:'+ Einladen',col_time:'Zeit',col_entry:'Eintrag'
   },
   es:{
-    nav_insights:'Análisis',nav_you:'Tú',seg_trends:'Tendencias',seg_reports:'Informes',sheet_title:'Registrar algo',sheet_sub:'Un toque para lo que registras a menudo',tile_drink:'Bebida',tile_meal:'Comida',tile_gut:'Digestión',tile_urine:'Orina',tile_mood:'Ánimo',tile_move:'Movimiento',tile_sleep:'Sueño',tile_meds:'Medicación',tile_weight:'Peso',back:'Atrás',entry_deleted:'Entrada eliminada',undo:'Deshacer',today_empty:'Aún no has registrado nada hoy.',save_changes:'Guardar cambios',delete_entry:'Eliminar entrada',ring_moved:'de actividad',ring_slept:'de sueño',ring_of:'de',circle_row:'Círculo (amigos)',quick_saved:'Guardado',tl_feeling:'Bienestar',
+    nav_insights:'Análisis',nav_you:'Tú',seg_trends:'Tendencias',seg_reports:'Informes',sheet_title:'Registrar algo',sheet_sub:'Un toque para lo que registras a menudo',tile_drink:'Bebida',tile_meal:'Comida',tile_gut:'Digestión',tile_urine:'Orina',tile_mood:'Ánimo',tile_move:'Movimiento',tile_sleep:'Sueño',tile_meds:'Medicación',tile_weight:'Peso',back:'Atrás',entry_deleted:'Entrada eliminada',undo:'Deshacer',today_empty:'Aún no has registrado nada hoy.',save_changes:'Guardar cambios',delete_entry:'Eliminar entrada',ring_drank:'de agua',ring_moved:'de actividad',ring_slept:'de sueño',ring_of:'de',circle_row:'Círculo (amigos)',quick_saved:'Guardado',tl_feeling:'Bienestar',
     today_pattern_wait:'<strong style="color:var(--text);">Aún no hay un patrón claro.</strong> Sigue registrando: los patrones suelen aparecer tras unas dos semanas.',today_pattern_steady:'<strong style="color:var(--text);">Ningún patrón claro en los últimos 30 días.</strong> Tus días parecen bastante estables. Sigue registrando y te avisaremos de lo que destaque.',plus_title:'Sanolyze Plus',plus_body:'Las cuentas gratuitas tienen 15 usos de IA al mes. Plus añade escaneo ilimitado de comidas por foto, estimación de calorías con IA, análisis de salud con IA y chat con tus datos.',col_date:'Fecha',col_stool:'Heces\n(Bristol 1-7)',col_urine:'Orina\n(Armstrong 1-8)',col_breakfast:'Desayuno',col_lunch:'Almuerzo',col_dinner:'Cena',col_snack:'Snack',col_drinks:'Bebidas',col_sport:'Deporte',col_meds:'Medicamentos',col_wellbeing:'Bienestar',col_sleep:'Sueño',col_weight:'Peso',col_totalKcal:'Calorías totales',
     mood_great:'Genial',mood_ok:'Bien',mood_low:'Bajo',mood_anxious:'Ansioso',mood_sick:'Enfermo',mood_tired:'Cansado',
     drink_water:'Agua',drink_juice:'Zumo',drink_coffee:'Café',drink_tea:'Té',drink_beer:'Cerveza',drink_wine:'Vino',drink_soda:'Refresco',drink_milk:'Leche',drink_other:'Otro',
@@ -1431,7 +1431,7 @@ var I18N={
     circle_title:'Círculo',circle_subtitle:'Tu comunidad de salud',circle_invite_btn:'+ Invitar',col_time:'Hora',col_entry:'Entrada'
   },
   fr:{
-    nav_insights:'Analyses',nav_you:'Moi',seg_trends:'Tendances',seg_reports:'Rapports',sheet_title:'Noter quelque chose',sheet_sub:'Un geste pour ce que vous notez souvent',tile_drink:'Boisson',tile_meal:'Repas',tile_gut:'Digestion',tile_urine:'Urine',tile_mood:'Humeur',tile_move:'Activité',tile_sleep:'Sommeil',tile_meds:'Médicaments',tile_weight:'Poids',back:'Retour',entry_deleted:'Entrée supprimée',undo:'Annuler',today_empty:'Rien de noté aujourd\'hui.',save_changes:'Enregistrer',delete_entry:'Supprimer l’entrée',ring_moved:'d\'activité',ring_slept:'de sommeil',ring_of:'sur',circle_row:'Cercle (amis)',quick_saved:'Enregistré',tl_feeling:'Bien-être',
+    nav_insights:'Analyses',nav_you:'Moi',seg_trends:'Tendances',seg_reports:'Rapports',sheet_title:'Noter quelque chose',sheet_sub:'Un geste pour ce que vous notez souvent',tile_drink:'Boisson',tile_meal:'Repas',tile_gut:'Digestion',tile_urine:'Urine',tile_mood:'Humeur',tile_move:'Activité',tile_sleep:'Sommeil',tile_meds:'Médicaments',tile_weight:'Poids',back:'Retour',entry_deleted:'Entrée supprimée',undo:'Annuler',today_empty:'Rien de noté aujourd\'hui.',save_changes:'Enregistrer',delete_entry:'Supprimer l’entrée',ring_drank:'d\'eau',ring_moved:'d\'activité',ring_slept:'de sommeil',ring_of:'sur',circle_row:'Cercle (amis)',quick_saved:'Enregistré',tl_feeling:'Bien-être',
     today_pattern_wait:'<strong style="color:var(--text);">Pas encore de tendance claire.</strong> Continuez à noter : les tendances apparaissent en général après environ deux semaines.',today_pattern_steady:'<strong style="color:var(--text);">Aucune tendance nette sur les 30 derniers jours.</strong> Vos journées semblent plutôt régulières. Continuez à noter, nous signalerons tout ce qui ressort.',plus_title:'Sanolyze Plus',plus_body:'Les comptes gratuits ont 15 utilisations de l\'IA par mois. Plus ajoute l\'analyse illimitée des repas en photo, l\'estimation des calories par IA, l\'analyse santé par IA et le chat avec vos données.',col_date:'Date',col_stool:'Selles\n(Bristol 1-7)',col_urine:'Urine\n(Armstrong 1-8)',col_breakfast:'Petit-déj.',col_lunch:'Déjeuner',col_dinner:'Dîner',col_snack:'Collation',col_drinks:'Boissons',col_sport:'Sport',col_meds:'Médicaments',col_wellbeing:'Bien-être',col_sleep:'Sommeil',col_weight:'Poids',col_totalKcal:'Calories totales',
     mood_great:'Très bien',mood_ok:'Ça va',mood_low:'Bas',mood_anxious:'Anxieux',mood_sick:'Malade',mood_tired:'Fatigué',
     drink_water:'Eau',drink_juice:'Jus',drink_coffee:'Café',drink_tea:'Thé',drink_beer:'Bière',drink_wine:'Vin',drink_soda:'Soda',drink_milk:'Lait',drink_other:'Autre',
@@ -1481,7 +1481,7 @@ var I18N={
     circle_title:'Cercle',circle_subtitle:'Votre communauté santé',circle_invite_btn:'+ Inviter',col_time:'Heure',col_entry:'Entrée'
   },
   vi:{
-    nav_insights:'Phân tích',nav_you:'Tôi',seg_trends:'Xu hướng',seg_reports:'Báo cáo',sheet_title:'Ghi nhanh',sheet_sub:'Một chạm cho những mục bạn hay ghi',tile_drink:'Đồ uống',tile_meal:'Bữa ăn',tile_gut:'Tiêu hóa',tile_urine:'Nước tiểu',tile_mood:'Tâm trạng',tile_move:'Vận động',tile_sleep:'Giấc ngủ',tile_meds:'Thuốc',tile_weight:'Cân nặng',back:'Quay lại',entry_deleted:'Đã xóa mục',undo:'Hoàn tác',today_empty:'Hôm nay chưa ghi gì.',save_changes:'Lưu thay đổi',delete_entry:'Xóa mục',ring_moved:'vận động',ring_slept:'ngủ',ring_of:'trên',circle_row:'Vòng kết nối (bạn bè)',quick_saved:'Đã lưu',tl_feeling:'Cảm nhận',
+    nav_insights:'Phân tích',nav_you:'Tôi',seg_trends:'Xu hướng',seg_reports:'Báo cáo',sheet_title:'Ghi nhanh',sheet_sub:'Một chạm cho những mục bạn hay ghi',tile_drink:'Đồ uống',tile_meal:'Bữa ăn',tile_gut:'Tiêu hóa',tile_urine:'Nước tiểu',tile_mood:'Tâm trạng',tile_move:'Vận động',tile_sleep:'Giấc ngủ',tile_meds:'Thuốc',tile_weight:'Cân nặng',back:'Quay lại',entry_deleted:'Đã xóa mục',undo:'Hoàn tác',today_empty:'Hôm nay chưa ghi gì.',save_changes:'Lưu thay đổi',delete_entry:'Xóa mục',ring_drank:'uống',ring_moved:'vận động',ring_slept:'ngủ',ring_of:'trên',circle_row:'Vòng kết nối (bạn bè)',quick_saved:'Đã lưu',tl_feeling:'Cảm nhận',
     today_pattern_wait:'<strong style="color:var(--text);">Chưa thấy quy luật rõ ràng.</strong> Hãy tiếp tục ghi – quy luật thường xuất hiện sau khoảng hai tuần.',today_pattern_steady:'<strong style="color:var(--text);">Không có quy luật rõ ràng trong 30 ngày qua.</strong> Các ngày của bạn khá ổn định. Hãy tiếp tục ghi, chúng tôi sẽ báo khi có điều gì nổi bật.',plus_title:'Sanolyze Plus',plus_body:'Tài khoản miễn phí có 15 lượt dùng AI mỗi tháng. Plus có thêm quét món ăn bằng ảnh, ước tính calo bằng AI, phân tích sức khỏe bằng AI và trò chuyện với dữ liệu của bạn không giới hạn.',col_date:'Ngày',col_stool:'Phân\n(Bristol 1-7)',col_urine:'Nước tiểu\n(Armstrong 1-8)',col_breakfast:'Bữa sáng',col_lunch:'Bữa trưa',col_dinner:'Bữa tối',col_snack:'Ăn vặt',col_drinks:'Đồ uống',col_sport:'Thể thao',col_meds:'Thuốc',col_wellbeing:'Cảm nhận',col_sleep:'Giấc ngủ',col_weight:'Cân nặng',col_totalKcal:'Tổng kcal',
     mood_great:'Rất tốt',mood_ok:'Ổn',mood_low:'Kém',mood_anxious:'Lo lắng',mood_sick:'Ốm',mood_tired:'Mệt',
     drink_water:'Nước',drink_juice:'Nước ép',drink_coffee:'Cà phê',drink_tea:'Trà',drink_beer:'Bia',drink_wine:'Rượu vang',drink_soda:'Nước ngọt',drink_milk:'Sữa',drink_other:'Khác',
@@ -1547,6 +1547,10 @@ Object.assign(I18N.en,{
   auth_err_storage:'Your browser is blocking storage (private mode?). Turn off private browsing and try again.',
   auth_err_not_confirmed:'Please confirm your email first — check your inbox for the link.',auth_confirm_email:'Almost done! Check your inbox and tap the link to confirm your email.',auth_new_password_prompt:'Choose a new password (at least 6 characters):',auth_password_updated:'Password updated.',
   auth_err_generic:'Sign-in failed. Please try again.',
+  ai_err_network:'No connection to the AI. Please check your internet and try again.',
+  ai_err_too_big:'The photo is too large. Please try another photo.',
+  ai_limit_user:'You’ve used all free AI requests for this month. With Sanolyze Plus you can use the AI as much as you like.',
+  ai_limit_anon:'You’ve used all free AI tries. Create a free account in the app to keep using the AI.',
   ai_err_timeout:'The AI took too long to answer. Please try again.',
   ai_err_generic:'AI service error',
   ai_err_empty:'The AI returned an empty answer. Please try again.',
@@ -1569,6 +1573,10 @@ Object.assign(I18N.de,{
   auth_err_storage:'Dein Browser blockiert den Speicher (privater Modus?). Deaktiviere das private Surfen und versuche es erneut.',
   auth_err_not_confirmed:'Bitte bestätige zuerst deine E-Mail – der Link ist in deinem Posteingang.',auth_confirm_email:'Fast geschafft! Öffne den Link in deinem Posteingang, um deine E-Mail zu bestätigen.',auth_new_password_prompt:'Wähle ein neues Passwort (mindestens 6 Zeichen):',auth_password_updated:'Passwort geändert.',
   auth_err_generic:'Anmeldung fehlgeschlagen. Bitte versuche es erneut.',
+  ai_err_network:'Keine Verbindung zur KI. Bitte Internet prüfen und erneut versuchen.',
+  ai_err_too_big:'Das Foto ist zu groß. Bitte versuche ein anderes Foto.',
+  ai_limit_user:'Du hast alle kostenlosen KI-Anfragen für diesen Monat genutzt. Mit Sanolyze Plus nutzt du die KI so oft du willst.',
+  ai_limit_anon:'Du hast alle kostenlosen KI-Versuche genutzt. Lege in der App ein kostenloses Konto an, um die KI weiter zu nutzen.',
   ai_err_timeout:'Die KI hat zu lange gebraucht. Bitte versuche es erneut.',
   ai_err_generic:'Fehler beim KI-Dienst',
   ai_err_empty:'Die KI hat keine Antwort geliefert. Bitte versuche es erneut.',
@@ -1591,6 +1599,10 @@ Object.assign(I18N.es,{
   auth_err_storage:'Tu navegador bloquea el almacenamiento (¿modo privado?). Desactiva la navegación privada e inténtalo de nuevo.',
   auth_err_not_confirmed:'Primero confirma tu correo: revisa tu bandeja de entrada.',auth_confirm_email:'¡Casi listo! Revisa tu bandeja de entrada y pulsa el enlace para confirmar tu correo.',auth_new_password_prompt:'Elige una nueva contraseña (mínimo 6 caracteres):',auth_password_updated:'Contraseña actualizada.',
   auth_err_generic:'No se pudo iniciar sesión. Inténtalo de nuevo.',
+  ai_err_network:'Sin conexión con la IA. Comprueba tu internet e inténtalo de nuevo.',
+  ai_err_too_big:'La foto es demasiado grande. Prueba con otra foto.',
+  ai_limit_user:'Has usado todas las consultas de IA gratuitas de este mes. Con Sanolyze Plus puedes usar la IA sin límites.',
+  ai_limit_anon:'Has usado todos los intentos de IA gratuitos. Crea una cuenta gratuita en la app para seguir usando la IA.',
   ai_err_timeout:'La IA tardó demasiado en responder. Inténtalo de nuevo.',
   ai_err_generic:'Error del servicio de IA',
   ai_err_empty:'La IA devolvió una respuesta vacía. Inténtalo de nuevo.',
@@ -1613,6 +1625,10 @@ Object.assign(I18N.fr,{
   auth_err_storage:'Votre navigateur bloque le stockage (navigation privée ?). Désactivez-la et réessayez.',
   auth_err_not_confirmed:'Confirmez d’abord votre e-mail : le lien est dans votre boîte de réception.',auth_confirm_email:'Presque fini ! Ouvrez le lien reçu par e-mail pour confirmer votre adresse.',auth_new_password_prompt:'Choisissez un nouveau mot de passe (6 caractères minimum) :',auth_password_updated:'Mot de passe mis à jour.',
   auth_err_generic:'La connexion a échoué. Veuillez réessayer.',
+  ai_err_network:'Pas de connexion à l’IA. Vérifiez votre connexion internet et réessayez.',
+  ai_err_too_big:'La photo est trop grande. Essayez une autre photo.',
+  ai_limit_user:'Vous avez utilisé toutes les requêtes IA gratuites de ce mois. Avec Sanolyze Plus, utilisez l’IA autant que vous voulez.',
+  ai_limit_anon:'Vous avez utilisé tous les essais IA gratuits. Créez un compte gratuit dans l’app pour continuer à utiliser l’IA.',
   ai_err_timeout:'L’IA a mis trop de temps à répondre. Veuillez réessayer.',
   ai_err_generic:'Erreur du service IA',
   ai_err_empty:'L’IA a renvoyé une réponse vide. Veuillez réessayer.',
@@ -1635,6 +1651,10 @@ Object.assign(I18N.vi,{
   auth_err_storage:'Trình duyệt đang chặn bộ nhớ (chế độ riêng tư?). Tắt duyệt riêng tư và thử lại.',
   auth_err_not_confirmed:'Vui lòng xác nhận email trước — kiểm tra hộp thư của bạn.',auth_confirm_email:'Sắp xong! Kiểm tra hộp thư và nhấn vào liên kết để xác nhận email.',auth_new_password_prompt:'Chọn mật khẩu mới (ít nhất 6 ký tự):',auth_password_updated:'Đã cập nhật mật khẩu.',
   auth_err_generic:'Đăng nhập thất bại. Vui lòng thử lại.',
+  ai_err_network:'Không kết nối được với AI. Vui lòng kiểm tra internet và thử lại.',
+  ai_err_too_big:'Ảnh quá lớn. Vui lòng thử ảnh khác.',
+  ai_limit_user:'Bạn đã dùng hết lượt AI miễn phí của tháng này. Với Sanolyze Plus, bạn dùng AI không giới hạn.',
+  ai_limit_anon:'Bạn đã dùng hết lượt thử AI miễn phí. Hãy tạo tài khoản miễn phí trong ứng dụng để tiếp tục dùng AI.',
   ai_err_timeout:'AI phản hồi quá lâu. Vui lòng thử lại.',
   ai_err_generic:'Lỗi dịch vụ AI',
   ai_err_empty:'AI trả về câu trả lời trống. Vui lòng thử lại.',
@@ -1767,6 +1787,7 @@ var TX={
   "Dinner":["Abendessen","Cena","Dîner","Bữa tối"],
   "Snack":["Snack","Merienda","Collation","Bữa phụ"],
   "Take / Upload Photo":["Foto aufnehmen / hochladen","Tomar / subir foto","Prendre / importer une photo","Chụp / tải ảnh lên"],
+  "Choose another photo":["Anderes Foto wählen","Elegir otra foto","Choisir une autre photo","Chọn ảnh khác"],
   "AI detects foods & estimates calories":["KI erkennt Lebensmittel & schätzt Kalorien","La IA detecta alimentos y estima calorías","L'IA détecte les aliments et estime les calories","AI nhận diện món ăn & ước tính calo"],
   "Analysing":["Analysiere","Analizando","Analyse en cours","Đang phân tích"],
   "Total estimated":["Geschätzt gesamt","Total estimado","Total estimé","Tổng ước tính"],
@@ -2451,7 +2472,7 @@ function renderRings(day,water,sport){
   var sl=null;day.forEach(function(e){if(e.type==='feeling'&&e.sleep)sl=e.sleep;});
   var wTxt=water>=1000?(Math.round(water/100)/10)+' L':(water?water+' ml':'–');
   var slTxt=sl?(Math.floor(sl)+' h'+(sl%1?' '+Math.round(sl%1*60):'')):'–';
-  box.innerHTML=ringHtml(water/WATER_GOAL,'#2f7fd6',wTxt,esc(t('ring_of'))+' '+(WATER_GOAL/1000)+' L')
+  box.innerHTML=ringHtml(water/WATER_GOAL,'#2f7fd6',wTxt+'<small style="font-size:.6em;font-weight:600;color:var(--muted)"> / '+(WATER_GOAL/1000)+' L</small>',esc(t('ring_drank')))
     +ringHtml(sport/30,'#1f9d6a',sport?sport+' min':'–',esc(t('ring_moved')))
     +ringHtml((sl||0)/8,'#6d5bd0',slTxt,esc(t('ring_slept')));
 }
@@ -2575,7 +2596,7 @@ async function saveEntry(type){
     e.carbs=parseFloat(document.getElementById('meal-carbs').value)||0;
     document.getElementById('meal-text').value='';document.getElementById('meal-kcal').value='';
     document.getElementById('meal-protein').value='';document.getElementById('meal-fat').value='';document.getElementById('meal-carbs').value='';
-    document.getElementById('cam-preview-wrap').style.display='none';document.getElementById('ai-results').style.display='none';
+    document.getElementById('cam-preview-wrap').style.display='none';document.getElementById('cam-drop').style.display='flex';document.getElementById('ai-results').style.display='none';
     document.getElementById('food-list').innerHTML='';document.getElementById('kcal-total').textContent='– kcal';
     document.getElementById('text-estimate-result').style.display='none';setDefaultMealType();
   } else if(type==='drink'){
@@ -3964,7 +3985,8 @@ function showUpgradeModal(info){
   var existing=document.getElementById('upgrade-modal-overlay');if(existing)existing.remove();
   var used=info&&info.used!=null?info.used:'';
   var limit=info&&info.limit!=null?info.limit:'';
-  var msg=(info&&info.message)||'Free AI limit reached.';
+  // Server text is English only: show our own translated text (server sends a limit only for logged-in users as 15/month).
+  var msg=t(window.currentUser?'ai_limit_user':'ai_limit_anon');
   var html='<div id="upgrade-modal-overlay" style="position:fixed;inset:0;z-index:400;background:rgba(15,22,19,.45);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:20px;">'
     +'<div style="background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;max-width:340px;width:100%;text-align:center;">'
     +'<div style="font-size:34px;margin-bottom:8px;">✨</div>'
@@ -3989,6 +4011,7 @@ function readApiJson(r){
     if(!r.ok||!data){
       var msg;
       if(r.status===502||r.status===504||(!data&&r.status>=500)||(!data&&r.ok))msg=t('ai_err_timeout');
+      else if(r.status===413)msg=t('ai_err_too_big');
       else if(data&&data.error)msg=(data.error.message||data.error.type||String(data.error));
       else msg=t('ai_err_generic')+' ('+r.status+')';
       var err=new Error(msg);err.status=r.status;
@@ -4053,6 +4076,11 @@ function apiFetch(body){
     if(sess&&sess.access_token)headers.Authorization='Bearer '+sess.access_token;
     return fetch('/api/ai-proxy',{method:'POST',headers:headers,body:JSON.stringify(payload)});
   })
+    .catch(function(e){
+      // Safari says "Load failed", Chrome "Failed to fetch": the request never got an answer.
+      if(e&&e.name==='TypeError'){var ne=new Error(t('ai_err_network'));ne.retryable=true;throw ne;}
+      throw e;
+    })
     .then(function(r){
       if(r.status===402){
         return r.json().catch(function(){return {};}).then(function(err){
@@ -4063,26 +4091,54 @@ function apiFetch(body){
       return r;
     });
 }
+// iPhone photos are often 3–6 MB; as base64 that is over Vercel's 4.5 MB request limit and Anthropic's
+// 5 MB image limit, so the scan failed with "Load failed". Shrink to max 1568 px (what the AI uses anyway) as JPEG.
+var SCAN_MAX_PX=1568;
+function shrinkPhoto(dataUrl){
+  return new Promise(function(res){
+    var img=new Image();
+    img.onload=function(){
+      try{
+        var w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;
+        if(!w||!h){res(dataUrl);return;}
+        var r=Math.min(1,SCAN_MAX_PX/Math.max(w,h));
+        var c=document.createElement('canvas');c.width=Math.round(w*r);c.height=Math.round(h*r);
+        var ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+        ctx.drawImage(img,0,0,c.width,c.height);
+        var out=c.toDataURL('image/jpeg',.82);
+        if(out.length>3500000)out=c.toDataURL('image/jpeg',.6);
+        res(out&&out.indexOf('data:image/jpeg')===0?out:dataUrl);
+      }catch(e){res(dataUrl);}
+    };
+    img.onerror=function(){res(dataUrl);};
+    img.src=dataUrl;
+  });
+}
 function onImageSelected(ev){
   var file=ev.target.files[0];if(!file)return;ev.target.value='';
   var reader=new FileReader();
   reader.onload=function(e){
-    var b64=e.target.result.split(',')[1];
     document.getElementById('cam-preview-wrap').style.display='block';
+    document.getElementById('cam-drop').style.display='none';
     document.getElementById('cam-img').src=e.target.result;
     document.getElementById('ai-results').style.display='none';
     document.getElementById('food-list').innerHTML='';
+    document.getElementById('kcal-total').textContent='– kcal';
     document.getElementById('meal-text').value='';
     document.getElementById('meal-kcal').value='';
     document.getElementById('meal-protein').value='';document.getElementById('meal-fat').value='';document.getElementById('meal-carbs').value='';
-    scanFood(b64);
+    document.getElementById('scan-overlay').classList.add('active');
+    shrinkPhoto(e.target.result).then(function(small){
+      var m=/^data:(image\/[a-z+]+);base64,/.exec(small);
+      scanFood(small.split(',')[1],m?m[1]:'image/jpeg');
+    });
   };reader.readAsDataURL(file);
 }
-function scanFood(b64){
+function scanFood(b64,mediaType){
   var ov=document.getElementById('scan-overlay');ov.classList.add('active');
   var showScanMsg=function(msg){document.getElementById('food-list').innerHTML='<div style="color:var(--danger);padding:8px;font-size:12px">⚠ '+esc(msg)+'</div>';document.getElementById('ai-results').style.display='block';};
   estimateMealJSON(
-    [{type:'image',source:{type:'base64',media_type:'image/jpeg',data:b64}},{type:'text',text:'Identify foods and estimate calories, protein, fat and carbohydrates.'}],
+    [{type:'image',source:{type:'base64',media_type:mediaType||'image/jpeg',data:b64}},{type:'text',text:'Identify foods and estimate calories, protein, fat and carbohydrates.'}],
     ' Also include "mealDescription" (short text describing the meal). If the image shows no food, respond {"error":"No food detected"}.'
   ).then(function(parsed){
     ov.classList.remove('active');
