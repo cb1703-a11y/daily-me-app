@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Sanolyze Landing build: 2026-12-06b (poster layout) -->
+<!-- Sanolyze Landing build: 2026-12-10 (demo in app look) -->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -536,6 +536,126 @@ body.v-b .step .num{font-size:84px;}
   .hx h1{font-size:clamp(40px,11vw,56px);}
   body.v-a .step-pic .ph{width:min(240px,64vw);}
 }
+/* ===== 2026-12 demo in the Sanolyze app look ===== */
+.app-demo{--app-bg:#f5f7f6;--app-card:#ffffff;--app-surface:#eef2f0;--ink:#14201B;--on-ink:#ffffff;--r:20px;
+  margin-top:40px;background:var(--app-bg);border:1px solid var(--border);border-radius:32px;box-shadow:0 30px 70px -40px rgba(20,32,27,.35);padding:clamp(18px,3vw,36px);}
+@media (prefers-color-scheme: dark){.app-demo{--app-bg:#0b110e;--app-card:#16201b;--app-surface:#1a2520;--ink:#e9f0ec;--on-ink:#0f1613;box-shadow:none;}}
+.app-demo .ic{width:1.05em;height:1.05em;}
+.ad-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+.ad-title{font-weight:800;font-size:clamp(30px,3.6vw,42px);letter-spacing:-.035em;line-height:1.05;}
+.ad-sub{font-size:15px;color:var(--muted);margin-top:4px;}
+.streak-pill{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;background:color-mix(in srgb,var(--coral) 12%,var(--app-card));border:1px solid color-mix(in srgb,var(--coral) 30%,transparent);color:var(--coral);font-weight:700;font-size:13px;white-space:nowrap;}
+.ad-meta{display:flex;align-items:center;gap:10px;margin:14px 0 18px;font-size:13px;color:var(--muted);line-height:1.4;}
+.ad-meta strong{color:var(--text);font-weight:700;}
+.ad-avatar{width:30px;height:30px;border-radius:50%;background:var(--mint);color:var(--green);display:grid;place-items:center;font-size:11px;font-weight:800;flex:none;}
+/* nav like the app's bottom bar */
+.app-demo .ad-nav{display:inline-flex;gap:4px;padding:5px;margin-bottom:22px;background:var(--app-card);border:1px solid var(--border);border-radius:999px;box-shadow:0 6px 18px -10px rgba(20,32,27,.25);max-width:100%;}
+.app-demo .ad-nav .sample-tab-btn{flex:none;padding:10px 20px;border-radius:999px;font-size:14px;font-weight:700;color:var(--muted);gap:8px;}
+.app-demo .ad-nav .sample-tab-btn.active{background:var(--mint);color:var(--green);box-shadow:none;}
+/* day strip */
+.ad-strip{display:flex;align-items:center;gap:8px;margin-bottom:18px;max-width:720px;}
+.ad-arrow{width:38px;height:38px;flex:none;border-radius:50%;border:1px solid var(--border);background:var(--app-card);color:var(--text);display:grid;place-items:center;cursor:pointer;}
+.ad-arrow:disabled{opacity:.3;cursor:default;}
+.app-demo .daystrip{flex:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;}
+.app-demo .daychip{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 7px;border:none;background:none;border-radius:16px;font-family:var(--sans);font-size:12px;color:var(--muted);cursor:pointer;}
+.app-demo .daychip:hover{background:var(--app-surface);}
+.app-demo .daychip b{font-size:18px;color:var(--text);font-weight:700;}
+.app-demo .daychip i{width:5px;height:5px;border-radius:50%;background:var(--green);margin-top:2px;}
+.app-demo .daychip.active{background:var(--ink);color:var(--on-ink);}
+.app-demo .daychip.active b{color:var(--on-ink);}
+.app-demo .daychip.active i{background:var(--coral);}
+/* cards */
+.app-demo .today-layout{gap:16px;}
+.app-demo .demo-card,.app-demo .chart-box{background:var(--app-card);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:18px 20px;margin-bottom:14px;}
+.app-demo .demo-card-title{font-size:17px;font-weight:800;letter-spacing:-.015em;margin-bottom:14px;}
+.app-demo .demo-card-title span{font-size:12px;}
+.demo-h{font-size:19px;font-weight:800;letter-spacing:-.02em;margin:2px 0 10px;}
+.demo-hint{font-size:13px;color:var(--muted);margin:2px 0 8px;}
+/* rings */
+.app-demo .rings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px;}
+.app-demo .ring{background:var(--app-card);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:16px 6px 14px;text-align:center;}
+.app-demo .ring-c{width:62px;height:62px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;}
+.app-demo .ring-c::after{content:'';width:48px;height:48px;border-radius:50%;background:var(--app-card);}
+.app-demo .ring b{display:block;font-size:18px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;}
+.app-demo .ring span{font-size:13px;color:var(--muted);}
+.app-demo .macro-kcal{font-weight:800;}
+.app-demo .mrow-lbl{font-size:13px;}
+.app-demo .mrow-g{font-size:14px;font-weight:800;}
+/* pattern + alerts */
+.app-demo .pattern-card{background:var(--mint);border:none;border-radius:var(--r);padding:16px 18px;margin-bottom:14px;}
+.app-demo .pattern-card.none{background:var(--mint);}
+.app-demo .pattern-title{font-size:13px;font-weight:800;color:var(--green);}
+.app-demo .pattern-text{font-size:14px;}
+.app-demo .pattern-links a{font-size:12.5px;}
+.app-demo .pattern-links a:first-child{color:var(--green)!important;}
+.ad-alert{display:flex;gap:10px;align-items:flex-start;background:color-mix(in srgb,var(--coral) 9%,var(--app-card));border-left:3px solid var(--coral);border-radius:12px;padding:11px 14px;margin-bottom:8px;}
+.ad-alert .ic{color:var(--coral);margin-top:2px;}
+.ad-alert b{display:block;font-size:13.5px;}
+.ad-alert span{font-size:12.5px;color:var(--muted);}
+/* entries */
+.app-demo .ent-card{padding:4px 18px;}
+.ad-ent{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);}
+.ad-ent:last-child{border-bottom:none;}
+.ad-time{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:42px;}
+.tl-ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;color:var(--c);background:color-mix(in srgb,var(--c) 13%,var(--app-card));}
+.tl-ic .ic{width:19px;height:19px;}
+.ad-ent-txt{flex:1;min-width:0;}
+.ad-ent-txt b{display:block;font-size:15px;font-weight:700;}
+.ad-ent-txt span{display:block;font-size:13px;color:var(--muted);line-height:1.45;}
+.ad-ent-txt .mac{color:var(--text);font-weight:600;white-space:nowrap;}
+.ad-chev{color:var(--muted);opacity:.6;flex:none;}
+/* insights */
+.app-demo .sample-stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:16px;}
+.app-demo .sample-stat{background:var(--app-card);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:14px 10px;}
+.app-demo .sample-stat-val{font-weight:800;letter-spacing:-.02em;}
+.app-demo .sample-stat-lbl{text-transform:none;letter-spacing:0;font-size:12px;}
+.app-demo .chip,.app-demo .q-chip{background:var(--app-card);border:1px solid var(--border);color:var(--text);font-weight:600;font-size:13px;padding:8px 15px;border-radius:999px;}
+.app-demo .chip.active{background:var(--ink);border-color:var(--ink);color:var(--on-ink);}
+.app-demo .q-chip.active{background:var(--mint);border-color:transparent;color:var(--green);}
+.q-head{display:inline-flex!important;align-items:center;gap:8px;font-size:16px!important;font-weight:800!important;color:var(--text)!important;}
+.q-head .ic{color:var(--green);}
+.app-demo .chart-title strong{font-size:15px;}
+.app-demo .sum-val{font-weight:800;font-size:28px;letter-spacing:-.02em;}
+.app-demo .sum-lbl{font-size:12.5px;}
+.app-demo .insight-box{background:var(--mint);border:none;border-radius:14px;padding:12px 14px;}
+/* reports */
+.app-demo .rmode{background:var(--app-card);border:1.5px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);padding:14px;gap:6px;}
+.app-demo .rmode.active{border-color:var(--green);background:var(--mint);}
+.mode-ic{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 13%,var(--app-card));margin-bottom:4px;}
+.mode-ic .ic{width:19px;height:19px;}
+.app-demo .rmode-t{font-size:14px;font-weight:800;}
+.app-demo .rmode-s{font-size:12px;}
+.free-pill{font-size:10.5px;font-weight:700;color:var(--green);background:var(--mint);border-radius:999px;padding:2px 8px;}
+.app-demo .rmode.active .free-pill{background:var(--app-card);}
+.app-demo .disclaimer{background:color-mix(in srgb,var(--coral) 9%,var(--app-card));border:none;border-left:3px solid var(--coral);border-radius:12px;color:var(--text);font-size:12px;}
+.app-demo .ai-report,.app-demo .chat-box{background:var(--app-card);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow);}
+.app-demo .ai-sec-h{font-size:15px;font-weight:800;}
+.app-demo .ov-scroll{background:var(--app-card);border-radius:16px;}
+.app-demo .ov-table td:first-child{background:var(--app-card);}
+.app-demo .chrono-col{background:var(--app-card);border-radius:16px;}
+.app-demo .dl-btn{background:var(--app-card);border-radius:16px;box-shadow:var(--shadow);padding:13px;font-size:13px;}
+.app-demo .why-body{background:var(--app-card);}
+.app-demo .chat-bubble{border-radius:18px;font-size:13.5px;}
+.app-demo .chat-bubble.user{border-bottom-right-radius:6px;}
+.app-demo .chat-bubble.ai{background:var(--app-bg);border-bottom-left-radius:6px;}
+.app-demo .chat-fake-input{background:var(--app-bg);border-radius:999px;padding:11px 16px;}
+.app-demo .chat-fake-send{background:var(--coral);color:#fff;border-radius:50%;width:42px;height:42px;padding:0;display:grid;place-items:center;}
+.app-demo .sample-cta-row{border-top-color:var(--border);}
+@media(max-width:700px){
+  .app-demo{border-radius:24px;}
+  .app-demo .sample-stats{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .app-demo .ad-nav{display:flex;}
+  .app-demo .ad-nav .sample-tab-btn{flex:1;padding:9px 8px;font-size:13px;}
+  .ad-arrow{display:none;}
+  .ad-chev{display:none;}
+  .ad-time{min-width:36px;font-size:12px;}
+  .app-demo .ent-card{padding:2px 14px;}
+  .ad-top .streak-pill{font-size:12px;padding:6px 10px;}
+  .app-demo .ring b{font-size:16px;}
+  .app-demo .ring-c{width:54px;height:54px;}
+  .app-demo .ring-c::after{width:42px;height:42px;}
+}
+
 /* preview-only variant switcher */
 .vswitch{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:300;display:flex;gap:4px;padding:5px;border-radius:999px;background:#14201B;box-shadow:0 10px 30px rgba(0,0,0,.3);font-weight:700;font-size:13px;}
 .vswitch button{border:0;background:transparent;color:#cfe0d8;padding:9px 14px;border-radius:999px;font:inherit;cursor:pointer;white-space:nowrap;}
@@ -578,6 +698,9 @@ body.v-b .step .num{font-size:84px;}
 <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-thermo" viewBox="0 0 24 24"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-6.5 8 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="i-chevl" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-2.5-6.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </defs></svg>
 <header class="top">
@@ -669,39 +792,32 @@ body.v-b .step .num{font-size:84px;}
     <div class="kicker">Try it</div>
     <h2>A month of data, ready to explore.</h2>
     <p class="lead lead-dark">A simulated account after 30 days of logging. Click through the day, the trends and the reports.</p>
-<div class="sample-report">
-      <div class="sample-report-head">
-        <div class="sample-report-user">
-          <div class="sample-avatar">DA</div>
-          <div>
-            <div class="sample-report-name">Demo Account</div>
-            <div class="sample-report-meta">Simulated data · 30-day period · Intolerance: Lactose (suspected)</div>
-          </div>
+<div class="sample-report app-demo">
+      <div class="ad-top">
+        <div>
+          <div class="ad-title" id="demo-title">Today</div>
+          <div class="ad-sub" id="demo-sub"></div>
         </div>
-        <div class="streak-badge"><svg class="ic"><use href="#i-flame"/></svg> 30 day streak</div>
+        <span class="streak-pill"><svg class="ic"><use href="#i-trophy"/></svg> 30 day streak</span>
       </div>
+      <div class="ad-meta"><span class="ad-avatar">DA</span><span><strong>Demo account</strong> · simulated data · 30 days · Lactose intolerance (suspected)</span></div>
 
-      <div class="sample-stats" id="demo-stats"></div>
-
-      <div class="sample-tabbar" role="tablist">
-        <button class="sample-tab-btn active" data-tab="today" onclick="switchSampleTab('today')"><svg class="ic"><use href="#i-calendar"/></svg> Today</button>
-        <button class="sample-tab-btn" data-tab="trends" onclick="switchSampleTab('trends')"><svg class="ic"><use href="#i-chart"/></svg> Trends</button>
-        <button class="sample-tab-btn" data-tab="report" onclick="switchSampleTab('report')"><svg class="ic"><use href="#i-file"/></svg> Report</button>
+      <div class="sample-tabbar ad-nav" role="tablist">
+        <button class="sample-tab-btn active" data-tab="today" onclick="switchSampleTab('today')"><svg class="ic"><use href="#i-home"/></svg> Today</button>
+        <button class="sample-tab-btn" data-tab="trends" onclick="switchSampleTab('trends')"><svg class="ic"><use href="#i-chart"/></svg> Insights</button>
+        <button class="sample-tab-btn" data-tab="report" onclick="switchSampleTab('report')"><svg class="ic"><use href="#i-file"/></svg> Reports</button>
       </div>
 
       <!-- TODAY -->
       <div class="sample-panel active" id="sample-panel-today">
-        <div class="demo-day-nav">
-          <button class="demo-nav-btn" id="demo-prev-btn" onclick="demoChangeDay(-1)" aria-label="Previous day">‹</button>
-          <div>
-            <div class="demo-day-label" id="demo-day-label"></div>
-            <div class="demo-day-sub" id="demo-day-sub"></div>
-          </div>
-          <button class="demo-nav-btn" id="demo-next-btn" onclick="demoChangeDay(1)" aria-label="Next day">›</button>
+        <div class="ad-strip">
+          <button class="ad-arrow" id="demo-prev-btn" onclick="demoChangeDay(-1)" aria-label="Previous day"><svg class="ic"><use href="#i-chevl"/></svg></button>
+          <div class="daystrip" id="demo-strip"></div>
+          <button class="ad-arrow" id="demo-next-btn" onclick="demoChangeDay(1)" aria-label="Next day"><svg class="ic"><use href="#i-chev"/></svg></button>
         </div>
         <div class="today-layout">
           <div>
-            <div class="demo-sgrid" id="demo-today-grid"></div>
+            <div class="rings" id="demo-rings"></div>
             <div class="demo-card">
               <div class="demo-card-title">Calories &amp; Macros <span id="demo-macro-meals"></span></div>
               <div class="macro-wrap">
@@ -714,24 +830,24 @@ body.v-b .step .num{font-size:84px;}
               <div class="macro-foot">Protein, fat &amp; carbs are filled in automatically by AI Estimate or the photo scanner.</div>
             </div>
             <div id="demo-pattern"></div>
-            <div class="demo-slabel">Alerts</div>
-            <div class="demo-card" id="demo-alerts"></div>
+            <div id="demo-alerts"></div>
           </div>
           <div>
-            <div class="demo-slabel">Entries</div>
-            <div class="demo-card" id="demo-today-log" style="padding-top:4px;padding-bottom:4px;"></div>
+            <div class="demo-h">Entries</div>
+            <div class="demo-card ent-card" id="demo-today-log"></div>
           </div>
         </div>
       </div>
 
       <!-- TRENDS -->
       <div class="sample-panel" id="sample-panel-trends">
+        <div class="sample-stats" id="demo-stats"></div>
         <div class="chip-row" id="demo-period-chips">
           <button class="chip" data-days="7" onclick="demoSetPeriod(7)">Last 7 days</button>
           <button class="chip" data-days="14" onclick="demoSetPeriod(14)">14 days</button>
           <button class="chip active" data-days="30" onclick="demoSetPeriod(30)">30 days</button>
         </div>
-        <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">Pick a specific metric:</div>
+        <div class="demo-hint">Pick a specific metric:</div>
         <div class="chip-row" id="demo-chart-tabs">
           <button class="chip" data-chart="weight" onclick="demoSwitchChart('weight')">Weight</button>
           <button class="chip" data-chart="sleep" onclick="demoSwitchChart('sleep')">Sleep</button>
@@ -749,10 +865,10 @@ body.v-b .step .num{font-size:84px;}
           <div class="chart-title" id="demo-chart-title"></div>
           <div class="chart-holder"><canvas id="demo-chart-canvas" role="img" aria-label="Trend chart"></canvas></div>
         </div>
-        <div class="demo-slabel">Summary</div>
+        <div class="demo-h">Summary</div>
         <div class="demo-card" id="demo-chart-summary"></div>
         <div class="demo-card">
-          <div style="font-size:12px;font-weight:600;margin-bottom:10px;">What would you like to understand?</div>
+          <div class="demo-card-title" style="margin-bottom:12px;"><span class="q-head"><svg class="ic"><use href="#i-search"/></svg> What would you like to understand?</span></div>
           <div class="chip-row" style="margin-bottom:0;" id="demo-questions">
             <button class="q-chip" data-q="sleep-gut" onclick="demoAnswer('sleep-gut')">How does sleep relate to my gut?</button>
             <button class="q-chip" data-q="before-symptoms" onclick="demoAnswer('before-symptoms')">What happens before my symptoms?</button>
@@ -768,17 +884,17 @@ body.v-b .step .num{font-size:84px;}
       <!-- REPORT -->
       <div class="sample-panel" id="sample-panel-report">
         <div class="rmodes" id="demo-rmodes">
-          <button class="rmode" data-mode="overview" onclick="demoReportMode('overview')"><span class="rmode-t">Overview <span class="badge-plus" style="margin:0;">Free</span></span><span class="rmode-s">One row per day · PDF &amp; Excel</span></button>
-          <button class="rmode" data-mode="chrono" onclick="demoReportMode('chrono')"><span class="rmode-t">Chronological <span class="badge-plus" style="margin:0;">Free</span></span><span class="rmode-s">Daily flow of entries · PDF &amp; Excel</span></button>
-          <button class="rmode active" data-mode="ai" onclick="demoReportMode('ai')"><span class="rmode-t">AI Analysis</span><span class="rmode-s">Patterns &amp; questions for your doctor · PDF</span></button>
-          <button class="rmode" data-mode="chat" onclick="demoReportMode('chat')"><span class="rmode-t">Chat</span><span class="rmode-s">Ask questions, get answers from your log</span></button>
+          <button class="rmode" data-mode="overview" onclick="demoReportMode('overview')"><span class="mode-ic" style="--c:var(--green)"><svg class="ic"><use href="#i-list"/></svg></span><span class="rmode-t">Overview <span class="free-pill">Free</span></span><span class="rmode-s">One row per day · PDF &amp; Excel</span></button>
+          <button class="rmode" data-mode="chrono" onclick="demoReportMode('chrono')"><span class="mode-ic" style="--c:var(--blue)"><svg class="ic"><use href="#i-clock"/></svg></span><span class="rmode-t">Chronological <span class="free-pill">Free</span></span><span class="rmode-s">Daily flow of entries · PDF &amp; Excel</span></button>
+          <button class="rmode active" data-mode="ai" onclick="demoReportMode('ai')"><span class="mode-ic" style="--c:var(--purple)"><svg class="ic"><use href="#i-spark"/></svg></span><span class="rmode-t">AI Analysis</span><span class="rmode-s">Patterns &amp; questions for your doctor · PDF</span></button>
+          <button class="rmode" data-mode="chat" onclick="demoReportMode('chat')"><span class="mode-ic" style="--c:var(--coral)"><svg class="ic"><use href="#i-chat"/></svg></span><span class="rmode-t">Chat</span><span class="rmode-s">Ask questions, get answers from your log</span></button>
         </div>
         <div id="demo-report-body"></div>
       </div>
 
       <div class="sample-cta-row">
         <p>This is simulated demo data, not a real person's health record — built to show the app filled in.</p>
-        <a href="https://app.sanolyze.com" class="btn-secondary" style="padding:10px 24px;font-size:14px;">Create your own →</a>
+        <a href="https://app.sanolyze.com" class="btn btn-sm">Create your own <span aria-hidden="true">→</span></a>
       </div>
     </div>
   </div>
@@ -983,9 +1099,17 @@ function renderDemoStats(){
     '<div class="sample-stat"><div class="sample-stat-val">'+(w>=0?'+':'')+w+'kg</div><div class="sample-stat-lbl">Weight trend</div></div>';
 }
 
+var demoTab='today';
+function demoSetHead(){
+  var d=demoData[demoDay],t=document.getElementById('demo-title'),sub=document.getElementById('demo-sub');
+  if(demoTab==='today'){t.textContent=demoDay===DEMO_DAYS-1?'Today':(demoDay===DEMO_DAYS-2?'Yesterday':d.date.toLocaleDateString('en-US',{weekday:'long'}));sub.textContent=d.date.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+' · Day '+(demoDay+1)+' of '+DEMO_DAYS;}
+  else if(demoTab==='trends'){t.textContent='Insights';sub.textContent='Trends across the last 30 days';}
+  else{t.textContent='Reports';sub.textContent='For you, or for your doctor';}
+}
 function switchSampleTab(tab){
   document.querySelectorAll('.sample-tab-btn').forEach(function(b){b.classList.toggle('active',b.dataset.tab===tab);});
   document.querySelectorAll('.sample-panel').forEach(function(p){p.classList.toggle('active',p.id==='sample-panel-'+tab);});
+  demoTab=tab;demoSetHead();
   if(tab==='trends')setTimeout(function(){demoSwitchChart(demoChart);},20);
   if(tab==='today')setTimeout(function(){renderDemoToday(demoDay);},20);
 }
@@ -1002,20 +1126,32 @@ function entryDetail(e){
   if(e.type==='meds')return e.meds.join(', ');
   return '';
 }
+var DEMO_RING={water:'#2f7fd6',move:'#1F8F63',sleep:'#6d5bd0'};
+function demoRing(col,frac,val,sub){
+  var deg=Math.round(Math.max(0,Math.min(1,frac))*360);
+  return '<div class="ring"><div class="ring-c" style="background:conic-gradient('+col+' '+deg+'deg,color-mix(in srgb,'+col+' 16%,var(--app-card)) 0)"></div><b>'+val+'</b><span>'+sub+'</span></div>';
+}
 function renderDemoToday(idx){
   demoDay=idx;
   var d=demoData[idx];
-  document.getElementById('demo-day-label').textContent=idx===DEMO_DAYS-1?'Today':(idx===DEMO_DAYS-2?'Yesterday':d.dateLabel);
-  document.getElementById('demo-day-sub').textContent='Day '+(idx+1)+' of '+DEMO_DAYS+' · '+d.dateLabel;
+  demoSetHead();
   document.getElementById('demo-prev-btn').disabled=idx===0;
   document.getElementById('demo-next-btn').disabled=idx===DEMO_DAYS-1;
 
-  var stools=d.entries.filter(function(e){return e.type==='stool';}).map(function(e){return e.scale;});
-  var mn=Math.min.apply(null,stools),mx=Math.max.apply(null,stools);
-  document.getElementById('demo-today-grid').innerHTML=
-    '<div class="demo-sc"><div class="demo-sc-lbl">Water</div><div class="demo-sc-num">'+d.water.toLocaleString('en-US')+'</div><div class="demo-sc-unit">ml</div><div class="demo-pbar"><div class="demo-pfill" style="width:'+Math.min(100,d.water/2000*100)+'%"></div></div></div>'+
-    '<div class="demo-sc"><div class="demo-sc-lbl">Sport</div><div class="demo-sc-num">'+(d.sport||'–')+'</div><div class="demo-sc-unit">min</div></div>'+
-    '<div class="demo-sc"><div class="demo-sc-lbl">Stool</div><div style="display:flex;align-items:baseline;gap:5px;"><div class="demo-sc-num">'+stools.length+'</div><div class="demo-sc-unit">entries</div></div><div class="demo-sc-range">'+(mn===mx?'Type '+mn:'Type '+mn+'–'+mx)+'</div></div>';
+  // 7-day strip, like the app
+  var s0=Math.max(0,Math.min(DEMO_DAYS-7,idx-3)),strip='';
+  for(var i=s0;i<s0+7;i++){
+    var dd=demoData[i].date;
+    strip+='<button class="daychip'+(i===idx?' active':'')+'" onclick="renderDemoToday('+i+')"><span>'+dd.toLocaleDateString('en-US',{weekday:'short'})+'</span><b>'+dd.getDate()+'</b><i></i></button>';
+  }
+  document.getElementById('demo-strip').innerHTML=strip;
+
+  // Rings: water / moved / slept
+  var sh=Math.floor(d.sleep),sm=Math.round((d.sleep-sh)*60);
+  document.getElementById('demo-rings').innerHTML=
+    demoRing(DEMO_RING.water,d.water/2000,(Math.round(d.water/100)/10)+' L','of 2 L')+
+    demoRing(DEMO_RING.move,(d.sport||0)/30,(d.sport||0)+' min','moved')+
+    demoRing(DEMO_RING.sleep,d.sleep/8,sh+' h'+(sm?' '+pad(sm):''),'slept');
 
   // Calories & Macros donut
   var pct=macroPct(d.protein,d.fat,d.carbs);
@@ -1036,7 +1172,7 @@ function renderDemoToday(idx){
         demoMacroChart=new Chart(canvas.getContext('2d'),{
           type:'doughnut',
           data:{labels:['Protein','Fat','Carbs'],datasets:[{data:[d.protein,d.fat,d.carbs],backgroundColor:[MACRO_COL.protein,MACRO_COL.fat,MACRO_COL.carbs],borderWidth:0,hoverOffset:4}]},
-          options:{responsive:true,maintainAspectRatio:false,cutout:'72%',plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){var t=sum(c.dataset.data);return ' '+c.label+': '+Math.round(c.raw)+'g ('+Math.round(c.raw/t*100)+'%)';}}}}}
+          options:{responsive:true,maintainAspectRatio:false,cutout:'70%',plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){var t=sum(c.dataset.data);return ' '+c.label+': '+Math.round(c.raw)+'g ('+Math.round(c.raw/t*100)+'%)';}}}}}
         });
       }
     }catch(err){}
@@ -1044,18 +1180,18 @@ function renderDemoToday(idx){
 
   renderDemoPattern();
 
-  // Alerts (same rules as the app)
+  // Alerts (same rules as the app; hidden when there are none)
   var alerts=[];
-  if(d.water<1500)alerts.push({t:'Low hydration',b:'Only '+d.water.toLocaleString('en-US')+'ml. Target: 2000ml'});
-  if(d.looseStool)alerts.push({t:'Loose stool',b:'Bristol Type 6-7 detected.'});
+  if(d.water<1500)alerts.push({t:'Low hydration',b:'Only '+d.water.toLocaleString('en-US')+' ml. Target: 2,000 ml'});
+  if(d.looseStool)alerts.push({t:'Loose stool',b:'Bristol Type 6–7 logged.'});
   var dark=d.entries.filter(function(e){return e.type==='urine'&&e.color>=4;})[0];
-  if(dark)alerts.push({t:'Dark urine',b:'Armstrong '+dark.color+'/8 — drink water.'});
-  document.getElementById('demo-alerts').innerHTML=alerts.length?alerts.map(function(a){return '<div class="demo-alert"><div class="demo-alert-t">'+a.t+'</div><div class="demo-alert-b">'+a.b+'</div></div>';}).join(''):'<div class="demo-alert-empty">No alerts — all clear.</div>';
+  if(dark)alerts.push({t:'Dark urine',b:'Armstrong '+dark.color+'/8 — drink some water.'});
+  document.getElementById('demo-alerts').innerHTML=alerts.map(function(a){return '<div class="ad-alert"><svg class="ic"><use href="#i-alert"/></svg><div><b>'+a.t+'</b><span>'+a.b+'</span></div></div>';}).join('');
 
-  // Entries — newest first, like the app
-  document.getElementById('demo-today-log').innerHTML=d.entries.slice().reverse().map(function(e){
+  // Entries: oldest first, like the app's timeline
+  document.getElementById('demo-today-log').innerHTML=d.entries.map(function(e){
     var m=META[e.type];
-    return '<div class="demo-entry"><div class="demo-entry-dot" style="background:'+m.col+'"></div><div style="flex:1;min-width:0"><div class="demo-entry-hd"><span>'+m.ic+' '+m.lbl+'</span><span class="demo-entry-time">'+e.dt.slice(11,16)+'</span></div><div class="demo-entry-detail">'+entryDetail(e)+'</div></div></div>';
+    return '<div class="ad-ent"><span class="ad-time">'+e.dt.slice(11,16)+'</span><span class="tl-ic" style="--c:'+m.col+'">'+m.ic+'</span><div class="ad-ent-txt"><b>'+m.lbl+'</b><span>'+entryDetail(e)+'</span></div><svg class="ic ad-chev"><use href="#i-chev"/></svg></div>';
   }).join('');
 }
 function demoChangeDay(delta){renderDemoToday(Math.max(0,Math.min(DEMO_DAYS-1,demoDay+delta)));}
@@ -1144,12 +1280,12 @@ function demoSwitchChart(type){
         scales:{x:xScale,y:Object.assign({},yScale,{position:'left',min:0,ticks:{color:'#e07a2f',stepSize:1,font:{size:10}}}),y2:{position:'right',min:1,max:7,ticks:{color:'#6d5bd0',font:{size:10}},grid:{drawOnChartArea:false}}}}};
     summary.innerHTML='<div class="sum-row">'+sumItem(sum(cnt),'Total Entries','var(--amber)')+sumItem((Math.round(avg(av)*10)/10),'Avg Bristol Type','var(--purple)')+sumItem(days.length,'Days logged','var(--blue)')+'</div><div class="sum-note">1–2 Constipation · 3–4 Normal · 5–7 Loose/Diarrhea</div>';
   }else{
-    var map={weight:['Weight','kg','#1f9d6a',function(d){return d.weight;}],sleep:['Sleep','hours','#6d5bd0',function(d){return d.sleep;}],calories:['Calories','kcal','#e07a2f',function(d){return d.kcal;}],water:['Water','ml','#2f7fd6',function(d){return d.water;}],mood:['Mood','score 1–5','#d14d7d',function(d){return d.moodScore;}]};
+    var map={weight:['Weight','kg','#1F8F63',function(d){return d.weight;}],sleep:['Sleep','hours','#6d5bd0',function(d){return d.sleep;}],calories:['Calories','kcal','#e07a2f',function(d){return d.kcal;}],water:['Water','ml','#2f7fd6',function(d){return d.water;}],mood:['Mood','score 1–5','#d14d7d',function(d){return d.moodScore;}]};
     var m=map[type],vals=days.map(m[3]);
     title.innerHTML='<strong>'+m[0]+'</strong><span>'+m[1]+'</span>';
     var y=Object.assign({},yScale);
     if(type==='mood')y=Object.assign({},yScale,{min:1,max:5,ticks:{color:DEMO_MUTED,stepSize:1,font:{size:10}}});
-    cfg={type:'line',data:{labels:labels,datasets:[{data:vals,borderColor:m[2],backgroundColor:m[2]+'22',fill:true,tension:.3,pointRadius:3,borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:xScale,y:y}}};
+    cfg={type:'line',data:{labels:labels,datasets:[{data:vals,borderColor:m[2],backgroundColor:m[2]+'22',fill:true,tension:.3,pointRadius:2.5,pointBackgroundColor:'#fff',borderWidth:2.5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:xScale,y:y}}};
     var a=Math.round(avg(vals)*10)/10;
     summary.innerHTML='<div class="sum-row">'+sumItem(a.toLocaleString('en-US'),'Average','var(--green)')+sumItem(Math.max.apply(null,vals).toLocaleString('en-US'),'Max','var(--blue)')+sumItem(Math.min.apply(null,vals).toLocaleString('en-US'),'Min','var(--amber)')+'</div>';
   }
@@ -1261,7 +1397,7 @@ function renderAI(){
       bl('Short nights (under 6.5h) tend to coincide with a "Tired" mood and more fatigue.'))+
     sec('Things worth watching',
       bl('The link between rich, dairy-based dinners and next-day bloating is consistent enough to keep an eye on — it\'s an association, not proof of cause.')+
-      bl('Water was below 1,500ml on '+lowWater+' days, usually with darker urine (Armstrong 4–5).'))+
+      (lowWater?bl('Water was below 1,500ml on '+lowWater+' day'+(lowWater>1?'s':'')+', usually with darker urine (Armstrong 4–5).'):bl('Water stayed at 1,500ml or more every day, and urine was mostly pale (Armstrong 2–3).')))+
     sec('Questions to discuss with a professional',
       bl('Could a supervised lactose-intolerance test help clarify the pattern after dairy-heavy dinners?')+
       bl('Is the fat content of a meal, rather than dairy itself, worth considering as a factor?'))+
