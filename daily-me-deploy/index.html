@@ -4572,10 +4572,10 @@ function switchCommTab(tab){
 // Shared links always use the Sanolyze address. The old daily-me-app-rose address keeps working
 // (installed home-screen apps, old invites), but new links shouldn't show the old name.
 // Preview deployments and local testing keep their own address.
-var SHARE_ORIGIN='https://sanolyze.vercel.app';
+var SHARE_ORIGIN='https://app.sanolyze.com';
 function shareOrigin(){
   var h=location.hostname;
-  return (h==='daily-me-app-rose.vercel.app'||h==='sanolyze.vercel.app')?SHARE_ORIGIN:location.origin;
+  return (h==='daily-me-app-rose.vercel.app'||h==='sanolyze.vercel.app'||h==='app.sanolyze.com')?SHARE_ORIGIN:location.origin;
 }
 function showInviteModal(){
   var uid=window.currentUser?window.currentUser.uid:'';

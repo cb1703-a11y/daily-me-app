@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
-    { "source": "/api/ai-proxy", "destination": "https://sanolyze.vercel.app/api/ai-proxy" }
+    { "source": "/api/ai-proxy", "destination": "https://app.sanolyze.com/api/ai-proxy" }
   ],
   "headers": [
     { "source": "/", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] }
