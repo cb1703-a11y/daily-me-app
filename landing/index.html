@@ -1,22 +1,23 @@
 <!DOCTYPE html>
-<!-- Sanolyze Landing build: 2026-12-10 (demo in app look) -->
+<!-- Sanolyze Landing build: 2026-12-10b (5 languages: en/de/es/fr/vi, see i18n.js) -->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<meta name="description" content="Sanolyze — Log your day, find the patterns behind your gut symptoms. Free to start. Not a diagnostic tool."/>
+<meta name="description" data-i18n-attr="content:meta_desc" content="Sanolyze — Log your day, find the patterns behind your gut symptoms. Free to start. Not a diagnostic tool."/>
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)"/>
 <meta name="theme-color" content="#0f1613" media="(prefers-color-scheme: dark)"/>
 <meta name="color-scheme" content="light dark"/>
 <link rel="icon" type="image/svg+xml" href="/icon.svg"/>
 <link rel="apple-touch-icon" href="/apple-touch-icon.png"/>
-<meta property="og:title" content="Sanolyze — Find the patterns behind your symptoms"/>
-<meta property="og:description" content="Log meals, sleep, symptoms and daily habits in 30 seconds. Sanolyze finds patterns across your history so you can stop guessing."/>
+<meta property="og:title" data-i18n-attr="content:meta_title" content="Sanolyze — Find the patterns behind your symptoms"/>
+<meta property="og:description" data-i18n-attr="content:og_desc" content="Log meals, sleep, symptoms and daily habits in 30 seconds. Sanolyze finds patterns across your history so you can stop guessing."/>
 <meta property="og:image" content="https://app.sanolyze.com/icon-512.png"/>
 <title>Sanolyze — Find the patterns behind your symptoms</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="/i18n.js"></script>
 <style>
 :root{
   /* Sanolyze 2026-12: light by default, dark follows the device setting */
@@ -449,6 +450,12 @@ h2{font-weight:800;font-size:clamp(32px,4.8vw,56px);line-height:1.04;letter-spac
 .top-links a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:600;}
 .top-links a:hover{color:var(--text);}
 @media(max-width:640px){.top-links{display:none;}.top-in .btn{margin-left:auto;}}
+.lang-pick{position:relative;display:inline-flex;align-items:center;gap:4px;color:var(--muted);border:1px solid var(--border);border-radius:999px;padding:0 8px 0 10px;height:36px;cursor:pointer;flex-shrink:0;}
+.lang-pick:hover{color:var(--text);border-color:var(--muted);}
+.lang-pick .ic{width:16px;height:16px;}
+.lang-pick select{appearance:none;-webkit-appearance:none;background:transparent;border:0;color:inherit;font:600 13px var(--sans);padding:0 2px;cursor:pointer;outline:none;}
+.lang-pick select option{color:#14201B;}
+@media(max-width:640px){.lang-pick{margin-left:auto;}.top-in .lang-pick + .btn{margin-left:0;}.top-in{gap:10px;}}
 /* phone frame */
 .ph{position:relative;width:100%;aspect-ratio:390/844;border-radius:44px;background:#14201B;padding:10px;box-shadow:0 40px 70px -30px rgba(20,32,27,.45);}
 .ph img{display:block;width:100%;height:100%;object-fit:cover;object-position:top;border-radius:35px;}
@@ -706,8 +713,9 @@ body.v-b .step .num{font-size:84px;}
 <header class="top">
   <div class="wrap top-in">
     <a class="brand" href="#" aria-label="Sanolyze"><svg class="brand-mark" aria-hidden="true"><use href="#logo"/></svg>Sanolyze</a>
-    <div class="top-links"><a href="#how">How it works</a><a href="#demo">Demo</a><a href="#pricing">Pricing</a></div>
-    <a class="btn btn-sm" href="https://app.sanolyze.com">Start free</a>
+    <div class="top-links"><a href="#how" data-i18n="nav_how">How it works</a><a href="#demo" data-i18n="nav_demo">Demo</a><a href="#pricing" data-i18n="nav_pricing">Pricing</a></div>
+    <label class="lang-pick"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg><select id="lang-select" aria-label="Language" data-i18n-attr="aria-label:lang_label" onchange="lpSetLang(this.value,true)"><option value="en">EN</option><option value="de">DE</option><option value="es">ES</option><option value="fr">FR</option><option value="vi">VI</option></select></label>
+    <a class="btn btn-sm" href="https://app.sanolyze.com" data-i18n="cta_start">Start free</a>
   </div>
 </header>
 
@@ -715,14 +723,14 @@ body.v-b .step .num{font-size:84px;}
 <section class="hx">
   <div class="wrap hx-grid">
     <div class="hx-txt">
-      <div class="kicker">Gut symptoms, decoded</div>
-      <h1>Your gut keeps a diary. Now you can <span class="acc">read it.</span></h1>
-      <p class="lead">Log meals, sleep, symptoms and habits in about 30 seconds a day. Sanolyze finds the patterns in your own history.</p>
+      <div class="kicker" data-i18n="hero_kicker">Gut symptoms, decoded</div>
+      <h1 data-i18n="hero_h1">Your gut keeps a diary. Now you can <span class="acc">read it.</span></h1>
+      <p class="lead" data-i18n="hero_lead">Log meals, sleep, symptoms and habits in about 30 seconds a day. Sanolyze finds the patterns in your own history.</p>
       <div class="btns">
-        <a class="btn" href="https://app.sanolyze.com">Start tracking free <span aria-hidden="true">→</span></a>
-        <a class="btn btn-ghost" href="#demo">See the demo</a>
+        <a class="btn" href="https://app.sanolyze.com" data-i18n="cta_track">Start tracking free <span aria-hidden="true">→</span></a>
+        <a class="btn btn-ghost" href="#demo" data-i18n="hero_demo">See the demo</a>
       </div>
-      <p class="trust">Free to start · Private · No ads · Not a diagnostic tool</p>
+      <p class="trust" data-i18n="hero_trust">Free to start · Private · No ads · Not a diagnostic tool</p>
     </div>
     <div class="hx-pic" aria-hidden="true">
       <div class="ph ph-back"><img src="img/logsheet.webp" alt=""/></div>
@@ -734,29 +742,29 @@ body.v-b .step .num{font-size:84px;}
 <!-- PATTERN -->
 <section class="band band-mint">
   <div class="wrap narrow center">
-    <div class="kicker">What Sanolyze actually finds</div>
-    <p class="quote">On <span class="hl">7 of 9 days</span> when sleep was under <span class="hl">6.5 hours</span>, bloating was rated <span class="hl">6/10 or higher.</span></p>
-    <p class="small">A pattern in your own logged history. Not a diagnosis, and not proof that one thing causes the other.</p>
+    <div class="kicker" data-i18n="pat_kicker">What Sanolyze actually finds</div>
+    <p class="quote" data-i18n="pat_quote">On <span class="hl">7 of 9 days</span> when sleep was under <span class="hl">6.5 hours</span>, bloating was rated <span class="hl">6/10 or higher.</span></p>
+    <p class="small" data-i18n="pat_small">A pattern in your own logged history. Not a diagnosis, and not proof that one thing causes the other.</p>
   </div>
 </section>
 
 <!-- STEPS -->
 <section class="band" id="how">
   <div class="wrap">
-    <div class="kicker">How it works</div>
-    <h2>Three steps. One habit.</h2>
+    <div class="kicker" data-i18n="how_kicker">How it works</div>
+    <h2 data-i18n="how_h2">Three steps. One habit.</h2>
     <div class="steps">
       <article class="step">
-        <div class="step-txt"><div class="num">1</div><h3>Log it in seconds.</h3><p>Tap the plus, pick a tile, done. The things you log often turn into one-tap shortcuts.</p></div>
-        <div class="step-pic"><div class="ph"><img src="img/logsheet.webp" alt="Sanolyze log sheet with shortcuts and tiles"/></div></div>
+        <div class="step-txt"><div class="num">1</div><h3 data-i18n="s1_h">Log it in seconds.</h3><p data-i18n="s1_p">Tap the plus, pick a tile, done. The things you log often turn into one-tap shortcuts.</p></div>
+        <div class="step-pic"><div class="ph"><img src="img/logsheet.webp" alt="Sanolyze log sheet with shortcuts and tiles" data-i18n-attr="alt:alt_logsheet"/></div></div>
       </article>
       <article class="step">
-        <div class="step-txt"><div class="num">2</div><h3>See what’s behind it.</h3><p>Trends and simple questions show what tends to happen before your symptoms.</p></div>
-        <div class="step-pic"><div class="ph"><img src="img/stoolchart2.webp" alt="Sanolyze insights with trend chart and guided questions"/></div></div>
+        <div class="step-txt"><div class="num">2</div><h3 data-i18n="s2_h">See what’s behind it.</h3><p data-i18n="s2_p">Trends and simple questions show what tends to happen before your symptoms.</p></div>
+        <div class="step-pic"><div class="ph"><img src="img/stoolchart2.webp" alt="Sanolyze insights with trend chart and guided questions" data-i18n-attr="alt:alt_insights"/></div></div>
       </article>
       <article class="step">
-        <div class="step-txt"><div class="num">3</div><h3>Bring it to your doctor.</h3><p>Turn weeks of notes into a clear PDF for your next appointment. The report is free.</p></div>
-        <div class="step-pic"><div class="ph"><img src="img/report.webp" alt="Sanolyze report screen"/></div></div>
+        <div class="step-txt"><div class="num">3</div><h3 data-i18n="s3_h">Bring it to your doctor.</h3><p data-i18n="s3_p">Turn weeks of notes into a clear PDF for your next appointment. The report is free.</p></div>
+        <div class="step-pic"><div class="ph"><img src="img/report.webp" alt="Sanolyze report screen" data-i18n-attr="alt:alt_report"/></div></div>
       </article>
     </div>
   </div>
@@ -765,23 +773,23 @@ body.v-b .step .num{font-size:84px;}
 <!-- WHAT YOU LOG -->
 <section class="band band-soft">
   <div class="wrap">
-    <div class="kicker">Everything in one place</div>
-    <h2>Log what matters to your gut.</h2>
+    <div class="kicker" data-i18n="log_kicker">Everything in one place</div>
+    <h2 data-i18n="log_h2">Log what matters to your gut.</h2>
     <div class="tags">
-      <span class="tag"><svg class="ic"><use href="#i-gut"/></svg>Gut (Bristol scale)</span>
-      <span class="tag"><svg class="ic"><use href="#i-plate"/></svg>Meals &amp; macros</span>
-      <span class="tag"><svg class="ic"><use href="#i-drop"/></svg>Drinks</span>
-      <span class="tag"><svg class="ic"><use href="#i-sleep"/></svg>Sleep</span>
-      <span class="tag"><svg class="ic"><use href="#i-mood"/></svg>Mood</span>
-      <span class="tag"><svg class="ic"><use href="#i-move"/></svg>Activity</span>
-      <span class="tag"><svg class="ic"><use href="#i-scale"/></svg>Weight</span>
-      <span class="tag"><svg class="ic"><use href="#i-pill"/></svg>Meds</span>
-      <span class="tag"><svg class="ic"><use href="#i-cross"/></svg>Symptoms</span>
+      <span class="tag"><svg class="ic"><use href="#i-gut"/></svg><span data-i18n="tag_gut">Gut (Bristol scale)</span></span>
+      <span class="tag"><svg class="ic"><use href="#i-plate"/></svg><span data-i18n="tag_meals">Meals &amp; macros</span></span>
+      <span class="tag"><svg class="ic"><use href="#i-drop"/></svg><span data-i18n="tag_drinks">Drinks</span></span>
+      <span class="tag"><svg class="ic"><use href="#i-sleep"/></svg><span data-i18n="tag_sleep">Sleep</span></span>
+      <span class="tag"><svg class="ic"><use href="#i-mood"/></svg><span data-i18n="tag_mood">Mood</span></span>
+      <span class="tag"><svg class="ic"><use href="#i-move"/></svg><span data-i18n="tag_activity">Activity</span></span>
+      <span class="tag"><svg class="ic"><use href="#i-scale"/></svg><span data-i18n="tag_weight">Weight</span></span>
+      <span class="tag"><svg class="ic"><use href="#i-pill"/></svg><span data-i18n="tag_meds">Meds</span></span>
+      <span class="tag"><svg class="ic"><use href="#i-cross"/></svg><span data-i18n="tag_symptoms">Symptoms</span></span>
     </div>
     <div class="feats">
-      <div class="feat"><span class="bento-icon"><svg class="ic"><use href="#i-camera"/></svg></span><h3>Snap your meal</h3><p>A photo is enough. AI estimates calories, protein, fat and carbs.</p></div>
-      <div class="feat"><span class="bento-icon"><svg class="ic"><use href="#i-chat"/></svg></span><h3>Ask your own data</h3><p>“How was my sleep this week?” Answers come from your log, not generic advice.</p></div>
-      <div class="feat"><span class="bento-icon"><svg class="ic"><use href="#i-globe"/></svg></span><h3>Five languages</h3><p>English, German, Spanish, French and Vietnamese, reports included.</p></div>
+      <div class="feat"><span class="bento-icon"><svg class="ic"><use href="#i-camera"/></svg></span><h3 data-i18n="f_photo_h">Snap your meal</h3><p data-i18n="f_photo_p">A photo is enough. AI estimates calories, protein, fat and carbs.</p></div>
+      <div class="feat"><span class="bento-icon"><svg class="ic"><use href="#i-chat"/></svg></span><h3 data-i18n="f_ask_h">Ask your own data</h3><p data-i18n="f_ask_p">“How was my sleep this week?” Answers come from your log, not generic advice.</p></div>
+      <div class="feat"><span class="bento-icon"><svg class="ic"><use href="#i-globe"/></svg></span><h3 data-i18n="f_lang_h">Five languages</h3><p data-i18n="f_lang_p">English, German, Spanish, French and Vietnamese, reports included.</p></div>
     </div>
   </div>
 </section>
@@ -789,37 +797,37 @@ body.v-b .step .num{font-size:84px;}
 <!-- DEMO -->
 <section class="band" id="demo">
   <div class="wrap">
-    <div class="kicker">Try it</div>
-    <h2>A month of data, ready to explore.</h2>
-    <p class="lead lead-dark">A simulated account after 30 days of logging. Click through the day, the trends and the reports.</p>
+    <div class="kicker" data-i18n="demo_kicker">Try it</div>
+    <h2 data-i18n="demo_h2">A month of data, ready to explore.</h2>
+    <p class="lead lead-dark" data-i18n="demo_lead">A simulated account after 30 days of logging. Click through the day, the trends and the reports.</p>
 <div class="sample-report app-demo">
       <div class="ad-top">
         <div>
           <div class="ad-title" id="demo-title">Today</div>
           <div class="ad-sub" id="demo-sub"></div>
         </div>
-        <span class="streak-pill"><svg class="ic"><use href="#i-trophy"/></svg> 30 day streak</span>
+        <span class="streak-pill"><svg class="ic"><use href="#i-trophy"/></svg> <span data-i18n="demo_streak">30 day streak</span></span>
       </div>
-      <div class="ad-meta"><span class="ad-avatar">DA</span><span><strong>Demo account</strong> · simulated data · 30 days · Lactose intolerance (suspected)</span></div>
+      <div class="ad-meta"><span class="ad-avatar">DA</span><span data-i18n="demo_meta"><strong>Demo account</strong> · simulated data · 30 days · Lactose intolerance (suspected)</span></div>
 
       <div class="sample-tabbar ad-nav" role="tablist">
-        <button class="sample-tab-btn active" data-tab="today" onclick="switchSampleTab('today')"><svg class="ic"><use href="#i-home"/></svg> Today</button>
-        <button class="sample-tab-btn" data-tab="trends" onclick="switchSampleTab('trends')"><svg class="ic"><use href="#i-chart"/></svg> Insights</button>
-        <button class="sample-tab-btn" data-tab="report" onclick="switchSampleTab('report')"><svg class="ic"><use href="#i-file"/></svg> Reports</button>
+        <button class="sample-tab-btn active" data-tab="today" onclick="switchSampleTab('today')"><svg class="ic"><use href="#i-home"/></svg> <span data-i18n="tab_today">Today</span></button>
+        <button class="sample-tab-btn" data-tab="trends" onclick="switchSampleTab('trends')"><svg class="ic"><use href="#i-chart"/></svg> <span data-i18n="tab_insights">Insights</span></button>
+        <button class="sample-tab-btn" data-tab="report" onclick="switchSampleTab('report')"><svg class="ic"><use href="#i-file"/></svg> <span data-i18n="tab_reports">Reports</span></button>
       </div>
 
       <!-- TODAY -->
       <div class="sample-panel active" id="sample-panel-today">
         <div class="ad-strip">
-          <button class="ad-arrow" id="demo-prev-btn" onclick="demoChangeDay(-1)" aria-label="Previous day"><svg class="ic"><use href="#i-chevl"/></svg></button>
+          <button class="ad-arrow" id="demo-prev-btn" onclick="demoChangeDay(-1)" aria-label="Previous day" data-i18n-attr="aria-label:aria_prev"><svg class="ic"><use href="#i-chevl"/></svg></button>
           <div class="daystrip" id="demo-strip"></div>
-          <button class="ad-arrow" id="demo-next-btn" onclick="demoChangeDay(1)" aria-label="Next day"><svg class="ic"><use href="#i-chev"/></svg></button>
+          <button class="ad-arrow" id="demo-next-btn" onclick="demoChangeDay(1)" aria-label="Next day" data-i18n-attr="aria-label:aria_next"><svg class="ic"><use href="#i-chev"/></svg></button>
         </div>
         <div class="today-layout">
           <div>
             <div class="rings" id="demo-rings"></div>
             <div class="demo-card">
-              <div class="demo-card-title">Calories &amp; Macros <span id="demo-macro-meals"></span></div>
+              <div class="demo-card-title"><span data-i18n="macros_title">Calories &amp; Macros</span> <span id="demo-macro-meals"></span></div>
               <div class="macro-wrap">
                 <div class="macro-donut">
                   <canvas id="demo-macro-pie" aria-label="Macro distribution donut chart" role="img"></canvas>
@@ -827,13 +835,13 @@ body.v-b .step .num{font-size:84px;}
                 </div>
                 <div class="macro-legend-rows" id="demo-macro-legend"></div>
               </div>
-              <div class="macro-foot">Protein, fat &amp; carbs are filled in automatically by AI Estimate or the photo scanner.</div>
+              <div class="macro-foot" data-i18n="macro_foot">Protein, fat &amp; carbs are filled in automatically by AI Estimate or the photo scanner.</div>
             </div>
             <div id="demo-pattern"></div>
             <div id="demo-alerts"></div>
           </div>
           <div>
-            <div class="demo-h">Entries</div>
+            <div class="demo-h" data-i18n="entries_h">Entries</div>
             <div class="demo-card ent-card" id="demo-today-log"></div>
           </div>
         </div>
@@ -843,39 +851,39 @@ body.v-b .step .num{font-size:84px;}
       <div class="sample-panel" id="sample-panel-trends">
         <div class="sample-stats" id="demo-stats"></div>
         <div class="chip-row" id="demo-period-chips">
-          <button class="chip" data-days="7" onclick="demoSetPeriod(7)">Last 7 days</button>
-          <button class="chip" data-days="14" onclick="demoSetPeriod(14)">14 days</button>
-          <button class="chip active" data-days="30" onclick="demoSetPeriod(30)">30 days</button>
+          <button class="chip" data-days="7" onclick="demoSetPeriod(7)" data-i18n="per_7">Last 7 days</button>
+          <button class="chip" data-days="14" onclick="demoSetPeriod(14)" data-i18n="per_14">14 days</button>
+          <button class="chip active" data-days="30" onclick="demoSetPeriod(30)" data-i18n="per_30">30 days</button>
         </div>
-        <div class="demo-hint">Pick a specific metric:</div>
+        <div class="demo-hint" data-i18n="demo_hint">Pick a specific metric:</div>
         <div class="chip-row" id="demo-chart-tabs">
-          <button class="chip" data-chart="weight" onclick="demoSwitchChart('weight')">Weight</button>
-          <button class="chip" data-chart="sleep" onclick="demoSwitchChart('sleep')">Sleep</button>
-          <button class="chip" data-chart="calories" onclick="demoSwitchChart('calories')">Calories</button>
-          <button class="chip active" data-chart="macros" onclick="demoSwitchChart('macros')">Macros</button>
-          <button class="chip" data-chart="water" onclick="demoSwitchChart('water')">Water</button>
-          <button class="chip" data-chart="mood" onclick="demoSwitchChart('mood')">Mood</button>
-          <button class="chip" data-chart="stool" onclick="demoSwitchChart('stool')">Stool</button>
+          <button class="chip" data-chart="weight" onclick="demoSwitchChart('weight')" data-i18n="ch_weight">Weight</button>
+          <button class="chip" data-chart="sleep" onclick="demoSwitchChart('sleep')" data-i18n="ch_sleep">Sleep</button>
+          <button class="chip" data-chart="calories" onclick="demoSwitchChart('calories')" data-i18n="ch_calories">Calories</button>
+          <button class="chip active" data-chart="macros" onclick="demoSwitchChart('macros')" data-i18n="ch_macros">Macros</button>
+          <button class="chip" data-chart="water" onclick="demoSwitchChart('water')" data-i18n="ch_water">Water</button>
+          <button class="chip" data-chart="mood" onclick="demoSwitchChart('mood')" data-i18n="ch_mood">Mood</button>
+          <button class="chip" data-chart="stool" onclick="demoSwitchChart('stool')" data-i18n="ch_stool">Stool</button>
         </div>
         <div class="macro-subtoggle" id="demo-macro-toggle">
-          <button class="chip active" data-mm="grams" onclick="demoSetMacroMode('grams')">Grams</button>
-          <button class="chip" data-mm="percent" onclick="demoSetMacroMode('percent')">% Split</button>
+          <button class="chip active" data-mm="grams" onclick="demoSetMacroMode('grams')" data-i18n="mm_grams">Grams</button>
+          <button class="chip" data-mm="percent" onclick="demoSetMacroMode('percent')" data-i18n="mm_split">% Split</button>
         </div>
         <div class="chart-box">
           <div class="chart-title" id="demo-chart-title"></div>
           <div class="chart-holder"><canvas id="demo-chart-canvas" role="img" aria-label="Trend chart"></canvas></div>
         </div>
-        <div class="demo-h">Summary</div>
+        <div class="demo-h" data-i18n="summary_h">Summary</div>
         <div class="demo-card" id="demo-chart-summary"></div>
         <div class="demo-card">
-          <div class="demo-card-title" style="margin-bottom:12px;"><span class="q-head"><svg class="ic"><use href="#i-search"/></svg> What would you like to understand?</span></div>
+          <div class="demo-card-title" style="margin-bottom:12px;"><span class="q-head"><svg class="ic"><use href="#i-search"/></svg> <span data-i18n="q_head">What would you like to understand?</span></span></div>
           <div class="chip-row" style="margin-bottom:0;" id="demo-questions">
-            <button class="q-chip" data-q="sleep-gut" onclick="demoAnswer('sleep-gut')">How does sleep relate to my gut?</button>
-            <button class="q-chip" data-q="before-symptoms" onclick="demoAnswer('before-symptoms')">What happens before my symptoms?</button>
-            <button class="q-chip" data-q="best-worst" onclick="demoAnswer('best-worst')">Which days are my best/worst?</button>
-            <button class="q-chip" data-q="what-changed" onclick="demoAnswer('what-changed')">What changed?</button>
-            <button class="q-chip" data-q="foods-symptom-days" onclick="demoAnswer('foods-symptom-days')">What foods appear on symptom days?</button>
-            <button class="q-chip" data-q="attention" onclick="demoAnswer('attention')">What should I pay attention to?</button>
+            <button class="q-chip" data-q="sleep-gut" onclick="demoAnswer('sleep-gut')" data-i18n="q_sleep_gut">How does sleep relate to my gut?</button>
+            <button class="q-chip" data-q="before-symptoms" onclick="demoAnswer('before-symptoms')" data-i18n="q_before">What happens before my symptoms?</button>
+            <button class="q-chip" data-q="best-worst" onclick="demoAnswer('best-worst')" data-i18n="q_best">Which days are my best/worst?</button>
+            <button class="q-chip" data-q="what-changed" onclick="demoAnswer('what-changed')" data-i18n="q_changed">What changed?</button>
+            <button class="q-chip" data-q="foods-symptom-days" onclick="demoAnswer('foods-symptom-days')" data-i18n="q_foods">What foods appear on symptom days?</button>
+            <button class="q-chip" data-q="attention" onclick="demoAnswer('attention')" data-i18n="q_attention">What should I pay attention to?</button>
           </div>
           <div class="insight-box" id="demo-insight"></div>
         </div>
@@ -884,17 +892,17 @@ body.v-b .step .num{font-size:84px;}
       <!-- REPORT -->
       <div class="sample-panel" id="sample-panel-report">
         <div class="rmodes" id="demo-rmodes">
-          <button class="rmode" data-mode="overview" onclick="demoReportMode('overview')"><span class="mode-ic" style="--c:var(--green)"><svg class="ic"><use href="#i-list"/></svg></span><span class="rmode-t">Overview <span class="free-pill">Free</span></span><span class="rmode-s">One row per day · PDF &amp; Excel</span></button>
-          <button class="rmode" data-mode="chrono" onclick="demoReportMode('chrono')"><span class="mode-ic" style="--c:var(--blue)"><svg class="ic"><use href="#i-clock"/></svg></span><span class="rmode-t">Chronological <span class="free-pill">Free</span></span><span class="rmode-s">Daily flow of entries · PDF &amp; Excel</span></button>
-          <button class="rmode active" data-mode="ai" onclick="demoReportMode('ai')"><span class="mode-ic" style="--c:var(--purple)"><svg class="ic"><use href="#i-spark"/></svg></span><span class="rmode-t">AI Analysis</span><span class="rmode-s">Patterns &amp; questions for your doctor · PDF</span></button>
-          <button class="rmode" data-mode="chat" onclick="demoReportMode('chat')"><span class="mode-ic" style="--c:var(--coral)"><svg class="ic"><use href="#i-chat"/></svg></span><span class="rmode-t">Chat</span><span class="rmode-s">Ask questions, get answers from your log</span></button>
+          <button class="rmode" data-mode="overview" onclick="demoReportMode('overview')"><span class="mode-ic" style="--c:var(--green)"><svg class="ic"><use href="#i-list"/></svg></span><span class="rmode-t" data-i18n="rm_over_t">Overview <span class="free-pill">Free</span></span><span class="rmode-s" data-i18n="rm_over_s">One row per day · PDF &amp; Excel</span></button>
+          <button class="rmode" data-mode="chrono" onclick="demoReportMode('chrono')"><span class="mode-ic" style="--c:var(--blue)"><svg class="ic"><use href="#i-clock"/></svg></span><span class="rmode-t" data-i18n="rm_chrono_t">Chronological <span class="free-pill">Free</span></span><span class="rmode-s" data-i18n="rm_chrono_s">Daily flow of entries · PDF &amp; Excel</span></button>
+          <button class="rmode active" data-mode="ai" onclick="demoReportMode('ai')"><span class="mode-ic" style="--c:var(--purple)"><svg class="ic"><use href="#i-spark"/></svg></span><span class="rmode-t" data-i18n="rm_ai_t">AI Analysis</span><span class="rmode-s" data-i18n="rm_ai_s">Patterns &amp; questions for your doctor · PDF</span></button>
+          <button class="rmode" data-mode="chat" onclick="demoReportMode('chat')"><span class="mode-ic" style="--c:var(--coral)"><svg class="ic"><use href="#i-chat"/></svg></span><span class="rmode-t" data-i18n="rm_chat_t">Chat</span><span class="rmode-s" data-i18n="rm_chat_s">Ask questions, get answers from your log</span></button>
         </div>
         <div id="demo-report-body"></div>
       </div>
 
       <div class="sample-cta-row">
-        <p>This is simulated demo data, not a real person's health record — built to show the app filled in.</p>
-        <a href="https://app.sanolyze.com" class="btn btn-sm">Create your own <span aria-hidden="true">→</span></a>
+        <p data-i18n="demo_note">This is simulated demo data, not a real person's health record — built to show the app filled in.</p>
+        <a href="https://app.sanolyze.com" class="btn btn-sm" data-i18n="demo_cta">Create your own <span aria-hidden="true">→</span></a>
       </div>
     </div>
   </div>
@@ -903,56 +911,56 @@ body.v-b .step .num{font-size:84px;}
 <!-- PRICING -->
 <section class="band band-soft" id="pricing">
   <div class="wrap">
-    <div class="kicker">Pricing</div>
-    <h2>Free to start. Free to stay.</h2>
+    <div class="kicker" data-i18n="pr_kicker">Pricing</div>
+    <h2 data-i18n="pr_h2">Free to start. Free to stay.</h2>
 <div class="price-grid">
       <div class="price-card">
-        <div class="price-name">Free</div>
-        <div class="price-sub">Everything you need to track and understand your day.</div>
+        <div class="price-name" data-i18n="pr_free">Free</div>
+        <div class="price-sub" data-i18n="pr_free_sub">Everything you need to track and understand your day.</div>
         <ul class="checks">
-          <li>Unlimited daily logging (gut, food, drink, sleep, activity, mood, meds, weight)</li>
-          <li>Manual calorie &amp; macro entry</li>
-          <li>Today dashboard with macro donut, pattern teaser &amp; alerts</li>
-          <li>Trend charts &amp; guided questions</li>
-          <li>Doctor-ready PDF &amp; Excel reports</li>
-          <li>15 AI uses a month to try photo scans, analysis &amp; chat</li>
-          <li>Streaks &amp; Circle (social accountability)</li>
-          <li>5 languages</li>
+          <li data-i18n="pr_f1">Unlimited daily logging (gut, food, drink, sleep, activity, mood, meds, weight)</li>
+          <li data-i18n="pr_f2">Manual calorie &amp; macro entry</li>
+          <li data-i18n="pr_f3">Today dashboard with macro donut, pattern teaser &amp; alerts</li>
+          <li data-i18n="pr_f4">Trend charts &amp; guided questions</li>
+          <li data-i18n="pr_f5">Doctor-ready PDF &amp; Excel reports</li>
+          <li data-i18n="pr_f6">15 AI uses a month to try photo scans, analysis &amp; chat</li>
+          <li data-i18n="pr_f7">Streaks &amp; Circle (social accountability)</li>
+          <li data-i18n="pr_f8">5 languages</li>
         </ul>
       </div>
       <div class="price-card plus">
         <div class="price-name">Sanolyze Plus</div>
-        <div class="price-sub">For people who lean on the AI every day.</div>
+        <div class="price-sub" data-i18n="pr_plus_sub">For people who lean on the AI every day.</div>
         <ul class="checks">
-          <li>Unlimited photo meal scans</li>
-          <li>Unlimited AI calorie &amp; macro estimates</li>
-          <li>AI health analysis for any period</li>
-          <li>Chat with your data</li>
-          <li>Macro backfill for past meals</li>
+          <li data-i18n="pr_p1">Unlimited photo meal scans</li>
+          <li data-i18n="pr_p2">Unlimited AI calorie &amp; macro estimates</li>
+          <li data-i18n="pr_p3">AI health analysis for any period</li>
+          <li data-i18n="pr_p4">Chat with your data</li>
+          <li data-i18n="pr_p5">Macro backfill for past meals</li>
         </ul>
       </div>
     </div>
 
     <div class="privacy">
-      <div><span class="bento-icon"><svg class="ic"><use href="#i-lock"/></svg></span><h3>Private by design</h3><p>Stored in your own account. Never sold, never shown to advertisers.</p></div>
-      <div><span class="bento-icon"><svg class="ic"><use href="#i-spark"/></svg></span><h3>AI only when you ask</h3><p>Only the data needed for your question is sent, and it isn’t used to train models.</p></div>
-      <div><span class="bento-icon"><svg class="ic"><use href="#i-file"/></svg></span><h3>Delete anytime</h3><p>Remove any entry, or your whole account, from the You tab.</p></div>
+      <div><span class="bento-icon"><svg class="ic"><use href="#i-lock"/></svg></span><h3 data-i18n="pv1_h">Private by design</h3><p data-i18n="pv1_p">Stored in your own account. Never sold, never shown to advertisers.</p></div>
+      <div><span class="bento-icon"><svg class="ic"><use href="#i-spark"/></svg></span><h3 data-i18n="pv2_h">AI only when you ask</h3><p data-i18n="pv2_p">Only the data needed for your question is sent, and it isn’t used to train models.</p></div>
+      <div><span class="bento-icon"><svg class="ic"><use href="#i-file"/></svg></span><h3 data-i18n="pv3_h">Delete anytime</h3><p data-i18n="pv3_p">Remove any entry, or your whole account, from the You tab.</p></div>
     </div>
-    <p class="small center" style="margin-top:28px;">Sanolyze helps you keep notes and spot patterns. It does not diagnose or treat any condition.</p>
+    <p class="small center" style="margin-top:28px;" data-i18n="pr_note">Sanolyze helps you keep notes and spot patterns. It does not diagnose or treat any condition.</p>
   </div>
 </section>
 
 <!-- TRY THE AI -->
 <section class="band" id="try-ai">
   <div class="wrap narrow">
-    <div class="kicker">Try it now</div>
-    <h2>Ask the AI about gut health.</h2>
-    <p class="lead lead-dark">No signup needed. Describe a symptom, a meal or a pattern you’ve noticed. <strong id="trial-remaining-note"></strong></p>
+    <div class="kicker" data-i18n="ai_kicker">Try it now</div>
+    <h2 data-i18n="ai_h2">Ask the AI about gut health.</h2>
+    <p class="lead lead-dark"><span data-i18n="ai_lead">No signup needed. Describe a symptom, a meal or a pattern you’ve noticed.</span> <strong id="trial-remaining-note"></strong></p>
 <div style="background:var(--card);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow);padding:20px;margin-top:24px;">
       <div id="trial-messages" style="display:flex;flex-direction:column;gap:10px;max-height:320px;overflow-y:auto;margin-bottom:14px;"></div>
       <div style="display:flex;gap:8px;">
-        <input id="trial-input" type="text" placeholder="e.g. Why might I feel bloated after eating dairy?" style="flex:1;min-width:0;padding:12px 14px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:var(--sans);font-size:14px;outline:none;"/>
-        <button id="trial-send-btn" onclick="sendTrialMessage()" style="padding:12px 20px;background:var(--green);color:var(--on-green);border:none;border-radius:10px;font-family:var(--sans);font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap;">Ask →</button>
+        <input id="trial-input" type="text" placeholder="e.g. Why might I feel bloated after eating dairy?" data-i18n-attr="placeholder:ai_placeholder" style="flex:1;min-width:0;padding:12px 14px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:var(--sans);font-size:14px;outline:none;"/>
+        <button id="trial-send-btn" onclick="sendTrialMessage()" data-i18n="ai_ask" style="padding:12px 20px;background:var(--green);color:var(--on-green);border:none;border-radius:10px;font-family:var(--sans);font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap;">Ask →</button>
       </div>
     </div>
   </div>
@@ -962,9 +970,9 @@ body.v-b .step .num{font-size:84px;}
 <section class="final">
   <div class="wrap final-grid">
     <div>
-      <h2>30 seconds a day. A health history you can <span class="acc">learn from.</span></h2>
-      <p class="lead">Works on any phone or laptop. Add it to your home screen for the full app feel.</p>
-      <a class="btn" href="https://app.sanolyze.com">Start tracking free <span aria-hidden="true">→</span></a>
+      <h2 data-i18n="fin_h2">30 seconds a day. A health history you can <span class="acc">learn from.</span></h2>
+      <p class="lead" data-i18n="fin_lead">Works on any phone or laptop. Add it to your home screen for the full app feel.</p>
+      <a class="btn" href="https://app.sanolyze.com" data-i18n="cta_track">Start tracking free <span aria-hidden="true">→</span></a>
     </div>
     <div class="final-pic" aria-hidden="true"><div class="ph"><img src="img/insights.webp" alt=""/></div></div>
   </div>
@@ -973,7 +981,7 @@ body.v-b .step .num{font-size:84px;}
 <footer class="ft">
   <div class="wrap ft-in">
     <span class="brand"><svg class="brand-mark" aria-hidden="true"><use href="#logo"/></svg>Sanolyze</span>
-    <p>Your personal health diary · <a href="https://app.sanolyze.com">Open the app</a> · Not a medical device</p>
+    <p data-i18n="ft_text">Your personal health diary · <a href="https://app.sanolyze.com">Open the app</a> · Not a medical device</p>
   </div>
 </footer>
 
@@ -989,7 +997,7 @@ var MACRO_COL={protein:'#1f9d6a',fat:'#d4a017',carbs:'#2f7fd6'};
 var MOOD_SCORE={'Great':5,'OK':3,'Low':2,'Anxious':2,'Sick':1,'Tired':2};
 var STOOL_LBL={1:'Hard lumps',2:'Lumpy sausage',3:'Cracked sausage',4:'Smooth sausage',5:'Soft blobs',6:'Mushy',7:'Liquid'};
 var URINE_LBL={1:'Pale straw',2:'Pale yellow',3:'Yellow',4:'Dark yellow',5:'Amber',6:'Honey',7:'Brown',8:'Dark brown'};
-var META={stool:{lbl:'Stool',col:'#9a5b34',ic:'<svg class="ic"><use href="#i-gut"/></svg>'},urine:{lbl:'Urine',col:'#c9a227',ic:'<svg class="ic"><use href="#i-flask"/></svg>'},meal:{lbl:'Meal',col:'#c98a1a',ic:'<svg class="ic"><use href="#i-plate"/></svg>'},drink:{lbl:'Drink',col:'#2f7fd6',ic:'<svg class="ic"><use href="#i-drop"/></svg>'},sport:{lbl:'Sport',col:'#1f9d6a',ic:'<svg class="ic"><use href="#i-move"/></svg>'},feeling:{lbl:'Wellbeing',col:'#d14d7d',ic:'<svg class="ic"><use href="#i-mood"/></svg>'},meds:{lbl:'Meds',col:'#1f6f54',ic:'<svg class="ic"><use href="#i-pill"/></svg>'}};
+var META={stool:{lbl:'m_stool',col:'#9a5b34',ic:'<svg class="ic"><use href="#i-gut"/></svg>'},urine:{lbl:'m_urine',col:'#c9a227',ic:'<svg class="ic"><use href="#i-flask"/></svg>'},meal:{lbl:'m_meal',col:'#c98a1a',ic:'<svg class="ic"><use href="#i-plate"/></svg>'},drink:{lbl:'m_drink',col:'#2f7fd6',ic:'<svg class="ic"><use href="#i-drop"/></svg>'},sport:{lbl:'m_sport',col:'#1f9d6a',ic:'<svg class="ic"><use href="#i-move"/></svg>'},feeling:{lbl:'m_feeling',col:'#d14d7d',ic:'<svg class="ic"><use href="#i-mood"/></svg>'},meds:{lbl:'m_meds',col:'#1f6f54',ic:'<svg class="ic"><use href="#i-pill"/></svg>'}};
 
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 var demoRand=mulberry32(2609);
@@ -997,7 +1005,13 @@ function drand(min,max){return min+demoRand()*(max-min);}
 function dpick(arr){return arr[Math.floor(demoRand()*arr.length)];}
 function pad(n){return String(n).padStart(2,'0');}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
-function fmtShort(d){return d.toLocaleDateString('en-US',{month:'short',day:'numeric'});}
+function fmtShort(d){return d.toLocaleDateString(LOC(),{month:'short',day:'numeric'});}
+function fmtDayLabel(d){return d.toLocaleDateString(LOC(),{weekday:'short',month:'short',day:'numeric'});}
+function num(n){return Number(n).toLocaleString(LOC());}
+function dec(n,k){return Number(n).toLocaleString(LOC(),{minimumFractionDigits:k,maximumFractionDigits:k});}
+function tMood(m){return T('mood_'+m);}function tSym(x){return T('sym_'+x);}function tFood(f){return T(f);}
+function lc(x){return LP_LANG==='de'?x:x.toLocaleLowerCase(LOC());}
+function tSplit(p){return T('abbr_p')+p[0]+' / '+T('abbr_f')+p[1]+' / '+T('abbr_c')+p[2]+'%';}
 function sum(arr,f){return arr.reduce(function(s,x){return s+(f?f(x):x);},0);}
 function avg(arr){return arr.length?sum(arr)/arr.length:null;}
 
@@ -1037,7 +1051,7 @@ var demoData=(function(){
     var e=[];
     // Weight & sleep & mood (wellbeing entry)
     var mood=symptoms.indexOf('Bloating')!==-1?dpick(['Low','Tired','OK']):(lowSleep?'Tired':dpick(['Great','Great','OK']));
-    e.push({type:'feeling',dt:isoAt(d,7,10+(i%7)),mood:mood,sleep:sleep,weight:Math.round(weight*10)/10,weightUnit:'kg',symptoms:symptoms,text:afterDairy&&symptoms.indexOf('Bloating')!==-1?'Rough morning after last night\'s dinner':(lowSleep?'Short night':'')});
+    e.push({type:'feeling',dt:isoAt(d,7,10+(i%7)),mood:mood,sleep:sleep,weight:Math.round(weight*10)/10,weightUnit:'kg',symptoms:symptoms,text:afterDairy&&symptoms.indexOf('Bloating')!==-1?'note_rough':(lowSleep?'note_short':'')});
     // Meals
     e.push(mealEntry(isoAt(d,8,5+(i%20)),'breakfast',dpick(FOOD.breakfast)));
     e.push(mealEntry(isoAt(d,12,30+(i%20)),'lunch',dpick(FOOD.lunch)));
@@ -1067,7 +1081,6 @@ var demoData=(function(){
     var stools=e.filter(function(x){return x.type==='stool';});
     days.push({
       idx:i,date:d,key:key,entries:e,dairyDinner:dairyDinner,
-      dateLabel:d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}),
       sleep:sleep,weight:Math.round(weight*10)/10,mood:mood,moodScore:MOOD_SCORE[mood],symptoms:symptoms,
       water:sum(drinks.filter(function(x){return x.drinkType==='Water';}),function(x){return x.ml;}),
       kcal:sum(meals,function(x){return x.kcal;})+sum(drinks,function(x){return x.kcal;}),
@@ -1093,18 +1106,18 @@ function renderDemoStats(){
   var pct=macroPct(sum(demoData,function(d){return d.protein;}),sum(demoData,function(d){return d.fat;}),sum(demoData,function(d){return d.carbs;}));
   var w=(demoData[DEMO_DAYS-1].weight-demoData[0].weight).toFixed(1);
   document.getElementById('demo-stats').innerHTML=
-    '<div class="sample-stat"><div class="sample-stat-val">'+DEMO_DAYS+'/'+DEMO_DAYS+'</div><div class="sample-stat-lbl">Days logged</div></div>'+
-    '<div class="sample-stat"><div class="sample-stat-val">'+s+'h</div><div class="sample-stat-lbl">Avg sleep</div></div>'+
-    '<div class="sample-stat"><div class="sample-stat-val">'+k.toLocaleString('en-US')+'</div><div class="sample-stat-lbl">Avg kcal · P'+pct[0]+' F'+pct[1]+' C'+pct[2]+'%</div></div>'+
-    '<div class="sample-stat"><div class="sample-stat-val">'+(w>=0?'+':'')+w+'kg</div><div class="sample-stat-lbl">Weight trend</div></div>';
+    '<div class="sample-stat"><div class="sample-stat-val">'+DEMO_DAYS+'/'+DEMO_DAYS+'</div><div class="sample-stat-lbl">'+T('st_days')+'</div></div>'+
+    '<div class="sample-stat"><div class="sample-stat-val">'+dec(s,1)+'h</div><div class="sample-stat-lbl">'+T('st_sleep')+'</div></div>'+
+    '<div class="sample-stat"><div class="sample-stat-val">'+num(k)+'</div><div class="sample-stat-lbl">'+T('st_kcal',tSplit(pct))+'</div></div>'+
+    '<div class="sample-stat"><div class="sample-stat-val">'+(w>=0?'+':'')+dec(w,1)+'kg</div><div class="sample-stat-lbl">'+T('st_weight')+'</div></div>';
 }
 
 var demoTab='today';
 function demoSetHead(){
   var d=demoData[demoDay],t=document.getElementById('demo-title'),sub=document.getElementById('demo-sub');
-  if(demoTab==='today'){t.textContent=demoDay===DEMO_DAYS-1?'Today':(demoDay===DEMO_DAYS-2?'Yesterday':d.date.toLocaleDateString('en-US',{weekday:'long'}));sub.textContent=d.date.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+' · Day '+(demoDay+1)+' of '+DEMO_DAYS;}
-  else if(demoTab==='trends'){t.textContent='Insights';sub.textContent='Trends across the last 30 days';}
-  else{t.textContent='Reports';sub.textContent='For you, or for your doctor';}
+  if(demoTab==='today'){t.textContent=demoDay===DEMO_DAYS-1?T('hd_today'):(demoDay===DEMO_DAYS-2?T('hd_yesterday'):d.date.toLocaleDateString(LOC(),{weekday:'long'}));sub.textContent=d.date.toLocaleDateString(LOC(),{weekday:'long',month:'long',day:'numeric'})+' · '+T('hd_dayof',demoDay+1,DEMO_DAYS);}
+  else if(demoTab==='trends'){t.textContent=T('tab_insights');sub.textContent=T('hd_ins_sub');}
+  else{t.textContent=T('tab_reports');sub.textContent=T('hd_rep_sub');}
 }
 function switchSampleTab(tab){
   document.querySelectorAll('.sample-tab-btn').forEach(function(b){b.classList.toggle('active',b.dataset.tab===tab);});
@@ -1117,13 +1130,13 @@ function switchSampleTab(tab){
 /* ===================== TODAY ===================== */
 var demoDay=DEMO_DAYS-1,demoMacroChart=null;
 function entryDetail(e){
-  if(e.type==='stool')return 'Bristol Type '+e.scale+' — '+e.scaleLabel;
-  if(e.type==='urine')return 'Armstrong '+e.color+'/8 — '+e.colorLabel;
-  if(e.type==='meal')return e.mealType.charAt(0).toUpperCase()+e.mealType.slice(1)+': '+esc(e.text)+' · '+e.kcal+' kcal · <span class="mac">P'+e.protein+' F'+e.fat+' C'+e.carbs+'g</span>';
-  if(e.type==='drink')return e.drinkType+' · '+e.ml+' ml'+(e.kcal?' · '+e.kcal+' kcal':'');
-  if(e.type==='sport')return e.sportType+' · '+e.min+' min';
-  if(e.type==='feeling')return e.mood+(e.text?' · '+esc(e.text):'')+' · '+e.weight+' kg · '+e.sleep+'h sleep'+(e.symptoms.length?' · Symptoms: '+e.symptoms.join(', '):'');
-  if(e.type==='meds')return e.meds.join(', ');
+  if(e.type==='stool')return T('ed_bristol',e.scale,T('st'+e.scale));
+  if(e.type==='urine')return T('ed_armstrong',e.color,T('ur'+e.color));
+  if(e.type==='meal')return T('mt_'+e.mealType)+': '+esc(tFood(e.text))+' · '+num(e.kcal)+' kcal · <span class="mac">'+T('abbr_p')+e.protein+' '+T('abbr_f')+e.fat+' '+T('abbr_c')+e.carbs+'g</span>';
+  if(e.type==='drink')return T('dr_'+e.drinkType)+' · '+num(e.ml)+' ml'+(e.kcal?' · '+e.kcal+' kcal':'');
+  if(e.type==='sport')return T('sp_'+e.sportType)+' · '+e.min+' min';
+  if(e.type==='feeling')return tMood(e.mood)+(e.text?' · '+esc(T(e.text)):'')+' · '+dec(e.weight,1)+' kg · '+T('ed_sleep',num(e.sleep))+(e.symptoms.length?' · '+T('ed_symptoms',e.symptoms.map(tSym).join(', ')):'');
+  if(e.type==='meds')return e.meds.map(function(m){return T('med_'+m);}).join(', ');
   return '';
 }
 var DEMO_RING={water:'#2f7fd6',move:'#1F8F63',sleep:'#6d5bd0'};
@@ -1142,22 +1155,22 @@ function renderDemoToday(idx){
   var s0=Math.max(0,Math.min(DEMO_DAYS-7,idx-3)),strip='';
   for(var i=s0;i<s0+7;i++){
     var dd=demoData[i].date;
-    strip+='<button class="daychip'+(i===idx?' active':'')+'" onclick="renderDemoToday('+i+')"><span>'+dd.toLocaleDateString('en-US',{weekday:'short'})+'</span><b>'+dd.getDate()+'</b><i></i></button>';
+    strip+='<button class="daychip'+(i===idx?' active':'')+'" onclick="renderDemoToday('+i+')"><span>'+dd.toLocaleDateString(LOC(),{weekday:'short'})+'</span><b>'+dd.getDate()+'</b><i></i></button>';
   }
   document.getElementById('demo-strip').innerHTML=strip;
 
   // Rings: water / moved / slept
   var sh=Math.floor(d.sleep),sm=Math.round((d.sleep-sh)*60);
   document.getElementById('demo-rings').innerHTML=
-    demoRing(DEMO_RING.water,d.water/2000,(Math.round(d.water/100)/10)+' L','of 2 L')+
-    demoRing(DEMO_RING.move,(d.sport||0)/30,(d.sport||0)+' min','moved')+
-    demoRing(DEMO_RING.sleep,d.sleep/8,sh+' h'+(sm?' '+pad(sm):''),'slept');
+    demoRing(DEMO_RING.water,d.water/2000,num(Math.round(d.water/100)/10)+' L',T('ring_of2'))+
+    demoRing(DEMO_RING.move,(d.sport||0)/30,(d.sport||0)+' min',T('ring_moved'))+
+    demoRing(DEMO_RING.sleep,d.sleep/8,sh+' h'+(sm?' '+pad(sm):''),T('ring_slept'));
 
   // Calories & Macros donut
   var pct=macroPct(d.protein,d.fat,d.carbs);
-  document.getElementById('demo-macro-kcal').textContent=d.kcal.toLocaleString('en-US');
-  document.getElementById('demo-macro-meals').textContent=d.entries.filter(function(e){return e.type==='meal';}).length+' meals';
-  var rows=[{l:'Protein',g:d.protein,p:pct[0],c:MACRO_COL.protein},{l:'Fat',g:d.fat,p:pct[1],c:MACRO_COL.fat},{l:'Carbs',g:d.carbs,p:pct[2],c:MACRO_COL.carbs}];
+  document.getElementById('demo-macro-kcal').textContent=num(d.kcal);
+  document.getElementById('demo-macro-meals').textContent=T('n_meals',d.entries.filter(function(e){return e.type==='meal';}).length);
+  var rows=[{l:T('protein'),g:d.protein,p:pct[0],c:MACRO_COL.protein},{l:T('fat'),g:d.fat,p:pct[1],c:MACRO_COL.fat},{l:T('carbs'),g:d.carbs,p:pct[2],c:MACRO_COL.carbs}];
   document.getElementById('demo-macro-legend').innerHTML=rows.map(function(m){
     return '<div><div class="mrow"><span class="mrow-dot" style="background:'+m.c+'"></span><span class="mrow-lbl">'+m.l+'</span><span class="mrow-g">'+m.g+'g</span><span class="mrow-pct">'+m.p+'%</span></div>'+
       '<div class="mrow-bar"><div style="width:'+m.p+'%;background:'+m.c+'"></div></div></div>';
@@ -1171,7 +1184,7 @@ function renderDemoToday(idx){
       }else{
         demoMacroChart=new Chart(canvas.getContext('2d'),{
           type:'doughnut',
-          data:{labels:['Protein','Fat','Carbs'],datasets:[{data:[d.protein,d.fat,d.carbs],backgroundColor:[MACRO_COL.protein,MACRO_COL.fat,MACRO_COL.carbs],borderWidth:0,hoverOffset:4}]},
+          data:{labels:[T('protein'),T('fat'),T('carbs')],datasets:[{data:[d.protein,d.fat,d.carbs],backgroundColor:[MACRO_COL.protein,MACRO_COL.fat,MACRO_COL.carbs],borderWidth:0,hoverOffset:4}]},
           options:{responsive:true,maintainAspectRatio:false,cutout:'70%',plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){var t=sum(c.dataset.data);return ' '+c.label+': '+Math.round(c.raw)+'g ('+Math.round(c.raw/t*100)+'%)';}}}}}
         });
       }
@@ -1182,16 +1195,16 @@ function renderDemoToday(idx){
 
   // Alerts (same rules as the app; hidden when there are none)
   var alerts=[];
-  if(d.water<1500)alerts.push({t:'Low hydration',b:'Only '+d.water.toLocaleString('en-US')+' ml. Target: 2,000 ml'});
-  if(d.looseStool)alerts.push({t:'Loose stool',b:'Bristol Type 6–7 logged.'});
+  if(d.water<1500)alerts.push({t:T('al_hyd'),b:T('al_hyd_b',num(d.water),num(2000))});
+  if(d.looseStool)alerts.push({t:T('al_loose'),b:T('al_loose_b')});
   var dark=d.entries.filter(function(e){return e.type==='urine'&&e.color>=4;})[0];
-  if(dark)alerts.push({t:'Dark urine',b:'Armstrong '+dark.color+'/8 — drink some water.'});
+  if(dark)alerts.push({t:T('al_dark'),b:T('al_dark_b',dark.color)});
   document.getElementById('demo-alerts').innerHTML=alerts.map(function(a){return '<div class="ad-alert"><svg class="ic"><use href="#i-alert"/></svg><div><b>'+a.t+'</b><span>'+a.b+'</span></div></div>';}).join('');
 
   // Entries: oldest first, like the app's timeline
   document.getElementById('demo-today-log').innerHTML=d.entries.map(function(e){
     var m=META[e.type];
-    return '<div class="ad-ent"><span class="ad-time">'+e.dt.slice(11,16)+'</span><span class="tl-ic" style="--c:'+m.col+'">'+m.ic+'</span><div class="ad-ent-txt"><b>'+m.lbl+'</b><span>'+entryDetail(e)+'</span></div><svg class="ic ad-chev"><use href="#i-chev"/></svg></div>';
+    return '<div class="ad-ent"><span class="ad-time">'+e.dt.slice(11,16)+'</span><span class="tl-ic" style="--c:'+m.col+'">'+m.ic+'</span><div class="ad-ent-txt"><b>'+T(m.lbl)+'</b><span>'+entryDetail(e)+'</span></div><svg class="ic ad-chev"><use href="#i-chev"/></svg></div>';
   }).join('');
 }
 function demoChangeDay(delta){renderDemoToday(Math.max(0,Math.min(DEMO_DAYS-1,demoDay+delta)));}
@@ -1202,7 +1215,7 @@ function findTopPattern(days){
   var counts={'Loose stool':0};
   days.forEach(function(d){if(d.looseStool)counts['Loose stool']++;d.symptoms.forEach(function(s){counts[s]=(counts[s]||0)+1;});});
   var outcomes=Object.keys(counts).filter(function(s){return counts[s]>=4;});
-  var conds=[{name:'lowSleep',label:'sleep was below 6.5 hours',test:function(d){return d.sleep<6.5;}},{name:'lowWater',label:'water intake was under 1,500ml',test:function(d){return d.water<1500;}}];
+  var conds=[{name:'lowSleep',label:'cond_sleep',test:function(d){return d.sleep<6.5;}},{name:'lowWater',label:'cond_water',test:function(d){return d.water<1500;}}];
   var best=null;
   outcomes.forEach(function(o){conds.forEach(function(c){
     var q=days.filter(c.test);if(q.length<5)return;
@@ -1214,12 +1227,12 @@ function findTopPattern(days){
 }
 function renderDemoPattern(){
   var p=findTopPattern(demoData),wrap=document.getElementById('demo-pattern');
-  if(!p){wrap.innerHTML='<div class="pattern-card none"><div class="pattern-text" style="font-size:12px;color:var(--muted)"><strong style="color:var(--text)">No strong pattern yet.</strong> Keep logging — patterns typically emerge after a couple of weeks.</div></div>';return;}
+  if(!p){wrap.innerHTML='<div class="pattern-card none"><div class="pattern-text" style="font-size:12px;color:var(--muted)">'+T('pt_none')+'</div></div>';return;}
   wrap.innerHTML='<div class="pattern-card"><div style="display:flex;gap:8px;align-items:flex-start;"><div style="color:var(--green);font-size:18px;line-height:1;"><svg class="ic"><use href="#i-search"/></svg></div><div style="flex:1;min-width:0;">'+
-    '<div class="pattern-title">Pattern to watch</div>'+
-    '<div class="pattern-text">You logged <strong>'+esc(p.outcome)+'</strong> on <strong>'+p.match+' of '+p.n+' days</strong> when '+p.cond.label+'.</div>'+
-    '<div class="pattern-links"><a style="color:var(--blue)" onclick="switchSampleTab(\'trends\');demoSwitchChart(\''+(p.cond.name==='lowSleep'?'sleep':'water')+'\')">Explore in Trends →</a><a style="color:var(--muted)" onclick="var w=document.getElementById(\'demo-pattern-why\');w.style.display=w.style.display===\'block\'?\'none\':\'block\'">Why am I seeing this?</a></div>'+
-    '<div class="pattern-why" id="demo-pattern-why">This is a correlation in the logged history over the last 30 days, based on '+p.n+' days where '+p.cond.label+'. It is not a diagnosis and does not prove one causes the other. Days matched: '+p.days.map(function(d){return fmtShort(d.date);}).join(', ')+'.</div>'+
+    '<div class="pattern-title">'+T('pt_title')+'</div>'+
+    '<div class="pattern-text">'+T('pt_text',esc(tSym(p.outcome)),p.match,p.n,T(p.cond.label))+'</div>'+
+    '<div class="pattern-links"><a style="color:var(--blue)" onclick="switchSampleTab(\'trends\');demoSwitchChart(\''+(p.cond.name==='lowSleep'?'sleep':'water')+'\')">'+T('pt_explore')+'</a><a style="color:var(--muted)" onclick="var w=document.getElementById(\'demo-pattern-why\');w.style.display=w.style.display===\'block\'?\'none\':\'block\'">'+T('pt_why')+'</a></div>'+
+    '<div class="pattern-why" id="demo-pattern-why">'+T('pt_why_b',p.n,T(p.cond.label),p.days.map(function(d){return fmtShort(d.date);}).join(', '))+'</div>'+
   '</div></div></div>';
 }
 
@@ -1239,8 +1252,8 @@ function sumItem(val,lbl,col){return '<div class="sum-item"><div class="sum-val"
 function halfTrend(arr){
   if(arr.length<4)return '';
   var mid=Math.floor(arr.length/2),diff=Math.round((avg(arr.slice(mid))-avg(arr.slice(0,mid)))*10)/10;
-  if(Math.abs(diff)<3)return ' · steady';
-  return diff>0?' · ↑'+diff+'pt':' · ↓'+Math.abs(diff)+'pt';
+  if(Math.abs(diff)<3)return ' · '+T('tr_steady');
+  return diff>0?' · ↑'+num(diff)+' '+T('tr_pt'):' · ↓'+num(Math.abs(diff))+' '+T('tr_pt');
 }
 function demoSwitchChart(type){
   demoChart=type;
@@ -1259,35 +1272,35 @@ function demoSwitchChart(type){
     if(demoMacroMode==='percent'){
       var pp=[],pf=[],pc=[];
       days.forEach(function(d){var t=d.protein+d.fat+d.carbs;var a=Math.round(d.protein/t*1000)/10,b=Math.round(d.fat/t*1000)/10;pp.push(a);pf.push(b);pc.push(Math.round((100-a-b)*10)/10);});
-      title.innerHTML='<strong>Macro split</strong><span>% of each day\'s macros</span>';
-      cfg={type:'bar',data:{labels:labels,datasets:[{label:'Protein',data:pp,backgroundColor:MACRO_COL.protein,stack:'m'},{label:'Fat',data:pf,backgroundColor:MACRO_COL.fat,stack:'m'},{label:'Carbs',data:pc,backgroundColor:MACRO_COL.carbs,stack:'m'}]},
+      title.innerHTML='<strong>'+T('c_split')+'</strong><span>'+T('c_split_s')+'</span>';
+      cfg={type:'bar',data:{labels:labels,datasets:[{label:T('protein'),data:pp,backgroundColor:MACRO_COL.protein,stack:'m'},{label:T('fat'),data:pf,backgroundColor:MACRO_COL.fat,stack:'m'},{label:T('carbs'),data:pc,backgroundColor:MACRO_COL.carbs,stack:'m'}]},
         options:{responsive:true,maintainAspectRatio:false,plugins:{legend:legend,tooltip:{callbacks:{label:function(c){return c.dataset.label+': '+c.raw+'%';}}}},scales:{x:Object.assign({stacked:true},xScale),y:Object.assign({stacked:true,min:0,max:100},yScale,{ticks:{color:DEMO_MUTED,font:{size:10},callback:function(v){return v+'%';}}})}}};
-      summary.innerHTML='<div class="sum-row">'+sumItem(Math.round(avg(pp))+'%','Protein'+halfTrend(pp),MACRO_COL.protein)+sumItem(Math.round(avg(pf))+'%','Fat'+halfTrend(pf),MACRO_COL.fat)+sumItem(Math.round(avg(pc))+'%','Carbs'+halfTrend(pc),MACRO_COL.carbs)+'</div><div class="sum-note">Comparing the first half vs. second half of this period · ↑/↓ = shift of 3+ percentage points</div>';
+      summary.innerHTML='<div class="sum-row">'+sumItem(Math.round(avg(pp))+'%',T('protein')+halfTrend(pp),MACRO_COL.protein)+sumItem(Math.round(avg(pf))+'%',T('fat')+halfTrend(pf),MACRO_COL.fat)+sumItem(Math.round(avg(pc))+'%',T('carbs')+halfTrend(pc),MACRO_COL.carbs)+'</div><div class="sum-note">'+T('c_split_note')+'</div>';
     }else{
       var ap=Math.round(avg(P)),af=Math.round(avg(F)),ac=Math.round(avg(C)),pct=macroPct(ap,af,ac);
-      title.innerHTML='<strong>Macros</strong><span>grams per day · stacked</span>';
-      cfg={type:'bar',data:{labels:labels,datasets:[{label:'Protein',data:P,backgroundColor:MACRO_COL.protein,stack:'m'},{label:'Fat',data:F,backgroundColor:MACRO_COL.fat,stack:'m'},{label:'Carbs',data:C,backgroundColor:MACRO_COL.carbs,stack:'m'}]},
+      title.innerHTML='<strong>'+T('c_macros')+'</strong><span>'+T('c_macros_s')+'</span>';
+      cfg={type:'bar',data:{labels:labels,datasets:[{label:T('protein'),data:P,backgroundColor:MACRO_COL.protein,stack:'m'},{label:T('fat'),data:F,backgroundColor:MACRO_COL.fat,stack:'m'},{label:T('carbs'),data:C,backgroundColor:MACRO_COL.carbs,stack:'m'}]},
         options:{responsive:true,maintainAspectRatio:false,plugins:{legend:legend},scales:{x:Object.assign({stacked:true},xScale),y:Object.assign({stacked:true,min:0},yScale)}}};
-      summary.innerHTML='<div class="sum-row">'+sumItem(ap+'g','Avg Protein · '+pct[0]+'%',MACRO_COL.protein)+sumItem(af+'g','Avg Fat · '+pct[1]+'%',MACRO_COL.fat)+sumItem(ac+'g','Avg Carbs · '+pct[2]+'%',MACRO_COL.carbs)+'</div>';
+      summary.innerHTML='<div class="sum-row">'+sumItem(ap+'g',T('c_avg_macro',T('protein'),pct[0]),MACRO_COL.protein)+sumItem(af+'g',T('c_avg_macro',T('fat'),pct[1]),MACRO_COL.fat)+sumItem(ac+'g',T('c_avg_macro',T('carbs'),pct[2]),MACRO_COL.carbs)+'</div>';
     }
   }else if(type==='stool'){
     var cnt=days.map(function(d){return d.stoolCount;}),av=days.map(function(d){return d.stoolAvg;});
-    title.innerHTML='<strong>Stool</strong><span>count per day · avg Bristol type</span>';
+    title.innerHTML='<strong>'+T('c_stool')+'</strong><span>'+T('c_stool_s')+'</span>';
     cfg={type:'bar',data:{labels:labels,datasets:[
-      {type:'bar',label:'# Stools',data:cnt,backgroundColor:'rgba(224,122,47,.45)',borderColor:'#e07a2f',borderWidth:1.5,yAxisID:'y'},
-      {type:'line',label:'Avg Bristol Type',data:av,borderColor:'#6d5bd0',tension:.35,fill:false,pointRadius:3,yAxisID:'y2'}]},
+      {type:'bar',label:T('c_n_stools'),data:cnt,backgroundColor:'rgba(224,122,47,.45)',borderColor:'#e07a2f',borderWidth:1.5,yAxisID:'y'},
+      {type:'line',label:T('c_avg_bristol'),data:av,borderColor:'#6d5bd0',tension:.35,fill:false,pointRadius:3,yAxisID:'y2'}]},
       options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,labels:{color:DEMO_MUTED,font:{size:11},boxWidth:12}}},
         scales:{x:xScale,y:Object.assign({},yScale,{position:'left',min:0,ticks:{color:'#e07a2f',stepSize:1,font:{size:10}}}),y2:{position:'right',min:1,max:7,ticks:{color:'#6d5bd0',font:{size:10}},grid:{drawOnChartArea:false}}}}};
-    summary.innerHTML='<div class="sum-row">'+sumItem(sum(cnt),'Total Entries','var(--amber)')+sumItem((Math.round(avg(av)*10)/10),'Avg Bristol Type','var(--purple)')+sumItem(days.length,'Days logged','var(--blue)')+'</div><div class="sum-note">1–2 Constipation · 3–4 Normal · 5–7 Loose/Diarrhea</div>';
+    summary.innerHTML='<div class="sum-row">'+sumItem(sum(cnt),T('c_total'),'var(--amber)')+sumItem(num(Math.round(avg(av)*10)/10),T('c_avg_bristol'),'var(--purple)')+sumItem(days.length,T('st_days'),'var(--blue)')+'</div><div class="sum-note">'+T('c_bristol_note')+'</div>';
   }else{
-    var map={weight:['Weight','kg','#1F8F63',function(d){return d.weight;}],sleep:['Sleep','hours','#6d5bd0',function(d){return d.sleep;}],calories:['Calories','kcal','#e07a2f',function(d){return d.kcal;}],water:['Water','ml','#2f7fd6',function(d){return d.water;}],mood:['Mood','score 1–5','#d14d7d',function(d){return d.moodScore;}]};
+    var map={weight:[T('ch_weight'),T('u_kg'),'#1F8F63',function(d){return d.weight;}],sleep:[T('ch_sleep'),T('u_hours'),'#6d5bd0',function(d){return d.sleep;}],calories:[T('ch_calories'),T('u_kcal'),'#e07a2f',function(d){return d.kcal;}],water:[T('ch_water'),T('u_ml'),'#2f7fd6',function(d){return d.water;}],mood:[T('ch_mood'),T('u_mood'),'#d14d7d',function(d){return d.moodScore;}]};
     var m=map[type],vals=days.map(m[3]);
     title.innerHTML='<strong>'+m[0]+'</strong><span>'+m[1]+'</span>';
     var y=Object.assign({},yScale);
     if(type==='mood')y=Object.assign({},yScale,{min:1,max:5,ticks:{color:DEMO_MUTED,stepSize:1,font:{size:10}}});
     cfg={type:'line',data:{labels:labels,datasets:[{data:vals,borderColor:m[2],backgroundColor:m[2]+'22',fill:true,tension:.3,pointRadius:2.5,pointBackgroundColor:'#fff',borderWidth:2.5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:xScale,y:y}}};
     var a=Math.round(avg(vals)*10)/10;
-    summary.innerHTML='<div class="sum-row">'+sumItem(a.toLocaleString('en-US'),'Average','var(--green)')+sumItem(Math.max.apply(null,vals).toLocaleString('en-US'),'Max','var(--blue)')+sumItem(Math.min.apply(null,vals).toLocaleString('en-US'),'Min','var(--amber)')+'</div>';
+    summary.innerHTML='<div class="sum-row">'+sumItem(num(a),T('c_avg'),'var(--green)')+sumItem(num(Math.max.apply(null,vals)),T('c_max'),'var(--blue)')+sumItem(num(Math.min.apply(null,vals)),T('c_min'),'var(--amber)')+'</div>';
   }
   var canvas=document.getElementById('demo-chart-canvas');
   if(!hasChart()||!canvas||!canvas.getContext)return;
@@ -1299,34 +1312,35 @@ function demoSwitchChart(type){
 
 /* Guided questions — computed from the demo log, same wording as the app */
 function demoAnswer(q){
+  demoQ=q;
   document.querySelectorAll('#demo-questions .q-chip').forEach(function(c){c.classList.toggle('active',c.dataset.q===q);});
   var days=demoData,html='',chart=null;
   if(q==='sleep-gut'){
     var low=days.filter(function(d){return d.sleep<6.5;}),hi=days.filter(function(d){return d.sleep>=6.5;});
     var lb=low.filter(function(d){return d.symptoms.indexOf('Bloating')!==-1;}).length,hb=hi.filter(function(d){return d.symptoms.indexOf('Bloating')!==-1;}).length;
-    html='On days with under 6.5h sleep, bloating was logged <strong>'+Math.round(lb/low.length*100)+'% of the time</strong> ('+lb+' of '+low.length+' days), vs <strong>'+Math.round(hb/hi.length*100)+'%</strong> on days with more sleep. This is a pattern in your own data, not a diagnosis.';chart='sleep';
+    html=T('a_sleep_gut',Math.round(lb/low.length*100),lb,low.length,Math.round(hb/hi.length*100));chart='sleep';
   }else if(q==='before-symptoms'){
     var sym=days.filter(function(d,i){return i>0&&d.symptoms.indexOf('Bloating')!==-1;});
     var dairyBefore=sym.filter(function(d){return days[d.idx-1].dairyDinner;}).length;
     var prevFat=avg(sym.map(function(d){var p=days[d.idx-1];return macroPct(p.protein,p.fat,p.carbs)[1];}));
     var allFat=avg(days.map(function(d){return macroPct(d.protein,d.fat,d.carbs)[1];}));
-    html='Before <strong>'+dairyBefore+' of '+sym.length+'</strong> bloating days, the previous dinner was dairy-heavy (pasta in cream sauce, pizza, alfredo). The day before bloating, fat made up <strong>'+Math.round(prevFat)+'%</strong> of macros vs <strong>'+Math.round(allFat)+'%</strong> on average. Worth watching, not a proven cause.';chart='macros';
+    html=T('a_before',dairyBefore,sym.length,Math.round(prevFat),Math.round(allFat));chart='macros';
   }else if(q==='best-worst'){
     var sorted=days.slice().sort(function(a,b){return b.moodScore-a.moodScore||b.sleep-a.sleep;});
     var best=sorted[0],worst=sorted[sorted.length-1];
-    html='The best-feeling day recently was <strong>'+fmtShort(best.date)+'</strong> ('+best.mood+', '+best.sleep+'h sleep), and the toughest was <strong>'+fmtShort(worst.date)+'</strong> ('+worst.mood+', '+worst.sleep+'h sleep'+(worst.symptoms.length?', '+worst.symptoms.join(' & ').toLowerCase():'')+').';chart='mood';
+    html=T('a_best',fmtShort(best.date),tMood(best.mood),num(best.sleep),fmtShort(worst.date),tMood(worst.mood),num(worst.sleep),(worst.symptoms.length?', '+lc(worst.symptoms.map(tSym).join(' '+T('and')+' ')):''));chart='mood';
   }else if(q==='what-changed'){
     var a=days.slice(0,15),b=days.slice(15);
     var f=function(arr,k){return avg(arr.map(function(d){return d[k];}));};
-    html='Comparing the first vs second half of the last 30 days: sleep went from <strong>'+f(a,'sleep').toFixed(1)+'h</strong> to <strong>'+f(b,'sleep').toFixed(1)+'h</strong>, water from <strong>'+Math.round(f(a,'water')).toLocaleString('en-US')+'ml</strong> to <strong>'+Math.round(f(b,'water')).toLocaleString('en-US')+'ml</strong>, and weight from <strong>'+f(a,'weight').toFixed(1)+'kg</strong> to <strong>'+f(b,'weight').toFixed(1)+'kg</strong>.';chart='weight';
+    html=T('a_changed',dec(f(a,'sleep'),1),dec(f(b,'sleep'),1),num(Math.round(f(a,'water'))),num(Math.round(f(b,'water'))),dec(f(a,'weight'),1),dec(f(b,'weight'),1));chart='weight';
   }else if(q==='foods-symptom-days'){
     var counts={};
     days.forEach(function(d,i){if(i>0&&d.symptoms.indexOf('Bloating')!==-1){days[i-1].entries.forEach(function(e){if(e.type==='meal'&&e.mealType==='dinner')counts[e.text]=(counts[e.text]||0)+1;});}});
     var top=Object.keys(counts).sort(function(x,y){return counts[y]-counts[x];}).slice(0,4);
-    html='The evening before bloating was logged, these dinners appeared most often: '+top.map(function(t){return '<strong>'+esc(t)+'</strong> ('+counts[t]+'x)';}).join(', ')+'. This just shows what co-occurred — not what caused it.';
+    html=T('a_foods',top.map(function(t){return '<strong>'+esc(tFood(t))+'</strong> ('+counts[t]+'x)';}).join(', '));
   }else if(q==='attention'){
     var p=findTopPattern(days);
-    html=p?'You logged <strong>'+esc(p.outcome)+'</strong> on <strong>'+p.match+' of '+p.n+' days</strong> when '+p.cond.label+'. That\'s the clearest thing worth watching in the last 30 days — alongside dairy-heavy dinners, which show up in the AI analysis.':'No strong pattern stands out yet.';chart=p&&p.cond.name==='lowWater'?'water':'sleep';
+    html=p?T('a_attention',esc(tSym(p.outcome)),p.match,p.n,T(p.cond.label)):T('a_nothing');chart=p&&p.cond.name==='lowWater'?'water':'sleep';
   }
   var box=document.getElementById('demo-insight');box.style.display='block';box.innerHTML=html;
   if(chart)demoSwitchChart(chart);
@@ -1343,35 +1357,34 @@ function demoReportMode(m){
   else if(m==='chat')body.innerHTML=renderChat();
   else body.innerHTML=renderAI();
 }
-function mealsOf(d,type){var m=d.entries.filter(function(e){return e.type==='meal'&&e.mealType===type;});return m.length?m.map(function(e){return esc(e.text)+' ('+e.kcal+'kcal)';}).join('; '):'–';}
+function mealsOf(d,type){var m=d.entries.filter(function(e){return e.type==='meal'&&e.mealType===type;});return m.length?m.map(function(e){return esc(tFood(e.text))+' ('+e.kcal+'kcal)';}).join('; '):'–';}
 function renderOverview(){
-  var cols=['Date','Stool (Bristol)','Urine (Armstrong)','Breakfast','Lunch','Dinner','Drinks','Sport','Wellbeing','Sleep','Weight','Total Kcal'];
+  var cols=T('ov_cols').split('|');
   var rows=dayRange(7).map(function(d){
     var st=d.entries.filter(function(e){return e.type==='stool';}).map(function(e){return e.scale;});
     var ur=d.entries.filter(function(e){return e.type==='urine';})[0];
     var sp=d.entries.filter(function(e){return e.type==='sport';})[0];
     var mn=Math.min.apply(null,st),mx=Math.max.apply(null,st);
-    return [d.dateLabel,st.length+'x, Type '+(mn===mx?mn:mn+'–'+mx),'1x, Score '+ur.color,mealsOf(d,'breakfast'),mealsOf(d,'lunch'),mealsOf(d,'dinner'),'Water '+d.water+'ml, Coffee 200ml (4kcal)',sp?sp.sportType+' '+sp.min+'min':'–',d.mood.replace(/^\S+\s/,'')+(d.symptoms.length?' ('+d.symptoms.join(', ')+')':''),d.sleep+'h',d.weight+'kg',d.kcal.toLocaleString('en-US')];
+    return [fmtDayLabel(d.date),T('ov_stool',st.length,(mn===mx?mn:mn+'–'+mx)),T('ov_urine',ur.color),mealsOf(d,'breakfast'),mealsOf(d,'lunch'),mealsOf(d,'dinner'),T('ov_drinks',num(d.water)),sp?T('sp_'+sp.sportType)+' '+sp.min+'min':'–',tMood(d.mood)+(d.symptoms.length?' ('+d.symptoms.map(tSym).join(', ')+')':''),num(d.sleep)+'h',dec(d.weight,1)+'kg',num(d.kcal)];
   });
   return '<div class="ov-scroll"><table class="ov-table"><thead><tr>'+cols.map(function(c){return '<th>'+c+'</th>';}).join('')+'</tr></thead><tbody>'+
     rows.map(function(r){return '<tr>'+r.map(function(v){return '<td'+(v==='–'?' class="empty"':'')+'>'+v+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table></div>'+
-    '<div class="dl-row"><div class="dl-btn"><svg class="ic"><use href="#i-file"/></svg> Download PDF</div><div class="dl-btn"><svg class="ic"><use href="#i-chart"/></svg> Download Excel</div></div>'+
-    '<div class="ov-note">Last 7 days shown — the export covers any period you pick, one row per day, in your language.</div>';
+    '<div class="dl-row"><div class="dl-btn"><svg class="ic"><use href="#i-file"/></svg> '+T('dl_pdf')+'</div><div class="dl-btn"><svg class="ic"><use href="#i-chart"/></svg> '+T('dl_excel')+'</div></div>'+
+    '<div class="ov-note">'+T('ov_note')+'</div>';
 }
 function renderChrono(){
   var cols=dayRange(3).map(function(d){
-    return '<div class="chrono-col"><div class="chrono-head">'+d.dateLabel+'</div>'+d.entries.map(function(e){
+    return '<div class="chrono-col"><div class="chrono-head">'+fmtDayLabel(d.date)+'</div>'+d.entries.map(function(e){
       var txt=entryDetail(e).replace(/<[^>]+>/g,'');
       return '<div class="chrono-item"><b>'+e.dt.slice(11,16)+' '+META[e.type].ic+'</b>'+txt+'</div>';
     }).join('')+'</div>';
   }).join('');
-  return '<div class="chrono-grid">'+cols+'</div><div class="dl-row"><div class="dl-btn"><svg class="ic"><use href="#i-file"/></svg> Download PDF</div><div class="dl-btn"><svg class="ic"><use href="#i-chart"/></svg> Download Excel</div></div>'+
-    '<div class="ov-note">One column per day with every entry and its time — the same flow as your Today screen, ready to print.</div>';
+  return '<div class="chrono-grid">'+cols+'</div><div class="dl-row"><div class="dl-btn"><svg class="ic"><use href="#i-file"/></svg> '+T('dl_pdf')+'</div><div class="dl-btn"><svg class="ic"><use href="#i-chart"/></svg> '+T('dl_excel')+'</div></div>'+
+    '<div class="ov-note">'+T('chrono_note')+'</div>';
 }
 function renderAI(){
   var d=demoData,a=d.slice(0,15),b=d.slice(15);
   var f=function(arr,k){return avg(arr.map(function(x){return x[k];}));};
-  var bloat=d.filter(function(x,i){return i>0&&x.symptoms.indexOf('Bloating')!==-1;});
   var afterDairy=d.filter(function(x,i){return i>0&&d[i-1].dairyDinner;});
   var afterDairyBloat=afterDairy.filter(function(x){return x.symptoms.indexOf('Bloating')!==-1;}).length;
   var other=d.filter(function(x,i){return i>0&&!d[i-1].dairyDinner;});
@@ -1384,47 +1397,60 @@ function renderAI(){
   var from=fmtShort(d[0].date),to=fmtShort(d[DEMO_DAYS-1].date);
   function sec(h,body){return '<div class="ai-sec"><div class="ai-sec-h">'+h+'</div>'+body+'</div>';}
   function bl(t){return '<div class="ai-bullet">'+t+'</div>';}
-  return '<div class="disclaimer"><strong>Medical Disclaimer:</strong> This AI analysis is for informational purposes only. Not a medical certificate. Always consult a qualified healthcare professional.</div>'+
+  return '<div class="disclaimer">'+T('ai_disclaimer')+'</div>'+
   '<div class="ai-report">'+
-    sec('What I logged','<p>All <strong>30 of 30 days</strong> ('+from+' – '+to+') have entries across every category — meals with macros, drinks, stool, urine, sleep, weight, mood and meds. That\'s a complete picture to work with.</p>')+
-    sec('What changed','<p>Comparing the first and second half of the period:</p>'+
-      bl('Sleep: '+f(a,'sleep').toFixed(1)+'h → '+f(b,'sleep').toFixed(1)+'h')+
-      bl('Weight: '+f(a,'weight').toFixed(1)+'kg → '+f(b,'weight').toFixed(1)+'kg')+
-      bl('Calories: '+Math.round(f(a,'kcal')).toLocaleString('en-US')+' → '+Math.round(f(b,'kcal')).toLocaleString('en-US')+' kcal/day · average macro split P'+pct[0]+' / F'+pct[1]+' / C'+pct[2]+'%'))+
-    sec('Patterns in my data',
-      bl('Bloating was logged the day after a dairy-heavy dinner on <strong>'+afterDairyBloat+' of '+afterDairy.length+'</strong> occasions, vs <strong>'+otherBloat+' of '+other.length+'</strong> other days — often alongside Bristol Type 5–6 stool.')+
-      bl('On dairy-dinner days, fat made up about <strong>'+fatDairy+'%</strong> of macros, compared with <strong>'+fatOther+'%</strong> on other days.')+
-      bl('Short nights (under 6.5h) tend to coincide with a "Tired" mood and more fatigue.'))+
-    sec('Things worth watching',
-      bl('The link between rich, dairy-based dinners and next-day bloating is consistent enough to keep an eye on — it\'s an association, not proof of cause.')+
-      (lowWater?bl('Water was below 1,500ml on '+lowWater+' day'+(lowWater>1?'s':'')+', usually with darker urine (Armstrong 4–5).'):bl('Water stayed at 1,500ml or more every day, and urine was mostly pale (Armstrong 2–3).')))+
-    sec('Questions to discuss with a professional',
-      bl('Could a supervised lactose-intolerance test help clarify the pattern after dairy-heavy dinners?')+
-      bl('Is the fat content of a meal, rather than dairy itself, worth considering as a factor?'))+
-    sec('My next tracking experiment','<p>For the next 7 days, swap creamy or cheesy dinners for lactose-free alternatives and keep logging stool and symptoms the following morning — then compare.</p>')+
+    sec(T('ai_h1'),'<p>'+T('ai_b1',from,to)+'</p>')+
+    sec(T('ai_h2'),'<p>'+T('ai_b2')+'</p>'+
+      bl(T('ai_sleep',dec(f(a,'sleep'),1),dec(f(b,'sleep'),1)))+
+      bl(T('ai_weight',dec(f(a,'weight'),1),dec(f(b,'weight'),1)))+
+      bl(T('ai_cal',num(Math.round(f(a,'kcal'))),num(Math.round(f(b,'kcal'))),tSplit(pct))))+
+    sec(T('ai_h3'),
+      bl(T('ai_p1',afterDairyBloat,afterDairy.length,otherBloat,other.length))+
+      bl(T('ai_p2',fatDairy,fatOther))+
+      bl(T('ai_p3')))+
+    sec(T('ai_h4'),
+      bl(T('ai_w1'))+
+      (lowWater?bl(T('ai_w2',lowWater)):bl(T('ai_w2b'))))+
+    sec(T('ai_h5'),
+      bl(T('ai_q1'))+
+      bl(T('ai_q2')))+
+    sec(T('ai_h6'),'<p>'+T('ai_b6')+'</p>')+
   '</div>'+
-  '<a class="why-link" onclick="var w=document.getElementById(\'demo-ai-why\');w.style.display=w.style.display===\'block\'?\'none\':\'block\'">Why am I seeing this? →</a>'+
-  '<div class="why-body" id="demo-ai-why">This report was generated from the logged entries between <strong>'+from+'</strong> and <strong>'+to+'</strong> — 30 day(s) with at least one entry. It reflects only what was logged. It is not a diagnosis and does not prove that one behavior causes another.</div>'+
-  '<div class="dl-row" style="grid-template-columns:1fr;"><div class="dl-btn"><svg class="ic"><use href="#i-file"/></svg> Download AI Report PDF</div></div>';
+  '<a class="why-link" onclick="var w=document.getElementById(\'demo-ai-why\');w.style.display=w.style.display===\'block\'?\'none\':\'block\'">'+T('ai_why')+'</a>'+
+  '<div class="why-body" id="demo-ai-why">'+T('ai_why_b',from,to)+'</div>'+
+  '<div class="dl-row" style="grid-template-columns:1fr;"><div class="dl-btn"><svg class="ic"><use href="#i-file"/></svg> '+T('dl_ai')+'</div></div>';
 }
 function renderChat(){
   var last7=dayRange(7),prev7=demoData.slice(DEMO_DAYS-14,DEMO_DAYS-7);
-  var s1=avg(last7.map(function(d){return d.sleep;})).toFixed(1),s0=avg(prev7.map(function(d){return d.sleep;})).toFixed(1);
+  var s1=avg(last7.map(function(d){return d.sleep;})),s0=avg(prev7.map(function(d){return d.sleep;}));
   var shortest=last7.slice().sort(function(a,b){return a.sleep-b.sleep;})[0];
   var pct=macroPct(sum(last7,function(d){return d.protein;}),sum(last7,function(d){return d.fat;}),sum(last7,function(d){return d.carbs;}));
   var ap=Math.round(avg(last7.map(function(d){return d.protein;})));
   var msgs=[
-    ['user','How\'s my sleep been this week?'],
-    ['ai','You averaged <strong>'+s1+'h</strong> over the last 7 days, compared with '+s0+'h the week before. Your shortest night was '+fmtShort(shortest.date)+' ('+shortest.sleep+'h), and you logged your mood as '+shortest.mood.replace(/^\S+\s/,'').toLowerCase()+' that day.'],
-    ['user','And my macros?'],
-    ['ai','This week your split was roughly <strong>P'+pct[0]+' / F'+pct[1]+' / C'+pct[2]+'%</strong>, with about '+ap+'g of protein a day. Fat jumps on the evenings you had creamy or cheesy dinners — the same evenings that come before most of your bloating entries. That\'s worth watching, not a diagnosis.']
+    ['user',T('chat_q1')],
+    ['ai',T('chat_a1',dec(s1,1),dec(s0,1),fmtShort(shortest.date),num(shortest.sleep),lc(tMood(shortest.mood)))],
+    ['user',T('chat_q2')],
+    ['ai',T('chat_a2',tSplit(pct),ap)]
   ];
   return '<div class="chat-box"><div class="chat-msgs">'+msgs.map(function(m){return '<div class="chat-bubble '+m[0]+'">'+m[1]+'</div>';}).join('')+'</div>'+
-    '<div class="chat-input-row"><div class="chat-fake-input">Ask about your data…</div><div class="chat-fake-send"><svg class="ic"><use href="#i-send"/></svg></div></div></div>'+
-    '<div class="ov-note">Answers come only from the logged data, cite dates and numbers, and work in all 5 languages.</div>';
+    '<div class="chat-input-row"><div class="chat-fake-input">'+T('chat_ph')+'</div><div class="chat-fake-send"><svg class="ic"><use href="#i-send"/></svg></div></div></div>'+
+    '<div class="ov-note">'+T('chat_note')+'</div>';
+}
+
+/* Language switch: re-draw everything the demo builds in JS (charts included). */
+var demoQ=null;
+function lpOnLangChange(){
+  if(typeof demoData==='undefined')return;
+  if(demoMacroChart){try{demoMacroChart.destroy();}catch(e){}demoMacroChart=null;}
+  renderDemoStats();
+  renderDemoToday(demoDay);
+  demoSwitchChart(demoChart);
+  demoReportMode(demoMode);
+  if(demoQ)demoAnswer(demoQ);
 }
 
 document.addEventListener('DOMContentLoaded',function(){
+  lpApplyStatic();
   renderDemoStats();
   renderDemoToday(DEMO_DAYS-1);
   demoSwitchChart('macros');
@@ -1457,7 +1483,7 @@ async function sendTrialMessage(){
   var btn=document.getElementById('trial-send-btn');
   btn.disabled=true;
   appendTrialMsg('user',q);
-  var thinkingEl=appendTrialMsg('assistant','Thinking…');
+  var thinkingEl=appendTrialMsg('assistant',T('tr_thinking'));
   trialHistory.push({role:'user',content:q});
   try{
     var resp=await fetch('/api/ai-proxy',{
@@ -1467,27 +1493,27 @@ async function sendTrialMessage(){
         sessionId:trialSessionId(),
         model:'claude-haiku-4-5-20251001',
         max_tokens:400,
-        system:'You are the AI inside Sanolyze, a personal gut-health and lifestyle tracking app. A visitor is trying you out on the marketing landing page, before signing up. Answer their health/nutrition/gut-health question helpfully and concisely (2-4 sentences). This is not medical advice; add a brief note to consult a professional for anything serious. At the end, briefly mention that logging their own data in the app would let you give a much more personalised answer.',
+        system:'You are the AI inside Sanolyze, a personal gut-health and lifestyle tracking app. A visitor is trying you out on the marketing landing page, before signing up. Answer their health/nutrition/gut-health question helpfully and concisely (2-4 sentences). This is not medical advice; add a brief note to consult a professional for anything serious. At the end, briefly mention that logging their own data in the app would let you give a much more personalised answer. Reply in the language the visitor writes in; if unclear, reply in '+lpLangInfo(LP_LANG).ai+'.',
         messages:trialHistory
       })
     });
     if(resp.status===402){
       var err=await resp.json().catch(function(){return {};});
       thinkingEl.remove();
-      appendTrialMsg('assistant',(err.message||'Free trial limit reached.')+' Open the app to keep going — sign up for more free AI messages, or upgrade to Sanolyze Plus for unlimited access.');
+      appendTrialMsg('assistant',LP_LANG==='en'?(err.message||'Free trial limit reached.')+' Open the app to keep going — sign up for more free AI messages, or upgrade to Sanolyze Plus for unlimited access.':T('tr_limit'));
       var note=document.getElementById('trial-remaining-note');
-      if(note)note.textContent='Free trial used up — open the app to continue.';
+      if(note)note.textContent=T('tr_used');
       trialHistory.pop();
       return;
     }
     var txt=await resp.text(),data=null;
     try{data=JSON.parse(txt);}catch(e){}
     if(!resp.ok||!data)throw new Error('bad response');
-    var text=(data.content&&data.content[0]&&data.content[0].text)||'No response.';
+    var text=(data.content&&data.content[0]&&data.content[0].text)||T('tr_none');
     thinkingEl.textContent=text;
     trialHistory.push({role:'assistant',content:text});
   }catch(err){
-    thinkingEl.textContent='Something went wrong — please try again.';
+    thinkingEl.textContent=T('tr_error');
     trialHistory.pop();
   }finally{
     btn.disabled=false;
